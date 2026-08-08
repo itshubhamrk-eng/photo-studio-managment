@@ -35,8 +35,10 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 100MB
-      max-request-size: 500MB
+      # Raised for raw highlight-reel video clip uploads (was 100MB/500MB); also loosens
+      # the photo-upload cap, which is harmless.
+      max-file-size: 500MB
+      max-request-size: 600MB
 
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
@@ -107,3 +109,24 @@ logging:
 watermark:
   text: ${WATERMARK_TEXT:© Studio}
   enabled: ${WATERMARK_ENABLED:true}
+
+# Google Drive integration (per-studio OAuth, client delivery)
+google:
+  drive:
+    client-id: ${GOOGLE_DRIVE_CLIENT_ID:}
+    client-secret: ${GOOGLE_DRIVE_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_DRIVE_REDIRECT_URI:http://localhost:8080/api/integrations/google-drive/callback}
+    token-enc-key: ${GOOGLE_DRIVE_TOKEN_ENC_KEY:}
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+
+# AI-assisted photo review (local classical CV, no external service)
+photo:
+  analysis:
+    enabled: ${PHOTO_ANALYSIS_ENABLED:true}
+    blur-threshold: ${PHOTO_BLUR_THRESHOLD:45.0}
+    duplicate-hamming-threshold: ${PHOTO_DUP_HAMMING_THRESHOLD:8}
+
+# AI highlight reel generation requires the system ffmpeg/ffprobe binaries
+# (brew install ffmpeg locally; installed via apk in Dockerfile.backend)

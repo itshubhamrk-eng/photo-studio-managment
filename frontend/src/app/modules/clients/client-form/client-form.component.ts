@@ -1,11 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../../../core/services/api.service';
@@ -13,70 +9,71 @@ import { ApiService } from '../../../core/services/api.service';
 @Component({
   selector: 'app-client-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatCardModule, MatFormFieldModule,
-    MatInputModule, MatButtonModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule],
   template: `
-    <div class="page-header">
-      <h1>{{ isEdit ? 'Edit Client' : 'New Client' }}</h1>
-    </div>
-    <mat-card style="max-width: 700px">
-      <mat-card-content>
+    <div class="page-wrapper">
+      <div class="page-header animate-fade-up">
+        <div>
+          <h1 class="page-title">{{ isEdit ? 'Edit Client' : 'New Client' }}</h1>
+          <p class="page-subtitle">{{ isEdit ? 'Update client details' : 'Add a new client' }}</p>
+        </div>
+        <a routerLink="/clients" class="btn-ghost">
+          <mat-icon>arrow_back</mat-icon> Back
+        </a>
+      </div>
+
+      <div class="card animate-fade-up" style="padding:var(--card-pad);max-width:700px;margin:0 auto">
         <form [formGroup]="form" (ngSubmit)="submit()">
-          <div class="form-grid">
-            <mat-form-field appearance="outline">
-              <mat-label>Full Name *</mat-label>
-              <input matInput formControlName="name">
-              @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
-                <mat-error>Name is required</mat-error>
-              }
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Mobile *</mat-label>
-              <input matInput formControlName="mobile" type="tel">
-              @if (form.get('mobile')?.invalid && form.get('mobile')?.touched) {
-                <mat-error>Valid 10-digit mobile required</mat-error>
-              }
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Email</mat-label>
-              <input matInput formControlName="email" type="email">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>City</mat-label>
-              <input matInput formControlName="city">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>State</mat-label>
-              <input matInput formControlName="state">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Pincode</mat-label>
-              <input matInput formControlName="pincode">
-            </mat-form-field>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input class="form-control" formControlName="name" placeholder="Client full name">
+            </div>
+            <div class="form-group">
+              <label>Mobile *</label>
+              <input class="form-control" formControlName="mobile" type="tel" placeholder="10-digit mobile">
+            </div>
           </div>
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Address</mat-label>
-            <textarea matInput formControlName="address" rows="2"></textarea>
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Notes</mat-label>
-            <textarea matInput formControlName="notes" rows="3"></textarea>
-          </mat-form-field>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email</label>
+              <input class="form-control" formControlName="email" type="email" placeholder="Email address">
+            </div>
+            <div class="form-group">
+              <label>City</label>
+              <input class="form-control" formControlName="city" placeholder="City">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>State</label>
+              <input class="form-control" formControlName="state" placeholder="State">
+            </div>
+            <div class="form-group">
+              <label>Pincode</label>
+              <input class="form-control" formControlName="pincode" placeholder="Pincode">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <textarea class="form-control" formControlName="address" rows="2" placeholder="Street address"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea class="form-control" formControlName="notes" rows="3" placeholder="Notes about this client..."></textarea>
+          </div>
           <div class="form-actions">
-            <button mat-button type="button" (click)="router.navigate(['/clients'])">Cancel</button>
-            <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
+            <button type="button" class="btn-secondary" (click)="router.navigate(['/clients'])">Cancel</button>
+            <button type="submit" class="btn-primary" [disabled]="form.invalid || loading">
               {{ isEdit ? 'Update' : 'Create' }} Client
             </button>
           </div>
         </form>
-      </mat-card-content>
-    </mat-card>
+      </div>
+    </div>
   `,
   styles: [`
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
-    .full-width { width: 100%; }
-    .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px; }
-    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: var(--sp-3); }
   `]
 })
 export class ClientFormComponent implements OnInit {

@@ -1,7 +1,9 @@
 package com.studio.photomgmt.controller;
 
+import com.studio.photomgmt.dto.DriveDto;
 import com.studio.photomgmt.dto.PhotoDto;
 import com.studio.photomgmt.entity.Photo;
+import com.studio.photomgmt.service.GoogleDriveService;
 import com.studio.photomgmt.service.PhotoService;
 import com.studio.photomgmt.util.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,6 +23,7 @@ import java.util.List;
 public class PhotoController {
 
     private final PhotoService photoService;
+    private final GoogleDriveService googleDriveService;
 
     @PostMapping("/upload/{orderId}")
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'PHOTOGRAPHER', 'VIDEOGRAPHER', 'EDITOR')")
@@ -47,6 +50,19 @@ public class PhotoController {
         return ResponseEntity.ok(ApiResponse.success(photoService.getStats(orderId)));
     }
 
+    @GetMapping("/order/{orderId}/suggested-removals")
+    @Operation(summary = "AI-flagged photos (blurry or lesser duplicate in a burst) suggested for removal")
+    public ResponseEntity<ApiResponse<List<PhotoDto.Response>>> getSuggestedRemovals(@PathVariable Long orderId) {
+        return ResponseEntity.ok(ApiResponse.success(photoService.getSuggestedRemovals(orderId)));
+    }
+
+    @PostMapping("/order/{orderId}/analyze")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'PHOTOGRAPHER', 'VIDEOGRAPHER', 'EDITOR')")
+    @Operation(summary = "Re-run AI duplicate/blur analysis for photos not yet analyzed in this order")
+    public ResponseEntity<ApiResponse<PhotoDto.GalleryStats>> reanalyze(@PathVariable Long orderId) {
+        return ResponseEntity.ok(ApiResponse.success("Analysis complete", photoService.reanalyze(orderId)));
+    }
+
     @PatchMapping("/order/{orderId}/select")
     @Operation(summary = "Client selects favorite photos")
     public ResponseEntity<ApiResponse<Void>> select(
@@ -71,5 +87,21 @@ public class PhotoController {
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
         photoService.delete(id);
         return ResponseEntity.ok(ApiResponse.success("Photo deleted", null));
+    }
+
+    @PostMapping("/order/{orderId}/push-to-drive")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'PHOTOGRAPHER', 'VIDEOGRAPHER', 'EDITOR')")
+    @Operation(summary = "Push all photos for an order to the studio's connected Google Drive")
+    public ResponseEntity<ApiResponse<DriveDto.PushResponse>> pushToDrive(@PathVariable Long orderId) {
+        return ResponseEntity.ok(ApiResponse.success(googleDriveService.pushOrderToDrive(orderId)));
+    }
+
+    @DeleteMapping("/bulk")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'PHOTOGRAPHER')")
+    @Operation(summary = "Delete multiple photos at once (e.g. applying AI-reviewed removals)")
+    public ResponseEntity<ApiResponse<PhotoDto.BulkDeleteResponse>> bulkDelete(
+            @RequestBody PhotoDto.BulkDeleteRequest request) {
+        PhotoDto.BulkDeleteResponse result = photoService.bulkDelete(request.getPhotoIds());
+        return ResponseEntity.ok(ApiResponse.success(result.getDeleted() + " photo(s) deleted", result));
     }
 }

@@ -7,8 +7,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatChipsModule } from '@angular/material/chips';
+import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../../../core/services/api.service';
 import { Order, Payment, WorkflowStatus } from '../../../shared/models/order.models';
+import { Invoice } from '../../../shared/models/invoice.models';
 import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 
 @Component({
@@ -34,6 +36,20 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
           </button>
           <button mat-stroked-button [routerLink]="['/workflow']" [queryParams]="{orderId: order.id}">
             <mat-icon>timeline</mat-icon> Workflow
+          </button>
+          <button mat-stroked-button [routerLink]="['/highlight-reels']" [queryParams]="{orderId: order.id, orderLabel: order.orderNumber + ' — ' + order.client.name}">
+            <mat-icon>movie</mat-icon> Highlight Reel
+          </button>
+          @if (order.driveFolderLink) {
+            <a mat-stroked-button [href]="order.driveFolderLink" target="_blank" rel="noopener">
+              <mat-icon>open_in_new</mat-icon> Open in Drive
+            </a>
+          }
+          <button mat-stroked-button [disabled]="pushingToDrive" (click)="pushToDrive()">
+            <mat-icon>cloud_upload</mat-icon> {{ order.driveFolderLink ? 'Re-push to Drive' : 'Push to Drive' }}
+          </button>
+          <button mat-stroked-button [disabled]="invoiceBusy" (click)="invoice ? downloadInvoice() : generateInvoice()">
+            <mat-icon>receipt_long</mat-icon> {{ invoice ? 'Download GST Invoice' : 'Generate GST Invoice' }}
           </button>
           <button mat-raised-button color="primary" [routerLink]="['/orders', order.id, 'edit']">
             <mat-icon>edit</mat-icon> Edit
@@ -139,18 +155,71 @@ export class OrderDetailComponent implements OnInit {
   order?: Order;
   payments: Payment[] = [];
   workflow?: WorkflowStatus;
+  pushingToDrive = false;
+  invoice?: Invoice;
+  invoiceBusy = false;
 
-  constructor(private api: ApiService, private route: ActivatedRoute) {}
+  constructor(private api: ApiService, private route: ActivatedRoute, private toastr: ToastrService) {}
 
   ngOnInit(): void {
     const id = +this.route.snapshot.params['id'];
     this.api.getOrder(id).subscribe(o => this.order = o);
     this.api.getPaymentsByOrder(id).subscribe(p => this.payments = p);
     this.api.getWorkflow(id).subscribe(w => this.workflow = w);
+    this.api.getInvoiceByOrder(id).subscribe({
+      next: inv => this.invoice = inv,
+      error: () => { /* no invoice generated yet */ }
+    });
   }
 
   addPaymentDialog(): void {
     // In production: open MatDialog with payment form
     alert('Payment dialog — implement with MatDialog');
+  }
+
+  pushToDrive(): void {
+    if (!this.order) return;
+    this.pushingToDrive = true;
+    this.api.pushOrderToDrive(this.order.id).subscribe({
+      next: res => {
+        this.pushingToDrive = false;
+        if (this.order) {
+          this.order.driveFolderLink = res.folderLink;
+          this.order.driveFolderId = res.folderId;
+        }
+        this.toastr.success(`Pushed ${res.uploaded} photo(s) to Drive${res.failed ? `, ${res.failed} failed` : ''}`);
+      },
+      error: () => { this.pushingToDrive = false; }
+    });
+  }
+
+  generateInvoice(): void {
+    if (!this.order) return;
+    this.invoiceBusy = true;
+    this.api.generateInvoice(this.order.id).subscribe({
+      next: inv => {
+        this.invoice = inv;
+        this.invoiceBusy = false;
+        this.downloadInvoice();
+      },
+      error: () => { this.invoiceBusy = false; }
+    });
+  }
+
+  downloadInvoice(): void {
+    if (!this.order) return;
+    this.invoiceBusy = true;
+    this.api.downloadInvoicePdf(this.order.id).subscribe({
+      next: blob => {
+        this.invoiceBusy = false;
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `invoice-${this.order!.orderNumber}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: () => { this.invoiceBusy = false; this.toastr.error('Could not download invoice'); }
+    });
   }
 }

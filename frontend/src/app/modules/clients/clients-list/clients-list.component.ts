@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
@@ -11,7 +11,7 @@ import { Client } from '../../../shared/models/order.models';
 @Component({
   selector: 'app-clients-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, FormsModule, MatIconModule],
   template: `
     <div class="page-wrapper">
 
@@ -21,9 +21,9 @@ import { Client } from '../../../shared/models/order.models';
           <h1 class="page-title">Clients</h1>
           <p class="page-subtitle">{{ totalElements }} registered clients</p>
         </div>
-        <a routerLink="new" class="btn-primary">
+        <button class="btn-primary" (click)="openNew()">
           <mat-icon>person_add</mat-icon> Add Client
-        </a>
+        </button>
       </div>
 
       <!-- Search -->
@@ -72,9 +72,9 @@ import { Client } from '../../../shared/models/order.models';
             <h3>No clients found</h3>
             <p>{{ searchCtrl.value ? 'Try a different search term.' : 'Add your first client to start managing bookings.' }}</p>
             @if (!searchCtrl.value) {
-              <a routerLink="new" class="btn-primary" style="margin-top:12px">
+              <button class="btn-primary" style="margin-top:12px" (click)="openNew()">
                 <mat-icon>person_add</mat-icon> Add Client
-              </a>
+              </button>
             }
           </div>
         }
@@ -150,6 +150,64 @@ import { Client } from '../../../shared/models/order.models';
       </div>
 
     </div>
+
+    <!-- New Client Modal -->
+    @if (showNewForm) {
+      <div class="modal-overlay" (click)="showNewForm=false">
+        <div class="modal-panel" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h3>Add New Client</h3>
+            <button class="icon-action" (click)="showNewForm=false"><mat-icon>close</mat-icon></button>
+          </div>
+          <div class="modal-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input class="form-control" [(ngModel)]="newClient.name" placeholder="Client full name">
+              </div>
+              <div class="form-group">
+                <label>Mobile *</label>
+                <input class="form-control" [(ngModel)]="newClient.mobile" type="tel" placeholder="10-digit mobile">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Email</label>
+                <input class="form-control" [(ngModel)]="newClient.email" type="email" placeholder="Email address">
+              </div>
+              <div class="form-group">
+                <label>City</label>
+                <input class="form-control" [(ngModel)]="newClient.city" placeholder="City">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>State</label>
+                <input class="form-control" [(ngModel)]="newClient.state" placeholder="State">
+              </div>
+              <div class="form-group">
+                <label>Pincode</label>
+                <input class="form-control" [(ngModel)]="newClient.pincode" placeholder="Pincode">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Address</label>
+              <textarea class="form-control" rows="2" [(ngModel)]="newClient.address" placeholder="Street address"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Notes</label>
+              <textarea class="form-control" rows="3" [(ngModel)]="newClient.notes" placeholder="Notes about this client..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-secondary" (click)="showNewForm=false">Cancel</button>
+            <button class="btn-primary" (click)="createClient()" [disabled]="saving || !newClient.name || !newClient.mobile">
+              {{ saving ? 'Saving…' : 'Create Client' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   `,
   styles: [`
     /* Toolbar */
@@ -191,6 +249,20 @@ import { Client } from '../../../shared/models/order.models';
     .pg-info { font-size: 12.5px; color: var(--c-text-2); }
     .pagination { display: flex; gap: 4px; }
     .pg-btn { min-width: 32px; height: 32px; border-radius: var(--r-md); border: 1px solid var(--c-border); background: var(--c-surface); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--c-text-2); display: flex; align-items: center; justify-content: center; padding: 0 6px; transition: all var(--t-fast); mat-icon { font-size: 18px; } &:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); background: var(--brand-alpha); } &.active { background: var(--brand); color: white; border-color: var(--brand); } &:disabled { opacity: 0.3; cursor: not-allowed; } }
+
+    /* New Client Modal */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; display:flex; align-items:center; justify-content:center; padding:var(--sp-4); }
+    .modal-panel { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); width:100%; max-width:620px; max-height:90vh; overflow-y:auto; }
+    .modal-header { display:flex; align-items:center; justify-content:space-between; padding:var(--sp-3) var(--sp-4); border-bottom:1px solid var(--c-border); h3 { font-size:16px; font-weight:700; margin:0; } }
+    .modal-body { padding:var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-3); }
+    .modal-footer { display:flex; justify-content:flex-end; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--c-border); }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
+    .form-group { display:flex; flex-direction:column; gap:6px; label { font-size:12px; font-weight:700; color:var(--c-text-2); text-transform:uppercase; letter-spacing:0.5px; } }
+    .form-control { padding:9px 12px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-text); font-size:13px; outline:none; width:100%; box-sizing:border-box; transition:border-color var(--t-fast); &:focus { border-color:var(--brand); } }
+    textarea.form-control { resize:vertical; }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
   `]
 })
 export class ClientsListComponent implements OnInit {
@@ -202,6 +274,10 @@ export class ClientsListComponent implements OnInit {
   loading = true;
   skeletons = Array(8).fill(0);
   searchCtrl = new FormControl('');
+
+  showNewForm = false;
+  saving = false;
+  newClient: any = {};
 
   private gradients = [
     'linear-gradient(135deg,#6366f1,#8b5cf6)',
@@ -241,6 +317,26 @@ export class ClientsListComponent implements OnInit {
     this.api.deleteClient(c.id).subscribe(() => {
       this.toastr.success('Client deleted');
       this.load();
+    });
+  }
+
+  openNew() {
+    this.newClient = {};
+    this.showNewForm = true;
+  }
+
+  createClient() {
+    if (!this.newClient.name || !this.newClient.mobile) return;
+    this.saving = true;
+    this.api.createClient(this.newClient).subscribe({
+      next: () => {
+        this.toastr.success('Client created successfully');
+        this.showNewForm = false;
+        this.saving = false;
+        this.page = 0;
+        this.load();
+      },
+      error: () => { this.saving = false; }
     });
   }
 }

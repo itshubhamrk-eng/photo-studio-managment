@@ -72,6 +72,8 @@ public class StudioService {
             .address(req.getAddress())
             .city(req.getCity())
             .state(req.getState())
+            .gstNumber(req.getGstNumber())
+            .panNumber(req.getPanNumber())
             .subscriptionPlan(req.getSubscriptionPlan() != null
                 ? req.getSubscriptionPlan() : Studio.SubscriptionPlan.PROFESSIONAL)
             .storageLimitGb(req.getStorageLimitGb() != null ? req.getStorageLimitGb() : 50)
@@ -125,6 +127,8 @@ public class StudioService {
         if (req.getAddress()    != null)      studio.setAddress(req.getAddress());
         if (req.getCity()       != null)      studio.setCity(req.getCity());
         if (req.getState()      != null)      studio.setState(req.getState());
+        if (req.getGstNumber()  != null)      studio.setGstNumber(req.getGstNumber());
+        if (req.getPanNumber()  != null)      studio.setPanNumber(req.getPanNumber());
         if (req.getStatus()     != null)      studio.setStatus(req.getStatus());
         if (req.getSubscriptionPlan() != null) studio.setSubscriptionPlan(req.getSubscriptionPlan());
         if (req.getStorageLimitGb()   != null) studio.setStorageLimitGb(req.getStorageLimitGb());
@@ -168,6 +172,8 @@ public class StudioService {
         r.setCity(s.getCity());
         r.setState(s.getState());
         r.setLogoPath(s.getLogoPath());
+        r.setGstNumber(s.getGstNumber());
+        r.setPanNumber(s.getPanNumber());
         r.setStatus(s.getStatus());
         r.setSubscriptionPlan(s.getSubscriptionPlan());
         r.setStorageLimitGb(s.getStorageLimitGb());

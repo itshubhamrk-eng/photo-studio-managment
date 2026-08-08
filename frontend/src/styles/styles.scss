@@ -25,8 +25,8 @@ $dark:  mat.m2-define-dark-theme((color:(primary:$p,accent:$a,warn:$w)));
   --c-surface:   #ffffff;
   --c-surface-2: #eef0f9;
   --c-surface-3: #e8ebf5;
-  --c-border:    rgba(0,0,0,0.06);
-  --c-border-2:  rgba(0,0,0,0.10);
+  --c-border:    rgba(0,0,0,0.16);
+  --c-border-2:  rgba(0,0,0,0.26);
 
   /* Text */
   --c-text:      #09090f;
@@ -253,6 +253,44 @@ body {
 
 /* Cards in a grid row stretch to equal height */
 .grid-3 > .card, .grid-4 > .card, .grid-2 > .card { display: flex; flex-direction: column; }
+
+/* ── Form fields (label-above, filled input) ─────────────────
+   Standard field pattern — matches the New Lead modal design.
+   Use across all forms instead of Material's mat-form-field. */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--c-text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+.form-control {
+  padding: 9px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+  color: var(--c-text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color var(--t-fast);
+  &:focus { border-color: var(--brand); }
+  &::placeholder { color: var(--c-text-4); }
+}
+textarea.form-control { resize: vertical; }
+select.form-control { cursor: pointer; }
+
+@media (max-width: 600px) {
+  .form-row { grid-template-columns: 1fr; }
+}
 
 .card-glass {
   @extend .glass;
@@ -1207,11 +1245,55 @@ body {
   background: var(--c-surface) !important;
 }
 
+/* Label-above-field style: kill the notch cutout so the outline is a
+   continuous rounded box, then lift the floating label fully above it
+   instead of letting it sit on the border line. */
+.mat-mdc-form-field {
+  margin-top: 18px;
+}
+
 .mat-mdc-form-field .mdc-notched-outline__leading,
 .mat-mdc-form-field .mdc-notched-outline__notch,
 .mat-mdc-form-field .mdc-notched-outline__trailing {
   border-color: var(--c-border) !important;
   border-radius: var(--r-md) !important;
+}
+
+.mat-mdc-form-field .mdc-notched-outline__notch {
+  border: none !important;
+}
+
+.mat-mdc-form-field .mdc-floating-label--float-above {
+  --mat-mdc-form-field-label-transform: translateY(-30px) scale(1) !important;
+  transform: var(--mat-mdc-form-field-label-transform) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  color: var(--c-text-2) !important;
+}
+
+.mat-mdc-form-field.mat-focused .mdc-floating-label--float-above {
+  color: var(--brand) !important;
+}
+
+.mat-mdc-form-field-flex {
+  align-items: center !important;
+}
+
+.mat-mdc-form-field-icon-prefix,
+.mat-mdc-form-field-icon-suffix {
+  align-self: stretch !important;
+  display: flex !important;
+  align-items: center !important;
+  height: auto !important;
+}
+
+.mat-mdc-form-field-icon-prefix {
+  padding-left: 16px !important;
+}
+
+.mat-mdc-form-field-icon-suffix {
+  padding-right: 16px !important;
 }
 
 .mat-mdc-raised-button.mat-primary {

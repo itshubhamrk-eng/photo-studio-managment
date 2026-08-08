@@ -20,11 +20,17 @@ public interface PhotoRepository extends JpaRepository<Photo, Long> {
 
     List<Photo> findByOrderIdAndSelectedByClientTrue(Long orderId);
 
+    List<Photo> findByIdInOrderByCreatedAtAsc(List<Long> ids);
+
     List<Photo> findByOrderIdAndMarkedForAlbumTrue(Long orderId);
 
     long countByOrderIdAndPhotoType(Long orderId, Photo.PhotoType photoType);
 
     long countByOrderIdAndSelectedByClientTrue(Long orderId);
+
+    List<Photo> findByOrderIdAndSuggestedRemovalTrue(Long orderId);
+
+    long countByOrderIdAndSuggestedRemovalTrue(Long orderId);
 
     @Query("SELECT COUNT(p) FROM Photo p WHERE p.order.id = :orderId AND p.photoType = 'PREVIEW'")
     long countPreviewPhotos(Long orderId);

@@ -45,6 +45,9 @@ export interface Order {
   notes?: string;
   photographers?: any[];
   createdAt?: string;
+  driveFolderId?: string;
+  driveFolderLink?: string;
+  drivePushedAt?: string;
 }
 
 export interface OrderSummary {
@@ -102,6 +105,10 @@ export interface Photo {
   selectionOrder?: number;
   clientComment?: string;
   createdAt?: string;
+  sharpnessScore?: number;
+  blurry?: boolean;
+  duplicateGroupId?: number;
+  suggestedRemoval?: boolean;
 }
 
 export interface WorkflowStatus {
@@ -135,6 +142,10 @@ export interface WorkflowNote {
 export interface Album {
   id: number;
   orderId: number;
+  orderNumber?: string;
+  clientName?: string;
+  eventType?: EventType;
+  eventDate?: string;
   albumSize?: string;
   totalSheets?: number;
   totalPhotos?: number;
@@ -148,6 +159,13 @@ export interface Album {
   trackingNumber?: string;
   notes?: string;
   albumType?: string;
+}
+
+export interface AlbumStats {
+  designing: number;
+  sentForPrinting: number;
+  readyToDeliver: number;
+  delivered: number;
 }
 
 export interface DashboardStats {

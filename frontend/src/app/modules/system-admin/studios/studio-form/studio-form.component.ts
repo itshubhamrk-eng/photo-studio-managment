@@ -27,7 +27,7 @@ import { Studio, SubscriptionPlan } from '../../../../shared/models/studio.model
         </a>
       </div>
 
-      <div class="card animate-fade-up" style="padding:var(--card-pad);max-width:760px">
+      <div class="card animate-fade-up" style="padding:var(--card-pad);max-width:760px;margin:0 auto">
         <form [formGroup]="form" (ngSubmit)="submit()">
 
           <!-- Studio Info -->

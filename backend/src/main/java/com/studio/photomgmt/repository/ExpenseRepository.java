@@ -24,12 +24,12 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     Page<Expense> findByStudioIdAndCategory(Long studioId, Expense.ExpenseCategory category, Pageable pageable);
 
-    @Query(value = """
-        SELECT SUM(e.amount) FROM expenses e
-        WHERE e.studio_id = :studioId
-          AND MONTH(e.expense_date) = :month
-          AND YEAR(e.expense_date)  = :year
-        """, nativeQuery = true)
+    @Query("""
+        SELECT SUM(e.amount) FROM Expense e
+        WHERE e.studioId = :studioId
+          AND MONTH(e.expenseDate) = :month
+          AND YEAR(e.expenseDate)  = :year
+        """)
     BigDecimal sumMonthlyExpensesByStudio(Long studioId, int month, int year);
 
     @Query("""
@@ -43,10 +43,10 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     /* ── Platform-wide (SYSTEM_ADMIN) ──────────────────────── */
 
-    @Query(value = """
-        SELECT SUM(e.amount) FROM expenses e
-        WHERE MONTH(e.expense_date) = :month AND YEAR(e.expense_date) = :year
-        """, nativeQuery = true)
+    @Query("""
+        SELECT SUM(e.amount) FROM Expense e
+        WHERE MONTH(e.expenseDate) = :month AND YEAR(e.expenseDate) = :year
+        """)
     BigDecimal sumMonthlyExpenses(int month, int year);
 
     @Query("""

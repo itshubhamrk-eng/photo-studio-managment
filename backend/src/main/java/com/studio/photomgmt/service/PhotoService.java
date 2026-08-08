@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
@@ -31,6 +33,7 @@ public class PhotoService {
     private final PhotoRepository photoRepository;
     private final OrderRepository orderRepository;
     private final TenantContext   tenant;
+    private final PhotoAnalysisService photoAnalysisService;
 
     @Value("${storage.local.base-path:./uploads}")
     private String basePath;
@@ -58,6 +61,10 @@ public class PhotoService {
                 errors.add(file.getOriginalFilename() + ": " + e.getMessage());
                 failed++;
             }
+        }
+
+        if (uploaded > 0) {
+            photoAnalysisService.regroupDuplicates(order.getId());
         }
 
         PhotoDto.UploadResponse result = new PhotoDto.UploadResponse();
@@ -104,7 +111,23 @@ public class PhotoService {
             .uploadedBy(tenant.currentUsername())
             .build();
 
+        analyzeIfDecodable(photo, previewPath != null ? previewPath : storedFilePath);
+
         return toResponse(photoRepository.save(photo));
+    }
+
+    /**
+     * RAW camera formats (CR2/NEF/ARW…) aren't decodable via Java ImageIO, so analysis is
+     * best-effort: it silently no-ops when the stored image can't be read (same fallback used
+     * for thumbnail generation).
+     */
+    private void analyzeIfDecodable(Photo photo, String relativePath) {
+        try {
+            BufferedImage img = ImageIO.read(Paths.get(basePath, relativePath).toFile());
+            if (img != null) photoAnalysisService.analyze(photo, img);
+        } catch (Exception e) {
+            log.debug("Skipping AI analysis for {}: {}", photo.getFileName(), e.getMessage());
+        }
     }
 
     private String createThumbnail(Path source, Order order, String filename) throws IOException {
@@ -172,13 +195,57 @@ public class PhotoService {
         stats.setEditedCount(photoRepository.countByOrderIdAndPhotoType(orderId, Photo.PhotoType.EDITED));
         stats.setSelectedCount(photoRepository.countByOrderIdAndSelectedByClientTrue(orderId));
         stats.setAlbumCount(photoRepository.countByOrderIdAndPhotoType(orderId, Photo.PhotoType.ALBUM));
+        stats.setSuggestedRemovalCount(photoRepository.countByOrderIdAndSuggestedRemovalTrue(orderId));
         return stats;
+    }
+
+    @Transactional(readOnly = true)
+    public List<PhotoDto.Response> getSuggestedRemovals(Long orderId) {
+        requireOrder(orderId);
+        return photoRepository.findByOrderIdAndSuggestedRemovalTrue(orderId).stream()
+            .map(this::toResponse).collect(Collectors.toList());
+    }
+
+    /** Re-runs AI analysis for photos in this order that don't have one yet (e.g. uploaded before this feature existed), then re-clusters duplicates. */
+    public PhotoDto.GalleryStats reanalyze(Long orderId) {
+        Order order = requireOrder(orderId);
+        List<Photo> unanalyzed = photoRepository.findByOrderId(orderId).stream()
+            .filter(p -> p.getPhash() == null)
+            .collect(Collectors.toList());
+        for (Photo p : unanalyzed) {
+            String path = p.getPreviewPath() != null ? p.getPreviewPath() : p.getFilePath();
+            analyzeIfDecodable(p, path);
+        }
+        photoRepository.saveAll(unanalyzed);
+        photoAnalysisService.regroupDuplicates(order.getId());
+        return getStats(orderId);
     }
 
     public void delete(Long photoId) {
         Photo photo = photoRepository.findById(photoId)
             .orElseThrow(() -> new ResourceNotFoundException("Photo", photoId));
         enforceOrderOwnership(photo.getOrder());
+        deleteFiles(photo);
+        photoRepository.delete(photo);
+    }
+
+    public PhotoDto.BulkDeleteResponse bulkDelete(List<Long> photoIds) {
+        int deleted = 0;
+        for (Long id : photoIds) {
+            Optional<Photo> found = photoRepository.findById(id);
+            if (found.isEmpty()) continue;
+            Photo photo = found.get();
+            enforceOrderOwnership(photo.getOrder());
+            deleteFiles(photo);
+            photoRepository.delete(photo);
+            deleted++;
+        }
+        PhotoDto.BulkDeleteResponse res = new PhotoDto.BulkDeleteResponse();
+        res.setDeleted(deleted);
+        return res;
+    }
+
+    private void deleteFiles(Photo photo) {
         try {
             Files.deleteIfExists(Paths.get(basePath, photo.getFilePath()));
             if (photo.getPreviewPath() != null) {
@@ -187,7 +254,6 @@ public class PhotoService {
         } catch (IOException e) {
             log.warn("Could not delete file: {}", e.getMessage());
         }
-        photoRepository.delete(photo);
     }
 
     /** Fetches the order and enforces that it belongs to the current tenant. */
@@ -228,6 +294,10 @@ public class PhotoService {
         r.setSelectionOrder(p.getSelectionOrder());
         r.setClientComment(p.getClientComment());
         r.setCreatedAt(p.getCreatedAt());
+        r.setSharpnessScore(p.getSharpnessScore());
+        r.setBlurry(p.isBlurry());
+        r.setDuplicateGroupId(p.getDuplicateGroupId());
+        r.setSuggestedRemoval(p.isSuggestedRemoval());
         return r;
     }
 }

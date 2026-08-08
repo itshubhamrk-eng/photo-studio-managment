@@ -6,11 +6,18 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse, PageResponse, PageParams } from '../../shared/models/api.models';
 import {
   Client, Order, OrderSummary, Payment, Expense, Photo,
-  WorkflowStatus, Album, DashboardStats, RevenueChart
+  WorkflowStatus, Album, AlbumStats, DashboardStats, RevenueChart
 } from '../../shared/models/order.models';
 import {
   Asset, AssetAssignment, AssetMaintenance, AssetDashboardStats
 } from '../../shared/models/asset.models';
+import { PhotographyPackage } from '../../shared/models/package.models';
+import {
+  AttendanceRecord, AttendanceRosterEntry, AttendanceStats, MarkAttendanceRequest
+} from '../../shared/models/attendance.models';
+import { DriveConnectionStatus, DrivePushResponse } from '../../shared/models/drive.models';
+import { Invoice, GenerateInvoiceRequest } from '../../shared/models/invoice.models';
+import { VideoClip, MusicTrack, HighlightReel } from '../../shared/models/video.models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -62,6 +69,60 @@ export class ApiService {
   deleteClient(id: number): Observable<void> {
     return this.http.delete<ApiResponse<void>>(`${this.base}/clients/${id}`)
       .pipe(map(() => undefined));
+  }
+
+  // --- Packages ---
+  getPackages(params?: any): Observable<PageResponse<PhotographyPackage>> {
+    return this.http.get<ApiResponse<PageResponse<PhotographyPackage>>>(`${this.base}/packages`, {
+      params: this.toParams(params)
+    }).pipe(map(r => r.data));
+  }
+
+  getActivePackages(): Observable<PhotographyPackage[]> {
+    return this.http.get<ApiResponse<PhotographyPackage[]>>(`${this.base}/packages/active`)
+      .pipe(map(r => r.data));
+  }
+
+  getPackage(id: number): Observable<PhotographyPackage> {
+    return this.http.get<ApiResponse<PhotographyPackage>>(`${this.base}/packages/${id}`)
+      .pipe(map(r => r.data));
+  }
+
+  createPackage(data: Partial<PhotographyPackage>): Observable<PhotographyPackage> {
+    return this.http.post<ApiResponse<PhotographyPackage>>(`${this.base}/packages`, data)
+      .pipe(map(r => r.data));
+  }
+
+  updatePackage(id: number, data: Partial<PhotographyPackage>): Observable<PhotographyPackage> {
+    return this.http.put<ApiResponse<PhotographyPackage>>(`${this.base}/packages/${id}`, data)
+      .pipe(map(r => r.data));
+  }
+
+  deletePackage(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${this.base}/packages/${id}`)
+      .pipe(map(() => undefined));
+  }
+
+  // --- Albums ---
+  getAlbums(params?: any): Observable<PageResponse<Album>> {
+    return this.http.get<ApiResponse<PageResponse<Album>>>(`${this.base}/albums`, {
+      params: this.toParams(params)
+    }).pipe(map(r => r.data));
+  }
+
+  getAlbumStats(): Observable<AlbumStats> {
+    return this.http.get<ApiResponse<AlbumStats>>(`${this.base}/albums/stats`)
+      .pipe(map(r => r.data));
+  }
+
+  getAlbum(id: number): Observable<Album> {
+    return this.http.get<ApiResponse<Album>>(`${this.base}/albums/${id}`)
+      .pipe(map(r => r.data));
+  }
+
+  updateAlbum(id: number, data: Partial<Album>): Observable<Album> {
+    return this.http.put<ApiResponse<Album>>(`${this.base}/albums/${id}`, data)
+      .pipe(map(r => r.data));
   }
 
   // --- Orders ---
@@ -179,6 +240,81 @@ export class ApiService {
       .pipe(map(r => r.data));
   }
 
+  // --- Video clips (highlight reel source footage) ---
+  getVideoClips(orderId: number): Observable<VideoClip[]> {
+    return this.http.get<ApiResponse<VideoClip[]>>(`${this.base}/video-clips/order/${orderId}`)
+      .pipe(map(r => r.data));
+  }
+
+  uploadVideoClips(orderId: number, files: File[]): Observable<any> {
+    const form = new FormData();
+    files.forEach(f => form.append('files', f));
+    return this.http.post<ApiResponse<any>>(`${this.base}/video-clips/upload/${orderId}`, form)
+      .pipe(map(r => r.data));
+  }
+
+  deleteVideoClip(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${this.base}/video-clips/${id}`)
+      .pipe(map(() => undefined));
+  }
+
+  // --- Music library (reusable background tracks for highlight reels) ---
+  getMusicTracks(): Observable<MusicTrack[]> {
+    return this.http.get<ApiResponse<MusicTrack[]>>(`${this.base}/music-tracks`)
+      .pipe(map(r => r.data));
+  }
+
+  getActiveMusicTracks(): Observable<MusicTrack[]> {
+    return this.http.get<ApiResponse<MusicTrack[]>>(`${this.base}/music-tracks/active`)
+      .pipe(map(r => r.data));
+  }
+
+  uploadMusicTrack(trackName: string, file: File): Observable<MusicTrack> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<ApiResponse<MusicTrack>>(
+      `${this.base}/music-tracks?trackName=${encodeURIComponent(trackName)}`, form
+    ).pipe(map(r => r.data));
+  }
+
+  deleteMusicTrack(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${this.base}/music-tracks/${id}`)
+      .pipe(map(() => undefined));
+  }
+
+  // --- AI highlight reels ---
+  generateHighlightReel(orderId: number, targetDurationSeconds: number, musicTrackId?: number): Observable<HighlightReel> {
+    return this.http.post<ApiResponse<HighlightReel>>(`${this.base}/highlight-reels/generate/${orderId}`, {
+      targetDurationSeconds, musicTrackId
+    }).pipe(map(r => r.data));
+  }
+
+  getHighlightReels(orderId: number): Observable<HighlightReel[]> {
+    return this.http.get<ApiResponse<HighlightReel[]>>(`${this.base}/highlight-reels/order/${orderId}`)
+      .pipe(map(r => r.data));
+  }
+
+  getHighlightReel(id: number): Observable<HighlightReel> {
+    return this.http.get<ApiResponse<HighlightReel>>(`${this.base}/highlight-reels/${id}`)
+      .pipe(map(r => r.data));
+  }
+
+  deleteHighlightReel(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${this.base}/highlight-reels/${id}`)
+      .pipe(map(() => undefined));
+  }
+
+  bulkDeletePhotos(photoIds: number[]): Observable<{ deleted: number }> {
+    return this.http.request<ApiResponse<{ deleted: number }>>('delete', `${this.base}/photos/bulk`, {
+      body: { photoIds }
+    }).pipe(map((r: any) => r.data));
+  }
+
+  reanalyzePhotos(orderId: number): Observable<any> {
+    return this.http.post<ApiResponse<any>>(`${this.base}/photos/order/${orderId}/analyze`, {})
+      .pipe(map(r => r.data));
+  }
+
   // --- Workflow ---
   getWorkflow(orderId: number): Observable<WorkflowStatus> {
     return this.http.get<ApiResponse<WorkflowStatus>>(`${this.base}/workflow/order/${orderId}`)
@@ -275,6 +411,41 @@ export class ApiService {
       .pipe(map(() => undefined));
   }
 
+  // --- Attendance ---
+  getAttendanceRoster(date: string): Observable<AttendanceRosterEntry[]> {
+    return this.http.get<ApiResponse<AttendanceRosterEntry[]>>(`${this.base}/attendance/roster`, {
+      params: { date }
+    }).pipe(map(r => r.data));
+  }
+
+  getAttendanceStats(date: string): Observable<AttendanceStats> {
+    return this.http.get<ApiResponse<AttendanceStats>>(`${this.base}/attendance/stats`, {
+      params: { date }
+    }).pipe(map(r => r.data));
+  }
+
+  markAttendance(data: MarkAttendanceRequest): Observable<AttendanceRecord> {
+    return this.http.post<ApiResponse<AttendanceRecord>>(`${this.base}/attendance/mark`, data)
+      .pipe(map(r => r.data));
+  }
+
+  getEmployeeAttendance(employeeId: number, year: number, month: number): Observable<AttendanceRecord[]> {
+    return this.http.get<ApiResponse<AttendanceRecord[]>>(`${this.base}/attendance/employee/${employeeId}`, {
+      params: { year, month }
+    }).pipe(map(r => r.data));
+  }
+
+  getMyAttendance(year: number, month: number): Observable<AttendanceRecord[]> {
+    return this.http.get<ApiResponse<AttendanceRecord[]>>(`${this.base}/attendance/my`, {
+      params: { year, month }
+    }).pipe(map(r => r.data));
+  }
+
+  deleteAttendance(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${this.base}/attendance/${id}`)
+      .pipe(map(() => undefined));
+  }
+
   // --- Assets ---
   getAssetDashboard(): Observable<AssetDashboardStats> {
     return this.http.get<ApiResponse<AssetDashboardStats>>(`${this.base}/assets/dashboard`)
@@ -363,6 +534,42 @@ export class ApiService {
   deleteAssetMaintenance(id: number): Observable<void> {
     return this.http.delete<ApiResponse<void>>(`${this.base}/asset-maintenance/${id}`)
       .pipe(map(() => undefined));
+  }
+
+  // --- Google Drive Integration ---
+  getGoogleDriveConnectUrl(): Observable<{ url: string }> {
+    return this.http.get<ApiResponse<{ url: string }>>(`${this.base}/integrations/google-drive/connect`)
+      .pipe(map(r => r.data));
+  }
+
+  getGoogleDriveStatus(): Observable<DriveConnectionStatus> {
+    return this.http.get<ApiResponse<DriveConnectionStatus>>(`${this.base}/integrations/google-drive/status`)
+      .pipe(map(r => r.data));
+  }
+
+  disconnectGoogleDrive(): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${this.base}/integrations/google-drive/disconnect`)
+      .pipe(map(() => undefined));
+  }
+
+  pushOrderToDrive(orderId: number): Observable<DrivePushResponse> {
+    return this.http.post<ApiResponse<DrivePushResponse>>(`${this.base}/photos/order/${orderId}/push-to-drive`, {})
+      .pipe(map(r => r.data));
+  }
+
+  // --- Invoices ---
+  getInvoiceByOrder(orderId: number): Observable<Invoice> {
+    return this.http.get<ApiResponse<Invoice>>(`${this.base}/invoices/order/${orderId}`)
+      .pipe(map(r => r.data));
+  }
+
+  generateInvoice(orderId: number, request?: GenerateInvoiceRequest): Observable<Invoice> {
+    return this.http.post<ApiResponse<Invoice>>(`${this.base}/invoices/order/${orderId}/generate`, request || {})
+      .pipe(map(r => r.data));
+  }
+
+  downloadInvoicePdf(orderId: number): Observable<Blob> {
+    return this.http.get(`${this.base}/invoices/order/${orderId}/pdf`, { responseType: 'blob' });
   }
 
   private toParams(obj?: Record<string, any>): HttpParams {

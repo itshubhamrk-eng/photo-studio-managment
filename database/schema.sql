@@ -234,6 +234,11 @@ CREATE TABLE IF NOT EXISTS photos (
     file_size           BIGINT,
     width               INTEGER,
     height              INTEGER,
+    phash               BIGINT,
+    sharpness_score     DOUBLE PRECISION,
+    blurry              BOOLEAN          NOT NULL DEFAULT FALSE,
+    duplicate_group_id  BIGINT,
+    suggested_removal   BOOLEAN          NOT NULL DEFAULT FALSE,
     selected_by_client  BOOLEAN          NOT NULL DEFAULT FALSE,
     marked_for_album    BOOLEAN          NOT NULL DEFAULT FALSE,
     selection_order     INTEGER,
@@ -243,9 +248,11 @@ CREATE TABLE IF NOT EXISTS photos (
     updated_at          TIMESTAMP        NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_photos_order_id   ON photos(order_id);
-CREATE INDEX idx_photos_type       ON photos(photo_type);
-CREATE INDEX idx_photos_selected   ON photos(selected_by_client);
+CREATE INDEX idx_photos_order_id         ON photos(order_id);
+CREATE INDEX idx_photos_type             ON photos(photo_type);
+CREATE INDEX idx_photos_selected         ON photos(selected_by_client);
+CREATE INDEX idx_photos_suggested        ON photos(suggested_removal);
+CREATE INDEX idx_photos_duplicate_group  ON photos(duplicate_group_id);
 
 -- ============================================================
 -- ALBUMS
@@ -280,7 +287,8 @@ CREATE TABLE IF NOT EXISTS albums (
 -- ============================================================
 CREATE TYPE notification_type_enum AS ENUM (
     'PAYMENT_DUE','EVENT_REMINDER','ALBUM_READY','SELECTION_PENDING',
-    'EDITING_COMPLETE','ORDER_CONFIRMED','GENERAL'
+    'EDITING_COMPLETE','ORDER_CONFIRMED','SUPPORT_TICKET','LEAD_INQUIRY',
+    'HIGHLIGHT_REEL_READY','GENERAL'
 );
 
 CREATE TABLE IF NOT EXISTS notifications (

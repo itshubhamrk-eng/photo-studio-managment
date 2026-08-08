@@ -44,6 +44,12 @@ export const routes: Routes = [
         canActivate: [subscriptionGuard]
       },
       {
+        path: 'packages',
+        loadChildren: () => import('./modules/packages/packages.routes').then(m => m.packageRoutes),
+        title: 'Packages',
+        canActivate: [subscriptionGuard]
+      },
+      {
         path: 'payments',
         loadComponent: () => import('./modules/payments/payments.component').then(m => m.PaymentsComponent),
         title: 'Payments',
@@ -71,6 +77,12 @@ export const routes: Routes = [
         path: 'albums',
         loadComponent: () => import('./modules/albums/albums.component').then(m => m.AlbumsComponent),
         title: 'Albums',
+        canActivate: [subscriptionGuard]
+      },
+      {
+        path: 'highlight-reels',
+        loadComponent: () => import('./modules/highlight-reels/highlight-reels.component').then(m => m.HighlightReelsComponent),
+        title: 'Highlight Reels',
         canActivate: [subscriptionGuard]
       },
       {
@@ -104,6 +116,13 @@ export const routes: Routes = [
         path: 'employees',
         loadChildren: () => import('./modules/employees/employees.routes').then(m => m.employeeRoutes),
         title: 'Employees'
+      },
+
+      /* ── Attendance (studio-wide) ─────────────────────────── */
+      {
+        path: 'attendance',
+        loadComponent: () => import('./modules/attendance/attendance.component').then(m => m.AttendanceComponent),
+        title: 'Attendance'
       },
 
       /* ── Support Center (studio admins raise tickets here) ─ */

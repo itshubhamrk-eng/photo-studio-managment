@@ -265,6 +265,7 @@ export class SidebarComponent {
           { icon: 'contacts',       label: 'Leads',       route: '/leads',      color: 'linear-gradient(135deg,#f43f5e,#f97316)' },
           { icon: 'people',         label: 'Clients',     route: '/clients',    color: 'linear-gradient(135deg,#3b82f6,#6366f1)' },
           { icon: 'assignment',     label: 'Bookings',    route: '/orders',     color: 'linear-gradient(135deg,#06b6d4,#3b82f6)' },
+          { icon: 'card_giftcard',  label: 'Packages',    route: '/packages',   color: 'linear-gradient(135deg,#f97316,#f43f5e)' },
           { icon: 'calendar_month', label: 'Calendar',    route: '/calendar',   color: 'linear-gradient(135deg,#06b6d4,#10b981)' },
         ]
       },
@@ -273,6 +274,7 @@ export class SidebarComponent {
         items: [
           { icon: 'photo_library',  label: 'Gallery',     route: '/photos',     color: 'linear-gradient(135deg,#a855f7,#ec4899)' },
           { icon: 'photo_album',    label: 'Albums',      route: '/albums',     color: 'linear-gradient(135deg,#f43f5e,#ec4899)' },
+          { icon: 'movie',          label: 'Highlight Reels', route: '/highlight-reels', color: 'linear-gradient(135deg,#ec4899,#f97316)' },
           { icon: 'timeline',       label: 'Workflow',    route: '/workflow',   color: 'linear-gradient(135deg,#8b5cf6,#a855f7)' },
         ]
       },
@@ -287,6 +289,7 @@ export class SidebarComponent {
         label: 'Team & Vendors',
         items: [
           { icon: 'badge',          label: 'Employees',   route: '/employees',  color: 'linear-gradient(135deg,#3b82f6,#10b981)' },
+          { icon: 'fact_check',     label: 'Attendance',  route: '/attendance', color: 'linear-gradient(135deg,#3b82f6,#10b981)' },
           { icon: 'storefront',     label: 'Vendors',     route: '/vendors',    color: 'linear-gradient(135deg,#06b6d4,#3b82f6)' },
           { icon: 'inventory_2',    label: 'Assets',      route: '/assets',     color: 'linear-gradient(135deg,#8b5cf6,#6366f1)' },
         ]
@@ -322,6 +325,7 @@ export class SidebarComponent {
           { icon: 'assignment',     label: 'My Projects',   route: '/orders',     color: 'linear-gradient(135deg,#3b82f6,#6366f1)' },
           { icon: 'task_alt',       label: 'Tasks',         route: '/tasks',      color: 'linear-gradient(135deg,#f59e0b,#f97316)' },
           { icon: 'calendar_month', label: 'Calendar',      route: '/calendar',   color: 'linear-gradient(135deg,#06b6d4,#10b981)' },
+          { icon: 'fact_check',     label: 'Attendance',    route: '/attendance', color: 'linear-gradient(135deg,#3b82f6,#10b981)' },
         ]
       },
       {
@@ -329,6 +333,7 @@ export class SidebarComponent {
         items: [
           ...(canPhotos  ? [{ icon: 'photo_library', label: 'Photos',   route: '/photos',    color: 'linear-gradient(135deg,#a855f7,#ec4899)' }] : []),
           ...(canAlbums  ? [{ icon: 'photo_album',   label: 'Albums',   route: '/albums',    color: 'linear-gradient(135deg,#f43f5e,#ec4899)' }] : []),
+          ...(canPhotos  ? [{ icon: 'movie', label: 'Highlight Reels', route: '/highlight-reels', color: 'linear-gradient(135deg,#ec4899,#f97316)' }] : []),
           { icon: 'timeline',       label: 'Workflow',      route: '/workflow',   color: 'linear-gradient(135deg,#8b5cf6,#a855f7)' },
           { icon: 'inventory_2',    label: 'Assets',        route: '/assets',     color: 'linear-gradient(135deg,#8b5cf6,#6366f1)' },
         ]

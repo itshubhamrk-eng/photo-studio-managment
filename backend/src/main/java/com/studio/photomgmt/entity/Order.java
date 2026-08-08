@@ -97,6 +97,14 @@ public class Order {
     @Column(length = 50)
     private String createdBy;
 
+    @Column(length = 100)
+    private String driveFolderId;
+
+    @Column(length = 500)
+    private String driveFolderLink;
+
+    private LocalDateTime drivePushedAt;
+
     public enum EventType {
         WEDDING, ENGAGEMENT, PRE_WEDDING, BIRTHDAY, MATERNITY, CORPORATE, PORTRAIT, OTHER
     }

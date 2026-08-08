@@ -40,14 +40,13 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Query("SELECT p FROM Payment p WHERE p.order.studio.id = :studioId ORDER BY p.createdAt DESC")
     List<Payment> findRecentByStudio(Long studioId, Pageable pageable);
 
-    @Query(value = """
-        SELECT SUM(p.amount) FROM payments p
-        JOIN orders o ON p.order_id = o.id
+    @Query("""
+        SELECT SUM(p.amount) FROM Payment p
         WHERE p.status = 'PAID'
-          AND o.studio_id = :studioId
-          AND MONTH(p.payment_date) = :month
-          AND YEAR(p.payment_date)  = :year
-        """, nativeQuery = true)
+          AND p.order.studio.id = :studioId
+          AND MONTH(p.paymentDate) = :month
+          AND YEAR(p.paymentDate)  = :year
+        """)
     BigDecimal sumMonthlyRevenueByStudio(Long studioId, int month, int year);
 
     /* ── Platform-wide (SYSTEM_ADMIN) ──────────────────────── */
@@ -59,12 +58,12 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
         """)
     List<Payment> findOverduePayments(LocalDate date);
 
-    @Query(value = """
-        SELECT SUM(p.amount) FROM payments p
+    @Query("""
+        SELECT SUM(p.amount) FROM Payment p
         WHERE p.status = 'PAID'
-          AND MONTH(p.payment_date) = :month
-          AND YEAR(p.payment_date)  = :year
-        """, nativeQuery = true)
+          AND MONTH(p.paymentDate) = :month
+          AND YEAR(p.paymentDate)  = :year
+        """)
     BigDecimal sumMonthlyRevenue(int month, int year);
 
     @Query("""

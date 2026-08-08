@@ -25,6 +25,10 @@ public class PhotoDto {
         private Integer selectionOrder;
         private String clientComment;
         private LocalDateTime createdAt;
+        private Double sharpnessScore;
+        private boolean blurry;
+        private Long duplicateGroupId;
+        private boolean suggestedRemoval;
     }
 
     @Data
@@ -54,5 +58,16 @@ public class PhotoDto {
         private long editedCount;
         private long selectedCount;
         private long albumCount;
+        private long suggestedRemovalCount;
+    }
+
+    @Data
+    public static class BulkDeleteRequest {
+        private List<Long> photoIds;
+    }
+
+    @Data
+    public static class BulkDeleteResponse {
+        private int deleted;
     }
 }

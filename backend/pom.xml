@@ -23,6 +23,8 @@
         <springdoc.version>2.5.0</springdoc.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <aws.sdk.version>2.25.0</aws.sdk.version>
+        <google.drive.version>v3-rev20240914-2.0.0</google.drive.version>
+        <google.auth.version>1.23.0</google.auth.version>
     </properties>
 
     <dependencies>
@@ -119,6 +121,18 @@
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
             <version>${aws.sdk.version}</version>
+        </dependency>
+
+        <!-- Google Drive API (client delivery integration) -->
+        <dependency>
+            <groupId>com.google.apis</groupId>
+            <artifactId>google-api-services-drive</artifactId>
+            <version>${google.drive.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.auth</groupId>
+            <artifactId>google-auth-library-oauth2-http</artifactId>
+            <version>${google.auth.version}</version>
         </dependency>
 
         <!-- Image processing -->

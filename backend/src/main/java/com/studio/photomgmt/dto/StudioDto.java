@@ -32,6 +32,9 @@ public class StudioDto {
         @Size(max = 50)
         private String state;
 
+        @Size(max = 15) private String gstNumber;
+        @Size(max = 10) private String panNumber;
+
         private Studio.SubscriptionPlan subscriptionPlan;
         private Integer storageLimitGb;
 
@@ -52,6 +55,8 @@ public class StudioDto {
         @Size(max = 255) private String address;
         @Size(max = 100) private String city;
         @Size(max = 50)  private String state;
+        @Size(max = 15)  private String gstNumber;
+        @Size(max = 10)  private String panNumber;
         private Studio.StudioStatus status;
         private Studio.SubscriptionPlan subscriptionPlan;
         private Integer storageLimitGb;
@@ -68,6 +73,8 @@ public class StudioDto {
         private String city;
         private String state;
         private String logoPath;
+        private String gstNumber;
+        private String panNumber;
         private Studio.StudioStatus status;
         private Studio.SubscriptionPlan subscriptionPlan;
         private Integer storageLimitGb;

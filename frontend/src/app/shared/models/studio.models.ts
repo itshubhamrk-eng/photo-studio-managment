@@ -15,6 +15,8 @@ export interface Studio {
   city?: string;
   state?: string;
   logoPath?: string;
+  gstNumber?: string;
+  panNumber?: string;
   status: StudioStatus;
   subscriptionPlan: SubscriptionPlan;
   storageLimitGb: number;
@@ -62,6 +64,8 @@ export interface UpdateStudioRequest {
   address?: string;
   city?: string;
   state?: string;
+  gstNumber?: string;
+  panNumber?: string;
   status?: StudioStatus;
   subscriptionPlan?: SubscriptionPlan;
   storageLimitGb?: number;

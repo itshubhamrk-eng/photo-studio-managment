@@ -45,6 +45,22 @@ public class Photo {
     private Integer width;
     private Integer height;
 
+    /** 64-bit average hash (aHash) used for near-duplicate / burst-shot detection. */
+    private Long phash;
+
+    /** Variance of Laplacian sharpness score; lower = blurrier. Null if not analyzable (e.g. undecodable RAW). */
+    private Double sharpnessScore;
+
+    @Builder.Default
+    private boolean blurry = false;
+
+    /** Shared id (= min photo id in the cluster) for photos detected as near-duplicates of each other. */
+    private Long duplicateGroupId;
+
+    /** True if AI review suggests removing this photo (blurry, or a lesser duplicate within its group). */
+    @Builder.Default
+    private boolean suggestedRemoval = false;
+
     @Builder.Default
     private boolean selectedByClient = false;
 

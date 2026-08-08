@@ -45,6 +45,12 @@ public class Studio {
     @Column(length = 500)
     private String logoPath;
 
+    @Column(length = 15)
+    private String gstNumber;
+
+    @Column(length = 10)
+    private String panNumber;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default

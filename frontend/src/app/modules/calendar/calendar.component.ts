@@ -1,10 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatChipsModule } from '@angular/material/chips';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions, EventInput } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -13,46 +10,137 @@ import interactionPlugin from '@fullcalendar/interaction';
 import { ApiService } from '../../core/services/api.service';
 import { HumanizePipe, humanize } from '../../shared/pipes/humanize.pipe';
 
-const EVENT_COLORS: Record<string, string> = {
-  WEDDING: '#e91e63', ENGAGEMENT: '#9c27b0', PRE_WEDDING: '#673ab7',
-  BIRTHDAY: '#ff9800', MATERNITY: '#4caf50', CORPORATE: '#2196f3',
-  PORTRAIT: '#00bcd4', OTHER: '#9e9e9e'
+const EVENT_COLORS: Record<string, { c1: string; c2: string }> = {
+  WEDDING:     { c1: '#ec4899', c2: '#f43f5e' },
+  ENGAGEMENT:  { c1: '#a855f7', c2: '#d946ef' },
+  PRE_WEDDING: { c1: '#f472b6', c2: '#c026d3' },
+  BIRTHDAY:    { c1: '#f59e0b', c2: '#f97316' },
+  MATERNITY:   { c1: '#14b8a6', c2: '#06b6d4' },
+  CORPORATE:   { c1: '#3b82f6', c2: '#2563eb' },
+  PORTRAIT:    { c1: '#6366f1', c2: '#8b5cf6' },
+  OTHER:       { c1: '#64748b', c2: '#94a3b8' },
 };
 
 @Component({
   selector: 'app-calendar',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterLink, MatCardModule, MatButtonModule, MatIconModule, MatChipsModule, FullCalendarModule, HumanizePipe],
+  imports: [CommonModule, RouterLink, MatIconModule, FullCalendarModule, HumanizePipe],
   template: `
-    <div class="page-header">
-      <h1>Calendar</h1>
-      <button mat-raised-button color="primary" routerLink="/orders/new">
-        <mat-icon>add</mat-icon> New Booking
-      </button>
-    </div>
+    <div class="page-wrapper">
 
-    <!-- Legend -->
-    <div class="legend">
-      @for (entry of legendItems; track entry.type) {
-        <div class="legend-item">
-          <span class="dot" [style.background]="entry.color"></span>
-          {{ entry.type | humanize }}
+      <div class="page-header animate-fade-up">
+        <div>
+          <h1 class="page-title">Calendar</h1>
+          <p class="page-subtitle">Every shoot and event, at a glance</p>
         </div>
-      }
-    </div>
+        <a routerLink="/orders/new" class="btn-primary">
+          <mat-icon>add</mat-icon> New Booking
+        </a>
+      </div>
 
-    <mat-card>
-      <mat-card-content>
+      <div class="legend animate-fade-up">
+        @for (entry of legendItems; track entry.type) {
+          <div class="legend-item" [style.--l1]="entry.color.c1" [style.--l2]="entry.color.c2">
+            <span class="dot"></span>
+            {{ entry.type | humanize }}
+          </div>
+        }
+      </div>
+
+      <div class="cal-card card card-3d animate-fade-up">
         <full-calendar [options]="calendarOptions" />
-      </mat-card-content>
-    </mat-card>
+      </div>
+
+    </div>
   `,
   styles: [`
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
-    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-    ::ng-deep .fc-event { cursor: pointer; border: none !important; }
-    ::ng-deep .fc-toolbar-title { font-size: 18px !important; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--sp-3); }
+    .legend-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--c-text-2);
+      padding: 5px 12px 5px 8px; border-radius: 100px;
+      background: var(--c-surface); border: 1px solid var(--c-border);
+      transition: all var(--t-fast);
+    }
+    .legend-item:hover { border-color: var(--l2); background: color-mix(in srgb, var(--l1) 8%, var(--c-surface)); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: linear-gradient(135deg, var(--l1), var(--l2)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--l1) 18%, transparent); }
+
+    .cal-card { padding: var(--card-pad); }
+
+    ::ng-deep .cal-card {
+      .fc { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+      .fc-toolbar-title { font-size: 19px !important; font-weight: 800; letter-spacing: -0.3px; color: var(--c-text); }
+
+      .fc-toolbar.fc-header-toolbar { margin-bottom: 18px !important; flex-wrap: wrap; gap: 10px; }
+
+      .fc-button {
+        background: var(--c-surface) !important;
+        border: 1.5px solid var(--c-border) !important;
+        color: var(--c-text-2) !important;
+        font-weight: 600 !important;
+        font-size: 12.5px !important;
+        text-transform: capitalize !important;
+        box-shadow: none !important;
+        padding: 6px 13px !important;
+        border-radius: var(--r-md) !important;
+        transition: all var(--t-fast) !important;
+      }
+      .fc-button:hover:not(:disabled) { background: var(--brand-alpha) !important; border-color: var(--brand) !important; color: var(--brand) !important; }
+      .fc-button-primary:not(:disabled).fc-button-active,
+      .fc-button-primary:not(:disabled):active {
+        background: linear-gradient(135deg, var(--brand), var(--brand-dark)) !important;
+        border-color: var(--brand) !important;
+        color: #fff !important;
+      }
+      .fc-today-button { text-transform: capitalize !important; }
+      .fc-today-button:disabled { opacity: 0.4 !important; }
+
+      .fc-icon { font-size: 15px !important; }
+
+      .fc-theme-standard td, .fc-theme-standard th, .fc-theme-standard .fc-scrollgrid {
+        border-color: var(--c-border) !important;
+      }
+      .fc-scrollgrid { border-radius: var(--r-lg); overflow: hidden; }
+
+      .fc-col-header-cell {
+        background: var(--c-surface-2);
+        padding: 9px 0 !important;
+        .fc-col-header-cell-cushion { font-size: 11px; font-weight: 700; color: var(--c-text-3); text-transform: uppercase; letter-spacing: 0.5px; text-decoration: none; }
+      }
+
+      .fc-daygrid-day { transition: background var(--t-fast); }
+      .fc-daygrid-day:hover { background: var(--c-surface-2); }
+      .fc-day-today { background: var(--brand-alpha) !important; }
+      .fc-daygrid-day-number {
+        font-size: 12.5px; font-weight: 600; color: var(--c-text-2);
+        padding: 6px 8px !important; text-decoration: none;
+      }
+      .fc-day-today .fc-daygrid-day-number {
+        color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+        width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
+        border-radius: 50%; margin: 4px; font-weight: 700;
+      }
+      .fc-day-other .fc-daygrid-day-number { opacity: 0.35; }
+
+      .fc-event {
+        cursor: pointer; border: none !important; border-radius: var(--r-sm) !important;
+        padding: 2px 6px !important; font-size: 11.5px !important; font-weight: 600 !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        transition: transform var(--t-fast), box-shadow var(--t-fast);
+      }
+      .fc-event:hover { transform: translateY(-1px) scale(1.01); box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
+      .fc-daygrid-event-dot { display: none; }
+
+      .fc-timegrid-slot-label-cushion { font-size: 11.5px; color: var(--c-text-3); }
+      .fc-timegrid-axis-cushion { font-size: 11px; color: var(--c-text-3); }
+      .fc-timegrid-now-indicator-line { border-color: var(--danger) !important; }
+      .fc-timegrid-now-indicator-arrow { border-color: var(--danger) !important; color: var(--danger) !important; }
+
+      .fc-more-link { font-size: 11px; font-weight: 600; color: var(--brand); }
+      .fc-popover { border-radius: var(--r-lg) !important; border-color: var(--c-border) !important; box-shadow: 0 12px 32px rgba(0,0,0,0.18) !important; overflow: hidden; }
+      .fc-popover-header { background: var(--c-surface-2) !important; color: var(--c-text) !important; font-weight: 700 !important; }
+    }
   `]
 })
 export class CalendarViewComponent implements OnInit {
@@ -68,7 +156,8 @@ export class CalendarViewComponent implements OnInit {
     eventClick: (info) => this.onEventClick(info),
     height: 'auto',
     editable: false,
-    selectable: true
+    selectable: true,
+    dayMaxEvents: 3
   };
 
   legendItems = Object.entries(EVENT_COLORS).map(([type, color]) => ({ type, color }));
@@ -77,13 +166,17 @@ export class CalendarViewComponent implements OnInit {
 
   ngOnInit(): void {
     this.api.getUpcomingEvents(365).subscribe(events => {
-      const calEvents: EventInput[] = events.map(e => ({
-        id: e.orderId.toString(),
-        title: `${e.clientName} — ${humanize(e.eventType)}`,
-        start: e.eventDate,
-        backgroundColor: EVENT_COLORS[e.eventType] || '#9e9e9e',
-        extendedProps: e
-      }));
+      const calEvents: EventInput[] = events.map(e => {
+        const c = EVENT_COLORS[e.eventType] || EVENT_COLORS['OTHER'];
+        return {
+          id: e.orderId.toString(),
+          title: `${e.clientName} — ${humanize(e.eventType)}`,
+          start: e.eventDate,
+          backgroundColor: c.c1,
+          borderColor: c.c1,
+          extendedProps: e
+        };
+      });
       this.calendarOptions = { ...this.calendarOptions, events: calEvents };
     });
   }

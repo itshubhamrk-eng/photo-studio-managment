@@ -100,13 +100,13 @@ The two modes are separate deployment paths — do not mix them without also cha
 
 ---
 
-## All 19 Entities
+## All 20 Entities
 
 ### Core Multi-tenancy
 
 | Entity | Table | Key Fields / Enums |
 |---|---|---|
-| **Studio** | `studios` | `studioName`, `ownerName`, `email`, `mobile`, `address`, `city`, `state`, `logoPath`; status: ACTIVE/SUSPENDED/INACTIVE; subscriptionPlan: FREE/BASIC/PROFESSIONAL/ENTERPRISE; `storageLimitGb`, `storageUsedGb` |
+| **Studio** | `studios` | `studioName`, `ownerName`, `email`, `mobile`, `address`, `city`, `state`, `logoPath`, `gstNumber`, `panNumber`; status: ACTIVE/SUSPENDED/INACTIVE; subscriptionPlan: FREE/BASIC/PROFESSIONAL/ENTERPRISE; `storageLimitGb`, `storageUsedGb` |
 | **User** | `users` | `username`, `email`, `password`, `fullName`, `phone`, `profilePicture`, `enabled`; `studio` FK (null for SYSTEM_ADMIN); `isStudioAdmin`; `roles` (M2M); `refreshToken`, `passwordResetToken/Expiry` |
 | **Role** | `roles` | `name` (ROLE_SYSTEM_ADMIN, ROLE_STUDIO_ADMIN, ROLE_ADMIN, ROLE_MANAGER, ROLE_PHOTOGRAPHER, ROLE_VIDEOGRAPHER, ROLE_EDITOR, ROLE_ALBUM_DESIGNER, ROLE_ACCOUNTANT, ROLE_FREELANCER, ROLE_CLIENT) |
 
@@ -115,6 +115,7 @@ The two modes are separate deployment paths — do not mix them without also cha
 | Entity | Table | Key Fields / Enums |
 |---|---|---|
 | **Client** | `clients` | `name`, `mobile`, `email`, `address`, `city`, `state`, `pincode`, `notes`; optional `user` link for portal access; `orders` (1-M) |
+| **PhotographyPackage** | `photography_packages` | Studio-level package catalog; `name`, `eventType` (nullable = any), `description`, `deliverables`, `durationLabel`, `price`, `advanceAmount`, `active`, `sortOrder`. Not FK-linked to Order — used to quick-fill `Order.packageName`/`totalAmount`/`advanceAmount` at booking time |
 | **Employee** | `employees` | `employeeCode`, `name`, `mobile`, `email`, `salary`, `joiningDate`, `profilePhoto`; role: MANAGER/PHOTOGRAPHER/VIDEOGRAPHER/EDITOR/ALBUM_DESIGNER/ACCOUNTANT/FREELANCER; status: ACTIVE/INACTIVE; linked 1-1 to `User` |
 | **Order** | `orders` | `orderNumber` (unique), `eventType` (WEDDING/ENGAGEMENT/PRE_WEDDING/BIRTHDAY/MATERNITY/CORPORATE/PORTRAIT/OTHER), `eventDate`, `location`, `venue`, `packageName`, `totalAmount`/`advanceAmount`/`pendingAmount`; status: INQUIRY→CONFIRMED→SHOOT_COMPLETED→SELECTION_PENDING→EDITING→ALBUM_DESIGNING→PRINTING→DELIVERED/CANCELLED; `photographers` (M2M User); links: `payments`, `expenses`, `workflowStatus` (1-1), `album` (1-1) |
 | **Payment** | `payments` | `amount`, `paymentDate`, `dueDate`; mode: CASH/UPI/BANK_TRANSFER/CARD/CHEQUE/ONLINE; status: PENDING/PAID/OVERDUE/PARTIAL/CANCELLED; `transactionId`, `receiptNumber` |
@@ -124,6 +125,8 @@ The two modes are separate deployment paths — do not mix them without also cha
 | **WorkflowStatus** | `workflow_statuses` | 1-1 with Order; `currentStage` (10 steps, see below); per-stage timestamps; `shootNotes`, `editingNotes`, `albumNotes`, `deliveryNotes`; `assignedEditor` (User FK) |
 | **WorkflowNote** | `workflow_notes` | Notes thread on a WorkflowStatus |
 | **Notification** | `notifications` | Studio/user-scoped notifications |
+| **Attendance** | `attendance` | Per-employee daily attendance; `employee` FK, `date`, status: PRESENT/ABSENT/HALF_DAY/LEAVE/HOLIDAY; `checkInTime`/`checkOutTime`, `notes`, `markedBy`; unique per `(employee_id, attendance_date)` |
+| **Invoice** | `invoices` | GST tax invoice, one per Order (`order_id` unique FK); `invoiceNumber` (`INV-{studioId}-{year}-{seq}`, unique), `invoiceDate`, `gstPercent`, `taxableAmount` (= `Order.totalAmount`), `cgstAmount`/`sgstAmount` (same-state as studio) or `igstAmount` (different state), `totalAmount` |
 
 ### Workflow Stages (10 steps in order)
 `BOOKING_CONFIRMED(1)` → `SHOOT_COMPLETED(2)` → `PHOTOS_COPIED(3)` → `UPLOADED_FOR_SELECTION(4)` → `CLIENT_SELECTED_PHOTOS(5)` → `SENT_FOR_EDITING(6)` → `EDITING_COMPLETED(7)` → `ALBUM_DESIGNING(8)` → `PRINTING(9)` → `DELIVERED(10)`
@@ -136,6 +139,14 @@ The two modes are separate deployment paths — do not mix them without also cha
 | **AssetAssignment** | `asset_assignments` | Links Asset → Employee |
 | **AssetMaintenance** | `asset_maintenances` | Maintenance history per Asset |
 
+### AI Highlight Reels (video)
+
+| Entity | Table | Key Fields / Enums |
+|---|---|---|
+| **VideoClip** | `video_clips` | Order-scoped raw event footage; `fileName`, `filePath`, `durationSeconds` (ffprobe), `fileSize`. Source material for reel generation. |
+| **MusicTrack** | `music_tracks` | Studio-scoped reusable background-music library (mirrors `PhotographyPackage`'s studio-catalog pattern); `trackName`, `filePath`, `durationSeconds`, `active`, `sortOrder` |
+| **HighlightReel** | `highlight_reels` | One generation job/result per request; order-scoped; status: QUEUED/PROCESSING/COMPLETED/FAILED; `targetDurationSeconds`, `musicTrack` FK nullable (null = keep original synced audio), `outputFilePath`, `actualDurationSeconds`, `errorMessage`, `requestedBy` |
+
 ### Subscription & Audit
 
 | Entity | Table | Key Fields / Enums |
@@ -146,29 +157,36 @@ The two modes are separate deployment paths — do not mix them without also cha
 
 ---
 
-## All 18 Controllers (base path `/api`)
+## All 20 Controllers (base path `/api`)
 
 | Controller | Endpoint Prefix | Notes |
 |---|---|---|
 | AuthController | `/auth` | login, register, refresh, forgot/reset password |
 | ClientController | `/clients` | CRUD + search |
+| PackageController | `/packages` | Studio-level package CRUD; `GET /packages/active` for pickers; create/update need MANAGER+, delete needs ADMIN+ |
+| AttendanceController | `/attendance` | Daily roster/mark/stats + monthly history need MANAGER+; `GET /attendance/my` open to any authenticated employee; delete needs ADMIN+ |
 | OrderController | `/orders` | CRUD + status transitions |
 | PaymentController | `/payments` | CRUD + overdue query |
 | ExpenseController | `/expenses` | CRUD + category filter |
 | PhotoController | `/photos` | Upload, preview, select, delete; `/photos/preview/**` is public |
 | WorkflowController | `/workflow` | Stage advancement, notes, editor assignment |
-| AlbumController | *(via OrderController or separate)* | Album lifecycle |
+| AlbumController | `/albums` | List/stats/get/update; Album row auto-created by `OrderService` when order hits `ALBUM_DESIGNING` |
 | EmployeeController | `/employees` | CRUD; role-gated per HTTP verb |
 | DashboardController | `/dashboard` | KPI aggregates (role-aware) |
 | FileController | `/files` | Static file serving (public) |
 | AssetController | `/assets` | Equipment CRUD |
 | AssetAssignmentController | `/assets/assignments` | Assign/return |
 | AssetMaintenanceController | `/assets/maintenance` | Log maintenance |
+| VideoClipController | `/video-clips` | Raw event footage upload/list/delete for an order — source material for highlight reels |
+| MusicTrackController | `/music-tracks` | Studio-level reusable background-music library CRUD; `GET /music-tracks/active` for pickers |
+| HighlightReelController | `/highlight-reels` | `POST /highlight-reels/generate/{orderId}` queues an async ffmpeg job (202 Accepted); `GET /highlight-reels/{id}` is the poll target |
 | StudioController | `/studios` | Admin studio management |
 | SubscriptionPlanController | `/subscription-plans` | Plan CRUD (mutations need SYSTEM_ADMIN via `@PreAuthorize`) |
 | StudioSubscriptionController | `/subscriptions` | Status, usage, history, admin mutations |
 | SystemAdminController | `/system-admin` | Platform-level stats, impersonation |
 | ImpersonationController | *(part of system-admin)* | Start/exit impersonation |
+| IntegrationController | `/integrations/google-drive` | Per-studio Google Drive OAuth connect/status/disconnect; `GET /callback` is the only public route in the app (Google's redirect) |
+| InvoiceController | `/invoices` | GST tax invoice generate/fetch/PDF-download for an order; MANAGER+/ACCOUNTANT gated |
 
 ---
 
@@ -181,6 +199,7 @@ PUBLIC (no auth):
   /v3/api-docs/**  /swagger-ui/**  /swagger-ui.html
   /actuator/health
   GET /photos/preview/**      ← client photo preview link
+  GET /integrations/google-drive/callback  ← Google's OAuth redirect (studio identity via signed `state`, not JWT)
 
 ROLE_SYSTEM_ADMIN only:
   /system-admin/**
@@ -211,6 +230,7 @@ Password encoder: `BCryptPasswordEncoder`.
 | `/auth/*` | auth module (login, register, forgot-password) | — |
 | `/dashboard` | dashboard.component | authGuard |
 | `/clients/*` | clients module | authGuard + subscriptionGuard |
+| `/packages/*` | packages module | authGuard + subscriptionGuard |
 | `/orders/*` | orders module | authGuard + subscriptionGuard |
 | `/payments` | payments.component | authGuard + subscriptionGuard |
 | `/expenses` | expenses.component | authGuard + subscriptionGuard |
@@ -220,6 +240,7 @@ Password encoder: `BCryptPasswordEncoder`.
 | `/calendar` | calendar.component (FullCalendar) | authGuard + subscriptionGuard |
 | `/reports` | reports.component | authGuard + roleGuard(ADMIN/STUDIO_ADMIN/SYSTEM_ADMIN) + subscriptionGuard |
 | `/employees/*` | employees module | authGuard |
+| `/attendance` | attendance.component | authGuard |
 | `/vendors` | vendors.component | authGuard |
 | `/tasks` | tasks.component | authGuard |
 | `/assets/*` | assets module | authGuard |
@@ -351,6 +372,8 @@ Seeded by `DataInitializer` on every startup (safe to re-run):
 
 ## Start Commands
 
+> **ffmpeg required for highlight reel generation**: `brew install ffmpeg` on Mac before running the backend locally. Without it, reel generation jobs fail gracefully (status `FAILED`) rather than crashing.
+
 ```bash
 # Local dev (MySQL must be running)
 cd backend && mvn spring-boot:run
@@ -391,10 +414,170 @@ docker-compose --profile dev up -d
 1. **DB driver mismatch**: `application.yml` hardcodes MySQL driver + dialect; Docker uses PostgreSQL. Switching deployment modes requires changing both `datasource.driver-class-name` and `jpa.properties.hibernate.dialect`.
 2. **`Expense.studioId`**: stored as a plain `Long` column (not a FK relationship) — inconsistent with other tenant FKs.
 3. **`Studio.subscriptionPlan`**: an inline enum on Studio entity (FREE/BASIC/PROFESSIONAL/ENTERPRISE) that duplicates the separate `SubscriptionPlanEntity` table — they must be kept in sync.
+4. **Highlight reel storage is local-disk only, no S3/cloud backing**: raw video clips + rendered reels can be large; on an ephemeral Render/Docker disk this is a real production storage constraint, same category as the DB driver mismatch above. Not fixed — flagging for when it becomes a problem.
+5. **ffmpeg/ffprobe is a new system dependency**: required for highlight reel generation (video clip duration probing, frame extraction, segment assembly). Installed via `apk add ffmpeg` in `Dockerfile.backend` (Alpine); local dev needs it installed separately (`brew install ffmpeg` on Mac). If missing, reel generation jobs fail gracefully (`HighlightReel.status = FAILED` with an error message) rather than crashing the app.
 
 ---
 
 ## Session Log
+
+### 2026-08-09 — GST Invoice Generation for Clients
+Studio-branded GST tax invoice (PDF) generated per Order, downloadable from Order Detail. No invoice/tax concept existed anywhere before this.
+
+**Scope decisions** (asked user upfront): per-Order (not per-Payment), `gstNumber`/`panNumber` added to `Studio` entity (editable in Settings), fixed configurable GST% (default 18, auto CGST+SGST split if client state == studio state, else IGST), PDF output via the already-present-but-unused `itextpdf` 5.5.13.3 Maven dependency (no new dep needed).
+
+**Backend (new files)**:
+- `entity/Invoice.java` — `invoices` table; `studio` FK, `order` FK (`unique = true` — one invoice per order), `invoiceNumber` (unique, format `INV-{studioId}-{year}-{seq}`), `invoiceDate`, `gstPercent`, `taxableAmount`, `cgstAmount`/`sgstAmount`/`igstAmount`, `totalAmount`
+- `repository/InvoiceRepository.java` — `findByOrderId`, `findByStudioIdOrderByInvoiceDateDesc`, `countByStudioId` (numbering sequence)
+- `dto/InvoiceDto.java` — GenerateRequest (optional `gstPercent` override), Response
+- `service/InvoiceService.java` — `generate()` is idempotent (returns existing invoice if one already exists for the order, never renumbers/regenerates); `taxableAmount` = `Order.totalAmount` (treated as pre-tax base — order pricing has no tax concept today, this is a new assumption); state comparison for CGST+SGST vs IGST does `Studio.state`/`Client.state` case-insensitive trim equality; `renderPdf()` builds the actual tax-invoice PDF (studio/client letterhead blocks, line item, tax breakup, advance paid, balance due) using iText 5 classic API (`Document`/`PdfPTable`)
+- `controller/InvoiceController.java` — `/invoices` (list), `/invoices/order/{orderId}` (get), `POST /invoices/order/{orderId}/generate`, `GET /invoices/order/{orderId}/pdf` (byte[] download); all gated `SYSTEM_ADMIN|STUDIO_ADMIN|ADMIN|MANAGER|ACCOUNTANT`
+
+**Backend (updated)**:
+- `entity/Studio.java` — added `gstNumber` (15 char), `panNumber` (10 char)
+- `dto/StudioDto.java` / `service/StudioService.java` — threaded `gstNumber`/`panNumber` through CreateRequest/UpdateRequest/Response
+
+**Frontend (new files)**:
+- `shared/models/invoice.models.ts` — `Invoice`, `GenerateInvoiceRequest`
+
+**Frontend (updated)**:
+- `shared/models/studio.models.ts` — added `gstNumber`/`panNumber` to `Studio`/`UpdateStudioRequest`
+- `core/services/api.service.ts` — `getInvoiceByOrder`/`generateInvoice`/`downloadInvoicePdf` (blob response type for the PDF)
+- `modules/orders/order-detail/order-detail.component.ts` — "Generate GST Invoice" button (becomes "Download GST Invoice" once one exists); generate auto-triggers a download; silently ignores the 404 when no invoice exists yet for the order
+- `modules/settings/settings.component.ts` — new "Billing Details (for GST Invoices)" card, visible only when `auth.isStudioAdmin()` (matches the `/studios/{id}` GET/PUT role gate — employee roles would 403); GST/PAN inputs save via `updateStudio()`
+
+**Note**: like other studio-added-mid-project tables, `invoices` isn't in `database/schema.sql` — Hibernate `ddl-auto: update` creates it locally, consistent with the existing project convention (see Attendance/Package/Album entries above).
+
+**Live-tested end-to-end** (backend on 8080 against local MySQL, browser against a running frontend) — found and fixed 2 bugs the compile/build check didn't catch:
+1. `InvoiceService.buildPdf()` duplicated the event-type line when `Order.packageName` was blank (e.g. "Wedding\nWedding — 24 Dec 2026"). Fixed: the event-type/date line only gets appended as a second line when a real package name is present as the first line.
+2. `formatAmount()` prefixed amounts with `₹`, but iText 5's base Helvetica font (WinAnsi encoding) has no glyph for it — the PDF silently rendered blank instead of the symbol. Switched to an `INR ` text prefix.
+
+Also caught (via the browser, not visible in a curl test): `getInvoiceByOrder()` originally 404'd when no invoice existed yet, and the global `errorInterceptor` toasts every 404 — so simply opening an order's detail page popped a scary "Not Found" toast for the common case of "no invoice generated yet." Fixed by having `InvoiceService.getByOrder()` return `null` (200, empty body) instead of throwing — this is a status check (same shape as `getGoogleDriveStatus`'s `connected:false`), not a strict resource-by-id fetch.
+
+**Verified**: `mvn -o compile` clean; `ng build --configuration development` clean (both only the pre-existing unrelated warnings noted above). Confirmed live: Settings billing card loads/saves/persists `gstNumber`/`panNumber`; Order Detail button correctly toggles "Generate GST Invoice" ↔ "Download GST Invoice" based on whether an invoice exists; generate → auto-download → file lands in `~/Downloads`; downloaded PDF opens and renders correctly (Quick-Look thumbnail inspected); idempotent re-generate returns the same invoice; the "no total amount set" business error surfaces correctly as a toast.
+
+### 2026-08-09 — AI Highlight Reel Generation (video) — new subsystem
+First video-capable feature in an otherwise photo-only app. Studios upload raw event video clips per order; backend runs a local (no external API) classical-CV pipeline to pick the best moments and assembles them into a downloadable MP4 highlight reel, optionally scored to a track from a reusable studio-level music library.
+
+**Backend (new files)**:
+- `entity/VideoClip.java`, `entity/MusicTrack.java`, `entity/HighlightReel.java` (status enum QUEUED/PROCESSING/COMPLETED/FAILED)
+- `repository/VideoClipRepository.java`, `repository/MusicTrackRepository.java`, `repository/HighlightReelRepository.java`
+- `dto/VideoClipDto.java`, `dto/MusicTrackDto.java`, `dto/HighlightReelDto.java`
+- `util/MediaScoreUtil.java` — extraction of `PhotoAnalysisService`'s Laplacian-variance/perceptual-hash math into a shared static utility (both photo and video scene scoring now call the same code)
+- `util/FfmpegUtil.java` — thin `ProcessBuilder`-only wrapper around system `ffmpeg`/`ffprobe` (argument arrays, never a shell string — no command-injection surface)
+- `service/VideoClipService.java`, `service/MusicTrackService.java` — raw upload, mirror `PhotoService`/`PackageService` patterns
+- `service/VideoAnalysisService.java` — the "AI": per-second frame extraction, sliding-window sharpness + motion-quality scoring, perceptual-hash dedupe (reuses union-find clustering from `PhotoAnalysisService`), greedy selection capped/spaced per source clip
+- `service/HighlightReelService.java` — request-scoped orchestration; creates the `HighlightReel` row and defers the async job trigger to `TransactionSynchronizationManager.afterCommit()` so the worker thread never races the INSERT
+- `service/HighlightReelJobRunner.java` — the actual ffmpeg pipeline (segment re-encode → concat → optional music mux with fade), deliberately **not** `@Transactional` since it runs for minutes and must not hold a DB connection open
+- `config/AsyncConfig.java` — dedicated bounded `videoProcessingExecutor` bean (core=1/max=2), first real background-job executor in the app (previously only unbounded fire-and-forget `@Async` email sends existed)
+- `controller/VideoClipController.java`, `controller/MusicTrackController.java`, `controller/HighlightReelController.java`
+
+**Backend (updated)**: `entity/Notification.java` (+`HIGHLIGHT_REEL_READY`), `service/PhotoAnalysisService.java` (refactored to call `MediaScoreUtil` instead of owning the math — no behavior change), `application.yml` (multipart limits 100MB/500MB → 500MB/600MB), `docker/Dockerfile.backend` (+`apk add ffmpeg` in the Alpine runtime stage).
+
+**Frontend (new)**: `shared/models/video.models.ts`; `modules/highlight-reels/highlight-reels.component.ts` — mirrors `photos-gallery.component.ts`'s order-picker-then-manage structure: clip upload, generate panel (target duration + music-track picker + inline music-library mini-manager), reel history with the app's first RxJS polling (`interval`+`switchMap`+`takeWhile`) and a native `<video>` player for completed reels.
+
+**Frontend (updated)**: `core/services/api.service.ts` (+10 methods), `app.routes.ts` (+`/highlight-reels`, subscriptionGuard), `layout/sidebar/sidebar.component.ts` (+nav item, Studio Admin "Studio Work" section and gated into Employee "Studio" section for photo-capable roles), `modules/orders/order-detail/order-detail.component.ts` (+"Highlight Reel" button next to Photos/Workflow).
+
+**Known trade-offs, documented in Known Issues above**: local-disk-only storage for large video files; ffmpeg is a new system dependency required both locally and in Docker.
+
+**Verified**: `mvn -o clean compile` clean (171 files, only pre-existing unrelated `LeadService.java` encoding warning); `ng build --configuration development` clean.
+
+### 2026-08-09 — Staff Attendance Module
+New module for daily employee attendance tracking (no prior Attendance entity/table existed).
+
+**Backend (new files)**:
+- `entity/Attendance.java` — `attendance` table; studio + employee FK, `date`, status: PRESENT/ABSENT/HALF_DAY/LEAVE/HOLIDAY; `checkInTime`/`checkOutTime`, `notes`, `markedBy`; unique constraint on `(employee_id, attendance_date)`
+- `repository/AttendanceRepository.java` — lookup by studio+employee+date (upsert key), by studio+date (daily roster), date-range for monthly history, status-count for stats
+- `dto/AttendanceDto.java` — MarkRequest, Response, RosterEntry (one row per active employee, status null = not yet marked), StatsResponse
+- `service/AttendanceService.java` — `getRoster(date)` merges all ACTIVE employees with that date's Attendance rows; `mark()` upserts by `(studioId, employeeId, date)`; `getStats(date)`; `getMonthlyForEmployee()`; `getMyMonthly()` resolves the Employee linked to the current User; `delete()` unmarks
+- `controller/AttendanceController.java` — `/attendance/roster`, `/attendance/stats`, `POST /attendance/mark`, `/attendance/employee/{id}` (all MANAGER+), `/attendance/my` (any authenticated user — self lookup via `Employee.user`), `DELETE /attendance/{id}` (ADMIN+)
+
+**Backend (updated)**:
+- `repository/EmployeeRepository.java` — added `findByStudioIdAndStatusOrderByNameAsc` (unpaged active roster, used to build the daily attendance list)
+
+**Frontend (new files)**:
+- `shared/models/attendance.models.ts` — `AttendanceRecord`/`AttendanceRosterEntry`/`AttendanceStats`/`MarkAttendanceRequest`, status label/color maps
+- `modules/attendance/attendance.component.ts` — single page at `/attendance`, no submodule routes. Role-aware: MANAGER+ see a "Team Roster" tab (date-nav bar, 5 live stat cards, per-employee quick-mark pill buttons P/A/HD/L/H, edit-note modal for check-in/out times, unmark for ADMIN+) plus a "My Attendance" tab; plain employees land directly on read-only "My Attendance" (month-nav, 4 stat cards, table of own records fetched via `/attendance/my`)
+
+**Frontend (updated)**:
+- `core/services/api.service.ts` — added `getAttendanceRoster`/`getAttendanceStats`/`markAttendance`/`getEmployeeAttendance`/`getMyAttendance`/`deleteAttendance`
+- `app.routes.ts` — `/attendance` route (no subscriptionGuard — same tier as Employees/Assets, studio-wide feature)
+- `layout/sidebar/sidebar.component.ts` — Attendance nav item added to Studio Admin "Team & Vendors" and Employee "My Work" sections
+
+**Note**: like `Employee`/`PhotographyPackage`/other recently added entities, `attendance` table is not in `database/schema.sql` (Hibernate `ddl-auto: update` creates it locally) — consistent with existing project convention, not an oversight.
+
+**Verified**: `mvn -o compile` clean; `ng build --configuration development` clean (only pre-existing unrelated warning in `lead-detail.component.ts`).
+
+### 2026-08-09 — Google Drive Integration (client delivery via Drive links)
+Each studio connects its own Google Drive account (OAuth, server-side redirect flow); a manual "Push to Drive" button on an order uploads all `Photo` rows (all types) to a per-order Drive folder shared as "anyone with the link can view", returning a shareable link. Per-studio auth (own quota), manual trigger only (no auto-push on status change), no client-email-restricted sharing.
+
+**Prerequisite (external, manual)**: Google Cloud Console project with Drive API enabled, OAuth 2.0 Web client (redirect URI `{backend}/api/integrations/google-drive/callback`), and env vars `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_TOKEN_ENC_KEY` (base64 32-byte AES key), `FRONTEND_URL`. App boots fine without them configured — Drive features just won't work until set.
+
+**Backend (new files)**:
+- `entity/StudioDriveConnection.java` — one-to-one per studio; `status` (CONNECTED/DISCONNECTED/ERROR), `connectedEmail`, `encryptedRefreshToken`, `tokenExpiresAt`, `driveRootFolderId`, `connectedByUsername`/`connectedAt`
+- `repository/StudioDriveConnectionRepository.java` — `findByStudioId`
+- `util/TokenEncryptionUtil.java` — AES-GCM encrypt/decrypt keyed off `google.drive.token-enc-key`; the only place a reversible secret (OAuth refresh token) is persisted, so this was new infra (no prior encryption utility existed beyond one-way `BCryptPasswordEncoder`)
+- `dto/DriveDto.java` — ConnectResponse, StatusResponse, PushResponse
+- `service/GoogleDriveService.java` — `buildConsentUrl()` (mints a 10-min signed JWT as OAuth `state`, reusing `jwt.secret`/jjwt), `handleCallback()` (exchanges code for tokens via raw POST to `oauth2.googleapis.com/token`, creates studio root Drive folder, encrypts + stores refresh token), `getStatus()`, `disconnect()` (best-effort token revoke), `pushOrderToDrive()` (creates/reuses an order subfolder under the studio's root, sets `anyone/reader` permission, uploads every `Photo` row read straight off `storage.local.base-path` via `Drive.Files.create`, naming each `{photoType}_{fileName}` to avoid collisions)
+- `controller/IntegrationController.java` — `/integrations/google-drive/connect|callback|status|disconnect`; `callback` is the only public/unauthenticated route (Google redirects the raw browser here, no JWT) — studio identity comes from the signed `state`, not `TenantContext`
+
+**Backend (updated)**:
+- `entity/Order.java` — added `driveFolderId`/`driveFolderLink`/`drivePushedAt` (denormalized, same pattern as Album's timestamps)
+- `controller/PhotoController.java` — `POST /photos/order/{orderId}/push-to-drive`, same role gate as photo upload
+- `config/SecurityConfig.java` — added `/integrations/google-drive/callback` to `PUBLIC_URLS`
+- `backend/pom.xml` — added `google-api-services-drive`, `google-auth-library-oauth2-http`
+- `application.yml` — new `google.drive.*` block (client-id/secret/redirect-uri/token-enc-key, all `${ENV_VAR:}`-externalized) and `app.frontend-url`
+
+**Frontend**:
+- `shared/models/drive.models.ts` — `DriveConnectionStatus`, `DrivePushResponse`; `Order` interface gained the 3 Drive fields
+- `core/services/api.service.ts` — `getGoogleDriveConnectUrl`/`getGoogleDriveStatus`/`disconnectGoogleDrive`/`pushOrderToDrive`
+- `modules/settings/settings.component.ts` — new "Integrations" card (Connect/Disconnect, full-page redirect to Google's consent screen since it can't run inside the SPA); reads `?driveConnected=1`/`?driveError=1` query params from the OAuth callback redirect to toast + clear the URL
+- `modules/orders/order-detail/order-detail.component.ts` — "Push to Drive" / "Re-push to Drive" button + "Open in Drive" link in the action row when `order.driveFolderLink` is set
+
+**Verified**: `mvn compile` clean (online, to resolve the two new Maven Central deps — offline mode fails until they're cached locally); `ng build --configuration development` clean (only pre-existing unrelated `lead-detail.component.ts` warning). Not yet exercised end-to-end against a real Google Cloud OAuth client (needs the prerequisite console setup above).
+
+### 2026-08-09 — Album Module: built real feature (was dead stub)
+`albums.component.ts` was a fully static page (hardcoded `0` stat cards, always-empty state, old raw `mat-card` markup with inline hex colors — not the current design system). Investigation found the backend side was worse: `AlbumRepository` existed but had zero `AlbumController`/`AlbumService`, and nothing anywhere ever created an `Album` row despite `Order.status` having an `ALBUM_DESIGNING` value.
+
+**Backend (new files)**:
+- `dto/AlbumDto.java` — UpdateRequest, Response (denormalizes orderNumber/clientName/eventType/eventDate onto the album for list display), StatsResponse
+- `service/AlbumService.java` — tenant-scoped `getAll` (status filter + paging), `getById`, `getByOrderId`, `update` (auto-stamps `sentForPrintingDate`/`actualDeliveryDate` on status transition), `getStats` (buckets: designing = PENDING+DESIGNING, sentForPrinting = SENT_FOR_PRINTING+PRINTING, readyToDeliver = READY, delivered = DELIVERED)
+- `controller/AlbumController.java` — `/albums` GET (list), `/albums/stats`, `/albums/{id}`, `/albums/order/{orderId}`, `PUT /albums/{id}` (MANAGER+/ALBUM_DESIGNER)
+
+**Backend (updated)**:
+- `repository/AlbumRepository.java` — added studio-scoped paging/count queries via `Order_Studio_Id`
+- `service/OrderService.java` — when an order's status is updated to `ALBUM_DESIGNING` and no Album exists yet for it, auto-creates one (`status=PENDING`). This is the only place Album rows get created — no separate "create album" endpoint.
+
+**Frontend**:
+- `shared/models/order.models.ts` — added `orderNumber`/`clientName`/`eventType`/`eventDate` to `Album`, added `AlbumStats` interface
+- `core/services/api.service.ts` — added `getAlbums`/`getAlbumStats`/`getAlbum`/`updateAlbum`
+- `modules/albums/albums.component.ts` — full rewrite to match current design system pattern (mirrors `lead-dashboard.component.ts`): gradient `page-header` icon, `.stats-grid` of 4 live `.stat-card`s, status `.filter-select`, `.data-table` list with status pill, click-through modal panel to edit album design/vendor/printing/delivery fields inline. No new route — same `/albums` route.
+
+**Verified**: `mvn -o compile` clean (136 files, only pre-existing unrelated `LeadService.java` encoding warning); `ng build --configuration development` clean.
+
+### 2026-08-08 — Photography Package Management Module (studio-level)
+New CRUD module for studio-owned photography packages, used to standardize pricing/deliverables and speed up order booking.
+
+**Backend (new files)**:
+- `entity/PhotographyPackage.java` — `photography_packages` table; studio-scoped FK; `eventType` reuses `Order.EventType` (nullable = applies to any event); `price`/`advanceAmount`, `deliverables`, `durationLabel`, `active`, `sortOrder`
+- `repository/PhotographyPackageRepository.java` — tenant-scoped paging/search + `findByStudioIdAndActiveTrueOrderBySortOrderAscNameAsc` for pickers; name-uniqueness checks scoped per studio
+- `dto/PackageDto.java` — CreateRequest, UpdateRequest, Response
+- `service/PackageService.java` — CRUD, tenant enforcement (mirrors `ClientService` pattern exactly: `TenantContext.resolveStudio`/`enforceStudio`)
+- `controller/PackageController.java` — `/packages` REST + `/packages/active`; create/update need MANAGER+, delete needs ADMIN+ (same role gates as Clients)
+
+**Frontend (new files)**:
+- `shared/models/package.models.ts` — `PhotographyPackage` interface
+- `modules/packages/packages.routes.ts`, `packages-list/`, `package-form/` — list (search, paginate, active/inactive toggle, delete) + create/edit form
+- `core/services/api.service.ts` — added `getPackages`/`getActivePackages`/`getPackage`/`createPackage`/`updatePackage`/`deletePackage`
+
+**Frontend (updated)**:
+- `app.routes.ts` — `/packages` route, subscriptionGuard (same tier as Clients/Orders)
+- `layout/sidebar/sidebar.component.ts` — Packages nav item in Studio Admin "Main" section, next to Bookings
+- `modules/orders/order-form/order-form.component.ts` — added a non-form "Quick-fill from Package" select that loads `getActivePackages()` and patches `packageName`/`totalAmount`/`advanceAmount` (and `eventType` if unset) on selection. `Order` entity/schema untouched — no FK from Order to Package, kept deliberately decoupled to avoid touching the existing order booking flow.
+
+**Security**: no `SecurityConfig` change needed — `/packages/**` falls under `anyRequest().authenticated()`, mutations gated via `@PreAuthorize` same as Clients.
+
+**Verified**: `mvn -o compile` clean; `ng build --configuration development` clean (only pre-existing unrelated warning in `lead-detail.component.ts`).
 
 ### 2026-05-30 — Login bug fix
 **Root cause**: `application.yml` sets `spring.sql.init.mode: never` + `ddl-auto: update`. Hibernate creates empty tables locally but nothing seeds roles or users. Login always returns "Invalid username or password".

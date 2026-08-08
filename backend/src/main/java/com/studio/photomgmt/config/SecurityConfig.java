@@ -35,7 +35,8 @@ public class SecurityConfig {
         "/swagger-ui/**",
         "/swagger-ui.html",
         "/actuator/health",
-        "/public/website/**"
+        "/public/website/**",
+        "/integrations/google-drive/callback"
     };
 
     @Bean
