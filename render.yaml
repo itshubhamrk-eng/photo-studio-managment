@@ -33,7 +33,7 @@ services:
       - key: JWT_REFRESH_EXPIRATION
         value: "604800000"
       - key: CORS_ORIGINS
-        value: https://photo-studio-frontend.onrender.com
+        value: https://photo-studio-frontend-1jz8.onrender.com
       - key: STORAGE_TYPE
         value: local
       - key: LOCAL_STORAGE_PATH
