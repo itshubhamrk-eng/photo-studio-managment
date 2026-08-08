@@ -27,10 +27,11 @@ public class RenderDatabaseUrlPostProcessor implements EnvironmentPostProcessor 
 
         URI uri = URI.create(databaseUrl);
         String[] userInfo = uri.getUserInfo().split(":", 2);
+        int port = uri.getPort() == -1 ? 5432 : uri.getPort();
 
         Map<String, Object> props = new HashMap<>();
         props.put("spring.datasource.url",
-            "jdbc:postgresql://" + uri.getHost() + ":" + uri.getPort() + uri.getPath());
+            "jdbc:postgresql://" + uri.getHost() + ":" + port + uri.getPath());
         props.put("spring.datasource.username", userInfo[0]);
         props.put("spring.datasource.password", userInfo.length > 1 ? userInfo[1] : "");
 
