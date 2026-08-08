@@ -37,14 +37,18 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 
           <div class="form-row">
             <div class="form-group">
-              <label>Client Name (search)</label>
+              <label>Client Name (search) *</label>
               <input class="form-control" [formControl]="clientSearch" [matAutocomplete]="clientAuto"
+                (blur)="form.get('clientId')!.markAsTouched()"
                 placeholder="Search by name or mobile…">
               <mat-autocomplete #clientAuto (optionSelected)="onClientSelect($event.option.value)">
                 @for (c of filteredClients; track c.id) {
                   <mat-option [value]="c">{{ c.name }} — {{ c.mobile }}</mat-option>
                 }
               </mat-autocomplete>
+              @if (form.get('clientId')!.touched && !form.get('clientId')!.value) {
+                <div class="field-error">Pick a client from the dropdown list</div>
+              }
             </div>
 
             <div class="form-group">
@@ -165,6 +169,7 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
       position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
       color: var(--c-text-2); font-weight: 600; font-size: 13px; pointer-events: none;
     }
+    .field-error { color: var(--c-danger, #dc2626); font-size: 12px; margin-top: 4px; }
 
     .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-2); }
     .pkg-card {
@@ -228,6 +233,8 @@ export class OrderFormComponent implements OnInit {
     });
 
     this.api.getActivePackages().subscribe(p => this.packages = p);
+
+    this.clientSearch.valueChanges.subscribe(() => this.form.patchValue({ clientId: null }));
 
     this.clientSearch.valueChanges.pipe(
       debounceTime(300),
