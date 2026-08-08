@@ -1,0 +1,2363 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – PK Clicks Photography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    body { margin: 0; background: #F4F5F7; }
+
+    /* Override for admin */
+    .admin-topbar-hamburger {
+      display: none;
+      width: 36px;
+      height: 36px;
+      background: var(--cream);
+      border: none;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--charcoal);
+    }
+
+    @media (max-width: 1024px) {
+      .admin-topbar-hamburger { display: flex; }
+    }
+
+    /* Donut chart placeholder */
+    .donut-chart {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: conic-gradient(var(--gold) 0% 65%, var(--rose-gold) 65% 80%, #4CAF50 80% 90%, #2196F3 90% 100%);
+      margin: 0 auto 16px;
+      position: relative;
+    }
+
+    .donut-hole {
+      position: absolute;
+      inset: 22px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+    .donut-legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+    .donut-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Recent Activity feed */
+    .activity-feed { display: flex; flex-direction: column; gap: 0; }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    .activity-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .activity-text { flex: 1; }
+    .activity-text strong { font-size: 0.85rem; color: var(--charcoal); display: block; }
+    .activity-text span { font-size: 0.78rem; color: var(--text-muted); }
+    .activity-time { font-size: 0.72rem; color: var(--text-light); white-space: nowrap; }
+
+    /* Top photographers list */
+    .top-photographer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .top-photographer:last-child { border-bottom: none; }
+
+    .top-photographer img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .top-photographer-name { font-size: 0.85rem; font-weight: 600; flex: 1; }
+    .top-photographer-meta { font-size: 0.72rem; color: var(--text-muted); }
+
+    .booking-bar {
+      height: 4px;
+      background: var(--cream);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .booking-bar-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    /* Notification panel */
+    .notif-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      transition: var(--transition);
+    }
+
+    .notif-item:hover { background: var(--cream); }
+    .notif-item.unread { background: rgba(201,168,76,0.04); }
+
+    .notif-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .notif-text { font-size: 0.83rem; color: var(--charcoal); }
+    .notif-time { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* Quick actions */
+    .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+
+    .quick-action {
+      background: white;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+      border: 2px solid transparent;
+    }
+
+    .quick-action:hover {
+      border-color: var(--gold-light);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .quick-action i { font-size: 1.4rem; color: var(--gold); display: block; margin-bottom: 6px; }
+    .quick-action span { font-size: 0.78rem; font-weight: 600; color: var(--charcoal); }
+
+    @media (max-width: 768px) {
+      .quick-actions { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ── AI Generated Gallery ─────────────────────────────────── */
+    .ai-hero-banner {
+      background: linear-gradient(135deg, #0F0C29, #302B63, #24243e);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      flex-wrap: wrap;
+    }
+
+    .ai-hero-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.15) 0%, transparent 65%),
+                  radial-gradient(ellipse at 20% 80%, rgba(183,110,121,0.12) 0%, transparent 50%);
+    }
+
+    .ai-banner-icon {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, #C9A84C, #B76E79);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      color: white;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 8px 24px rgba(201,168,76,0.35);
+    }
+
+    .ai-banner-text { flex: 1; min-width: 200px; position: relative; z-index: 1; }
+    .ai-banner-text h3 { font-size: 1.1rem; font-weight: 700; color: white; margin-bottom: 4px; }
+    .ai-banner-text p { font-size: 0.82rem; color: rgba(255,255,255,0.6); line-height: 1.6; }
+
+    .ai-gen-form {
+      display: flex;
+      gap: 8px;
+      flex: 2;
+      min-width: 280px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ai-gen-input {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 50px;
+      border: 1.5px solid rgba(201,168,76,0.3);
+      background: rgba(255,255,255,0.07);
+      color: white;
+      font-size: 0.85rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .ai-gen-input::placeholder { color: rgba(255,255,255,0.35); }
+    .ai-gen-input:focus { outline: none; border-color: var(--gold); }
+
+    .ai-gen-btn {
+      padding: 12px 22px;
+      background: linear-gradient(135deg, var(--gold), #a07030);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ai-gen-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,168,76,0.4); }
+
+    /* AI style chips */
+    .ai-style-chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .ai-style-chip {
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.07);
+      color: rgba(255,255,255,0.65);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .ai-style-chip:hover, .ai-style-chip.active {
+      background: rgba(201,168,76,0.2);
+      border-color: rgba(201,168,76,0.5);
+      color: var(--gold-light);
+    }
+
+    /* AI service filter */
+    .ai-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .ai-filter-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 50px;
+      border: 1.5px solid #E8E0D8;
+      background: white;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .ai-filter-chip i { font-size: 0.8rem; color: var(--text-muted); }
+    .ai-filter-chip:hover { border-color: var(--gold); color: var(--gold-dark); }
+    .ai-filter-chip.active {
+      background: linear-gradient(135deg, #0F0C29, #302B63);
+      border-color: transparent;
+      color: white;
+    }
+    .ai-filter-chip.active i { color: var(--gold-light); }
+
+    /* AI image grid */
+    .ai-img-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .ai-img-item {
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 1;
+      cursor: pointer;
+      background: #1a1a2e;
+      transition: var(--transition);
+    }
+
+    .ai-img-item:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+
+    .ai-img-item.wide  { grid-column: span 2; aspect-ratio: 2/1; }
+    .ai-img-item.tall  { grid-row: span 2;    aspect-ratio: 1/2; }
+    .ai-img-item.xl    { grid-column: span 2; grid-row: span 2; aspect-ratio: 1/1; }
+
+    .ai-img-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .ai-img-item:hover img { transform: scale(1.06); }
+
+    /* AI badge */
+    .ai-badge {
+      position: absolute;
+      top: 9px; left: 9px;
+      background: linear-gradient(135deg, #0F0C29cc, #302B63cc);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(201,168,76,0.4);
+      color: var(--gold-light);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .ai-service-label {
+      position: absolute;
+      top: 9px; right: 9px;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(6px);
+      color: rgba(255,255,255,0.8);
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      z-index: 2;
+    }
+
+    .ai-img-hover {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .ai-img-item:hover .ai-img-hover { opacity: 1; }
+
+    .ai-img-action {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      border: 1.5px solid rgba(255,255,255,0.4);
+      display: flex; align-items: center; justify-content: center;
+      color: white;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .ai-img-action:hover { background: var(--gold); border-color: var(--gold); }
+
+    /* Bottom caption on hover */
+    .ai-img-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 24px 12px 10px;
+      background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);
+      transform: translateY(4px);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .ai-img-item:hover .ai-img-caption { opacity: 1; transform: translateY(0); }
+
+    .ai-caption-title { font-size: 0.75rem; font-weight: 600; color: white; }
+    .ai-caption-meta  { font-size: 0.65rem; color: rgba(255,255,255,0.65); margin-top: 2px; }
+
+    /* Skeleton loading */
+    .ai-skeleton {
+      border-radius: 12px;
+      aspect-ratio: 1;
+      background: linear-gradient(90deg, #e8e0d8 25%, #d8cfc7 50%, #e8e0d8 75%);
+      background-size: 200% 100%;
+      animation: shimmerAI 1.4s infinite;
+    }
+
+    @keyframes shimmerAI {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Generation progress */
+    .ai-progress-bar {
+      height: 3px;
+      background: var(--cream);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .ai-progress-fill {
+      height: 100%;
+      background: linear-gradient(to right, var(--gold), var(--rose-gold));
+      border-radius: 2px;
+      width: 0;
+      transition: width 0.3s ease;
+    }
+
+    /* Stats row */
+    .ai-stats-row {
+      display: flex;
+      gap: 20px;
+      padding: 16px 24px;
+      background: var(--cream);
+      border-top: 1px solid rgba(0,0,0,0.05);
+      flex-wrap: wrap;
+    }
+
+    .ai-stat-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+    .ai-stat-item i { color: var(--gold); font-size: 0.85rem; }
+    .ai-stat-item strong { color: var(--charcoal); }
+    .ai-stat-item span { color: var(--text-muted); }
+
+    @media (max-width: 1100px) { .ai-img-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 768px)  {
+      .ai-img-grid { grid-template-columns: repeat(3, 1fr); }
+      .ai-img-item.wide  { grid-column: span 2; }
+      .ai-img-item.xl    { grid-column: span 2; grid-row: span 1; aspect-ratio: 2/1; }
+      .ai-img-item.tall  { grid-row: span 1; aspect-ratio: 1; }
+      .ai-gen-form { flex-direction: column; }
+    }
+
+    /* ── Services Media Section ─────────────────────────────── */
+    .service-tabs-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .svc-tab {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: 50px;
+      border: 1.5px solid #E8E0D8;
+      background: white;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .svc-tab i { font-size: 0.85rem; color: var(--text-muted); transition: var(--transition); }
+
+    .svc-tab:hover { border-color: var(--gold-light); color: var(--gold-dark); }
+    .svc-tab:hover i { color: var(--gold); }
+
+    .svc-tab.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-color: transparent;
+      color: white;
+      box-shadow: var(--shadow-gold);
+    }
+
+    .svc-tab.active i { color: rgba(255,255,255,0.85); }
+
+    /* Service panel */
+    .svc-panel { display: none; }
+    .svc-panel.active { display: block; }
+
+    /* Photo grid */
+    .svc-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .svc-photo-item {
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 1;
+      cursor: pointer;
+      background: var(--cream);
+    }
+
+    .svc-photo-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s ease;
+      display: block;
+    }
+
+    .svc-photo-item:hover img { transform: scale(1.07); }
+
+    .svc-photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .svc-photo-item:hover .svc-photo-overlay { opacity: 1; }
+
+    .svc-photo-overlay .ico {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      border: 1.5px solid rgba(255,255,255,0.45);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 0.85rem;
+      transition: var(--transition);
+    }
+
+    .svc-photo-item:hover .ico { background: var(--gold); border-color: var(--gold); }
+
+    .svc-photo-overlay .lbl {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.8);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Featured wide photo */
+    .svc-photo-item.wide {
+      grid-column: span 2;
+      aspect-ratio: 2/1;
+    }
+
+    .svc-photo-item.tall {
+      grid-row: span 2;
+      aspect-ratio: 1/2;
+    }
+
+    /* Video grid */
+    .svc-video-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .svc-video-item {
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 16/9;
+      cursor: pointer;
+      background: var(--dark);
+    }
+
+    .svc-video-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.75;
+      transition: opacity 0.3s, transform 0.4s ease;
+    }
+
+    .svc-video-item:hover img { opacity: 0.55; transform: scale(1.04); }
+
+    .svc-video-play {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .svc-play-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255,255,255,0.45);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    .svc-video-item:hover .svc-play-btn {
+      background: var(--gold);
+      border-color: var(--gold);
+      transform: scale(1.1);
+    }
+
+    .svc-video-meta {
+      position: absolute;
+      bottom: 8px; left: 10px; right: 10px;
+    }
+
+    .svc-video-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: white;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .svc-video-info {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.65);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .svc-video-duration {
+      position: absolute;
+      top: 8px; right: 8px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Upload placeholder card */
+    .svc-upload-card {
+      border: 2px dashed #D4C5B0;
+      border-radius: 10px;
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+      background: transparent;
+    }
+
+    .svc-upload-card:hover {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.04);
+    }
+
+    .svc-upload-card i { font-size: 1.3rem; color: var(--text-light); }
+    .svc-upload-card span { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
+
+    .svc-upload-video {
+      aspect-ratio: 16/9;
+    }
+
+    /* Section sub-header */
+    .svc-sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0 12px;
+    }
+
+    .svc-sub-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--charcoal);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .svc-sub-title i { color: var(--gold); }
+
+    .svc-count-badge {
+      background: var(--champagne);
+      color: var(--gold-dark);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1100px) {
+      .svc-photo-grid { grid-template-columns: repeat(4, 1fr); }
+      .svc-video-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .svc-photo-grid { grid-template-columns: repeat(3, 1fr); }
+      .svc-photo-item.wide { grid-column: span 1; aspect-ratio: 1; }
+      .svc-photo-item.tall { grid-row: span 1; aspect-ratio: 1; }
+      .svc-video-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="admin-sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fa-solid fa-camera"></i></div>
+        <div class="sidebar-logo-text">
+          <div class="name">PK Clicks</div>
+          <div class="sub">Admin Panel</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="admin-nav">
+      <div class="nav-group-label">Main</div>
+      <a href="index.html" class="admin-nav-item active">
+        <i class="fa-solid fa-gauge-high"></i> Dashboard
+      </a>
+      <a href="#" class="admin-nav-item" onclick="adminNav(this, 'bookings')">
+        <i class="fa-solid fa-calendar-check"></i> Bookings
+        <span class="badge-pill">12</span>
+      </a>
+      <a href="#" class="admin-nav-item" onclick="adminNav(this, 'photographers')">
+        <i class="fa-solid fa-camera"></i> Photographers
+        <span class="badge-pill">3</span>
+      </a>
+      <a href="#" class="admin-nav-item" onclick="adminNav(this, 'customers')">
+        <i class="fa-solid fa-users"></i> Customers
+      </a>
+
+      <div class="nav-group-label" style="margin-top:8px;">Content</div>
+      <a href="#" class="admin-nav-item" onclick="adminNav(this, 'albums')">
+        <i class="fa-solid fa-images"></i> Albums & Portfolio
+      </a>
+      <a href="#" class="admin-nav-item" onclick="adminNav(this, 'blog')">
+        <i class="fa-solid fa-pen-nib"></i> Blog & Stories
+      </a>
+      <a href="#" class="admin-nav-item" onclick="adminNav(this, 'reviews')">
+        <i class="fa-solid fa-star"></i> Reviews
+      </a>
+
+      <div class="nav-group-label" style="margin-top:8px;">Finance</div>
+      <a href="#" class="admin-nav-item" onclick="adminNav(this, 'payments')">
+        <i class="fa-solid fa-indian-rupee-sign"></i> Payments
+      </a>
+      <a href="#" class="admin-nav-item" onclick="adminNav(this, 'payouts')">
+        <i class="fa-solid fa-money-bill-transfer"></i> Payouts
+      </a>
+
+      <div class="nav-group-label" style="margin-top:8px;">System</div>
+      <a href="#" class="admin-nav-item" onclick="adminNav(this, 'analytics')">
+        <i class="fa-solid fa-chart-line"></i> Analytics
+      </a>
+      <a href="#" class="admin-nav-item" onclick="adminNav(this, 'settings')">
+        <i class="fa-solid fa-gear"></i> Settings
+      </a>
+    </nav>
+
+    <div class="admin-sidebar-footer">
+      <div class="admin-user">
+        <div class="admin-user-avatar">A</div>
+        <div class="admin-user-info">
+          <div class="name">Admin User</div>
+          <div class="role">Super Admin</div>
+        </div>
+        <button onclick="showToast('Logged out', 'info')" style="background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;margin-left:auto;"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="admin-main">
+
+    <!-- Topbar -->
+    <div class="admin-topbar">
+      <div class="admin-topbar-left">
+        <button class="admin-topbar-hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div>
+          <div class="page-heading" id="pageHeading">Dashboard</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">Sunday, 25 May 2026</div>
+        </div>
+      </div>
+
+      <div class="admin-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search bookings, photographers…" />
+      </div>
+
+      <div class="admin-topbar-right">
+        <button class="admin-icon-btn" onclick="showNotifications()">
+          <i class="fa-regular fa-bell"></i>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="admin-icon-btn" onclick="showToast('Chat coming soon', 'info')">
+          <i class="fa-regular fa-comment"></i>
+        </button>
+        <div style="display:flex;align-items:center;gap:8px;padding:4px 12px;background:var(--cream);border-radius:50px;cursor:pointer;">
+          <div style="width:30px;height:30px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;">A</div>
+          <span style="font-size:0.82rem;font-weight:600;">Admin</span>
+          <i class="fa-solid fa-chevron-down" style="font-size:0.65rem;color:var(--text-muted);"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="admin-content" id="adminContent">
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <div class="quick-action" onclick="showToast('Opening new booking form…', 'info')">
+          <i class="fa-solid fa-plus"></i>
+          <span>New Booking</span>
+        </div>
+        <div class="quick-action" onclick="showToast('Opening photographer approval…', 'info')">
+          <i class="fa-solid fa-user-check"></i>
+          <span>Approve Listing</span>
+        </div>
+        <div class="quick-action" onclick="showToast('Opening payout panel…', 'info')">
+          <i class="fa-solid fa-money-bill-wave"></i>
+          <span>Process Payout</span>
+        </div>
+        <div class="quick-action" onclick="showToast('Export report…', 'info')">
+          <i class="fa-solid fa-file-export"></i>
+          <span>Export Report</span>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card gold">
+          <div class="stat-header">
+            <div class="stat-icon gold"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            <div class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> +18.4%</div>
+          </div>
+          <div class="stat-value" data-count="2847500">₹0</div>
+          <div class="stat-label">Total Revenue (May 2026)</div>
+        </div>
+        <div class="stat-card rose">
+          <div class="stat-header">
+            <div class="stat-icon rose"><i class="fa-solid fa-calendar-check"></i></div>
+            <div class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> +23.1%</div>
+          </div>
+          <div class="stat-value" data-count="184">0</div>
+          <div class="stat-label">Total Bookings (May 2026)</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-header">
+            <div class="stat-icon green"><i class="fa-solid fa-camera"></i></div>
+            <div class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> +12</div>
+          </div>
+          <div class="stat-value" data-count="2418">0</div>
+          <div class="stat-label">Active Photographers</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-header">
+            <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> +341</div>
+          </div>
+          <div class="stat-value" data-count="18542">0</div>
+          <div class="stat-label">Registered Couples</div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════
+           AI GENERATED IMAGES GALLERY
+           ══════════════════════════════════════════════════════ -->
+      <div class="admin-card" id="aiGalleryCard">
+
+        <!-- AI Hero Banner / Generator -->
+        <div style="padding:24px 24px 0;">
+          <div class="ai-hero-banner">
+            <div class="ai-banner-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div class="ai-banner-text">
+              <h3>AI Generated Photography Samples</h3>
+              <p>Showcase AI-crafted wedding &amp; event photos per service. Use these as inspiration cards for clients.</p>
+              <div class="ai-style-chips" id="aiStyleChips">
+                <span class="ai-style-chip active" onclick="selectStyle(this,'Cinematic')">Cinematic</span>
+                <span class="ai-style-chip" onclick="selectStyle(this,'Dreamy Bokeh')">Dreamy Bokeh</span>
+                <span class="ai-style-chip" onclick="selectStyle(this,'Golden Hour')">Golden Hour</span>
+                <span class="ai-style-chip" onclick="selectStyle(this,'Dark &amp; Moody')">Dark &amp; Moody</span>
+                <span class="ai-style-chip" onclick="selectStyle(this,'Soft Pastel')">Soft Pastel</span>
+                <span class="ai-style-chip" onclick="selectStyle(this,'Vintage Film')">Vintage Film</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;flex:2;min-width:280px;position:relative;z-index:1;">
+              <div class="ai-gen-form">
+                <input class="ai-gen-input" type="text" id="aiPromptInput" placeholder="e.g. Indian bride, golden hour, fort background…" />
+                <button class="ai-gen-btn" id="aiGenerateBtn" onclick="triggerAIGenerate()">
+                  <i class="fa-solid fa-sparkles" id="aiGenIcon"></i> Generate
+                </button>
+              </div>
+              <div class="ai-progress-bar"><div class="ai-progress-fill" id="aiProgressFill"></div></div>
+              <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);" id="aiGenStatus">Ready to generate · Powered by PK Clicks AI</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div style="padding:0 24px 16px;border-bottom:1px solid rgba(0,0,0,0.05);">
+          <div class="admin-card-header" style="padding:16px 0 12px;border:none;">
+            <div class="admin-card-title">AI Generated Samples <span style="background:linear-gradient(135deg,#0F0C29,#302B63);color:var(--gold-light);padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;margin-left:8px;">60 images</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-outline" style="padding:6px 14px;font-size:0.75rem;" onclick="downloadAll()"><i class="fa-solid fa-download"></i> Download All</button>
+              <button class="btn btn-sm btn-primary" style="padding:6px 14px;font-size:0.75rem;background:linear-gradient(135deg,#302B63,#24243e);border:none;" onclick="triggerAIGenerate()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate More</button>
+            </div>
+          </div>
+          <div class="ai-filter-bar">
+            <button class="ai-filter-chip active" onclick="filterAI(this,'all')"><i class="fa-solid fa-grid-2"></i> All Services</button>
+            <button class="ai-filter-chip" onclick="filterAI(this,'wedding')"><i class="fa-solid fa-rings-wedding"></i> Wedding</button>
+            <button class="ai-filter-chip" onclick="filterAI(this,'prewedding')"><i class="fa-solid fa-heart"></i> Pre-Wedding</button>
+            <button class="ai-filter-chip" onclick="filterAI(this,'engagement')"><i class="fa-solid fa-gem"></i> Engagement</button>
+            <button class="ai-filter-chip" onclick="filterAI(this,'maternity')"><i class="fa-solid fa-baby"></i> Maternity</button>
+            <button class="ai-filter-chip" onclick="filterAI(this,'birthday')"><i class="fa-solid fa-cake-candles"></i> Birthday</button>
+            <button class="ai-filter-chip" onclick="filterAI(this,'cinematic')"><i class="fa-solid fa-film"></i> Cinematic</button>
+            <button class="ai-filter-chip" onclick="filterAI(this,'traditional')"><i class="fa-solid fa-camera-retro"></i> Traditional</button>
+          </div>
+        </div>
+
+        <!-- Image grid -->
+        <div style="padding:20px 24px;" id="aiGridWrap">
+          <div class="ai-img-grid" id="aiImgGrid">
+
+            <!-- Wedding AI Images -->
+            <div class="ai-img-item xl" data-cat="wedding" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&q=90" alt="AI Wedding 1 – Cinematic Couple Portrait" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Wedding</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Cinematic Couple Portrait</div><div class="ai-caption-meta">Style: Cinematic · Golden Hour · Mumbai</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="wedding" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=500&q=90" alt="AI Wedding 2 – Mandap Ceremony" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Wedding</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Mandap Ceremony</div><div class="ai-caption-meta">Style: Traditional · Jaipur</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="wedding" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=500&q=90" alt="AI Wedding 3 – Bridal Veil Silhouette" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Wedding</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Bridal Veil Silhouette</div><div class="ai-caption-meta">Style: Dreamy Bokeh · Chennai</div></div>
+            </div>
+
+            <div class="ai-img-item tall" data-cat="prewedding" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=500&h=900&fit=crop&q=90" alt="AI Pre-Wedding – Lakeside Romance" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Pre-Wedding</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Lakeside Romance</div><div class="ai-caption-meta">Style: Golden Hour · Udaipur</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="wedding" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=500&q=90" alt="AI Wedding 4 – Floral Arch" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Wedding</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Floral Arch Portrait</div><div class="ai-caption-meta">Style: Soft Pastel · Delhi</div></div>
+            </div>
+
+            <!-- Pre-Wedding AI Images -->
+            <div class="ai-img-item wide" data-cat="prewedding" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=800&q=90" alt="AI Pre-Wedding – Desert Dunes" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Pre-Wedding</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Desert Dunes Love Story</div><div class="ai-caption-meta">Style: Dark &amp; Moody · Rajasthan</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="prewedding" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=500&q=90" alt="AI Pre-Wedding – Mountain Mist" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Pre-Wedding</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Mountain Mist Embrace</div><div class="ai-caption-meta">Style: Vintage Film · Himachal</div></div>
+            </div>
+
+            <!-- Engagement AI Images -->
+            <div class="ai-img-item" data-cat="engagement" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=500&q=90" alt="AI Engagement – Ring Close-Up" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Engagement</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Diamond Ring Reveal</div><div class="ai-caption-meta">Style: Cinematic · Mumbai</div></div>
+            </div>
+
+            <div class="ai-img-item wide" data-cat="engagement" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=800&q=90" alt="AI Engagement – Rooftop Proposal" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Engagement</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Rooftop Proposal</div><div class="ai-caption-meta">Style: Golden Hour · Delhi</div></div>
+            </div>
+
+            <!-- Maternity AI Images -->
+            <div class="ai-img-item tall" data-cat="maternity" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=500&h=900&fit=crop&q=90" alt="AI Maternity – Garden Serenity" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Maternity</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Garden Serenity</div><div class="ai-caption-meta">Style: Soft Pastel · Bangalore</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="maternity" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=500&q=90" alt="AI Maternity – Studio Portrait" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Maternity</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Glowing Studio Portrait</div><div class="ai-caption-meta">Style: Dreamy Bokeh · Chennai</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="maternity" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&q=90" alt="AI Maternity – Sunset Silhouette" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Maternity</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Sunset Silhouette</div><div class="ai-caption-meta">Style: Golden Hour · Kochi</div></div>
+            </div>
+
+            <!-- Birthday AI Images -->
+            <div class="ai-img-item wide" data-cat="birthday" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=800&q=90" alt="AI Birthday – Fairy Light Venue" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Birthday</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Fairy Light Venue Decor</div><div class="ai-caption-meta">Style: Cinematic · Pune</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="birthday" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500&q=90" alt="AI Birthday – Cake Smash" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Birthday</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Cake Smash Moment</div><div class="ai-caption-meta">Style: Soft Pastel · Mumbai</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="birthday" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=90" alt="AI Birthday – Balloon Burst" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Birthday</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Balloon Burst Joy</div><div class="ai-caption-meta">Style: Dreamy Bokeh · Hyderabad</div></div>
+            </div>
+
+            <!-- Cinematic AI Images -->
+            <div class="ai-img-item xl" data-cat="cinematic" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800&q=90" alt="AI Cinematic – BTS Drone Shot" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Cinematic</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Drone BTS – Fort Aerial</div><div class="ai-caption-meta">Style: Dark &amp; Moody · Jodhpur</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="cinematic" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=500&q=90" alt="AI Cinematic – Camera Reel" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Cinematic</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Film Reel Aesthetic</div><div class="ai-caption-meta">Style: Vintage Film</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="cinematic" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=500&q=90" alt="AI Cinematic – Smoke Flare" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Cinematic</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Smoke Flare Dramatic</div><div class="ai-caption-meta">Style: Dark &amp; Moody · Goa</div></div>
+            </div>
+
+            <!-- Traditional AI Images -->
+            <div class="ai-img-item" data-cat="traditional" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=500&q=90" alt="AI Traditional – Bridal Jewelry" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Traditional</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Bridal Jewellery Detail</div><div class="ai-caption-meta">Style: Traditional · Varanasi</div></div>
+            </div>
+
+            <div class="ai-img-item wide" data-cat="traditional" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=800&q=90" alt="AI Traditional – Phera Ritual" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Traditional</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Phera Sacred Ritual</div><div class="ai-caption-meta">Style: Cinematic · Mathura</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="traditional" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=500&q=90" alt="AI Traditional – Mehendi Hands" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Traditional</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Mehendi Hands Detail</div><div class="ai-caption-meta">Style: Soft Pastel · Rajasthan</div></div>
+            </div>
+
+            <div class="ai-img-item tall" data-cat="traditional" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=500&h=900&fit=crop&q=90" alt="AI Traditional – Temple Vows" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Traditional</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Temple Vows Ceremony</div><div class="ai-caption-meta">Style: Cinematic · Tamil Nadu</div></div>
+            </div>
+
+            <div class="ai-img-item" data-cat="traditional" onclick="adminLightbox(this)">
+              <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=500&q=90" alt="AI Traditional – Haldi Ceremony" />
+              <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated</div>
+              <div class="ai-service-label">Traditional</div>
+              <div class="ai-img-hover">
+                <div class="ai-img-action" onclick="event.stopPropagation();downloadImg(this)"><i class="fa-solid fa-download"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();adminLightbox(this.closest('.ai-img-item'))"><i class="fa-solid fa-expand"></i></div>
+                <div class="ai-img-action" onclick="event.stopPropagation();showToast('Added to media library','success')"><i class="fa-solid fa-plus"></i></div>
+              </div>
+              <div class="ai-img-caption"><div class="ai-caption-title">Haldi Ceremony Joy</div><div class="ai-caption-meta">Style: Golden Hour · Gujarat</div></div>
+            </div>
+
+          </div><!-- /ai-img-grid -->
+        </div><!-- /padding -->
+
+        <!-- Footer stats -->
+        <div class="ai-stats-row">
+          <div class="ai-stat-item"><i class="fa-solid fa-image"></i><strong>60</strong><span>total AI images</span></div>
+          <div class="ai-stat-item"><i class="fa-solid fa-download"></i><strong>1,240</strong><span>downloads this month</span></div>
+          <div class="ai-stat-item"><i class="fa-solid fa-eye"></i><strong>8,500</strong><span>views</span></div>
+          <div class="ai-stat-item"><i class="fa-solid fa-wand-magic-sparkles"></i><strong>12</strong><span>styles available</span></div>
+          <div class="ai-stat-item" style="margin-left:auto;">
+            <button class="btn btn-sm btn-outline" style="padding:6px 16px;font-size:0.75rem;" onclick="showToast('Loading all 60 AI images…','info')">View All 60 Images <i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </div>
+
+      </div><!-- /aiGalleryCard -->
+
+      <!-- Charts + Activity -->
+      <div class="admin-grid-2">
+
+        <!-- Revenue Chart -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div class="admin-card-title">Revenue Overview</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm btn-outline" style="padding:6px 14px;font-size:0.75rem;" onclick="showToast('Showing weekly view', 'info')">Week</button>
+              <button class="btn btn-sm btn-primary" style="padding:6px 14px;font-size:0.75rem;">Month</button>
+              <button class="btn btn-sm btn-outline" style="padding:6px 14px;font-size:0.75rem;" onclick="showToast('Showing yearly view', 'info')">Year</button>
+            </div>
+          </div>
+          <div style="padding:20px;">
+            <div class="chart-placeholder" style="height:220px;">
+              <div class="chart-bars">
+                <div class="chart-bar" style="height:45%;"></div>
+                <div class="chart-bar" style="height:65%;"></div>
+                <div class="chart-bar" style="height:55%;"></div>
+                <div class="chart-bar" style="height:80%;"></div>
+                <div class="chart-bar" style="height:70%;"></div>
+                <div class="chart-bar" style="height:90%;"></div>
+                <div class="chart-bar" style="height:75%;"></div>
+                <div class="chart-bar" style="height:85%;"></div>
+                <div class="chart-bar" style="height:65%;"></div>
+                <div class="chart-bar" style="height:95%;"></div>
+                <div class="chart-bar" style="height:88%;"></div>
+                <div class="chart-bar" style="height:72%;"></div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted);margin-top:8px;padding:0 8px;">
+              <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span>
+              <span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span>
+              <span>Nov</span><span>Dec</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking Breakdown Donut -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div class="admin-card-title">Bookings by Category</div>
+          </div>
+          <div style="padding:24px;text-align:center;">
+            <div class="donut-chart">
+              <div class="donut-hole">184</div>
+            </div>
+            <div class="donut-legend">
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--gold);"></div><span style="flex:1;">Wedding Photography</span><strong>65%</strong></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--rose-gold);"></div><span style="flex:1;">Pre-Wedding Shoots</span><strong>15%</strong></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#4CAF50;"></div><span style="flex:1;">Engagement</span><strong>10%</strong></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#2196F3;"></div><span style="flex:1;">Other Events</span><strong>10%</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Bookings Table -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">Recent Bookings</div>
+          <a href="#" onclick="showToast('Opening all bookings…', 'info')" class="btn btn-sm btn-outline" style="padding:6px 16px;font-size:0.75rem;">View All</a>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Customer</th>
+                <th>Photographer</th>
+                <th>Event Date</th>
+                <th>Package</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code style="font-size:0.78rem;">WL-2026-84721</code></td>
+                <td><div class="table-avatar"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=70" alt="" /><span>Riya Malhotra</span></div></td>
+                <td>Rajesh Kumar</td>
+                <td>15 Jun 2026</td>
+                <td><span class="badge badge-gold">Gold</span></td>
+                <td>₹75,000</td>
+                <td><span class="status-pill approved">Confirmed</span></td>
+                <td><div class="action-btns"><button class="action-btn view" onclick="showToast('Opening booking details…', 'info')"><i class="fa-solid fa-eye"></i></button><button class="action-btn edit" onclick="showToast('Edit booking…', 'info')"><i class="fa-solid fa-pen"></i></button></div></td>
+              </tr>
+              <tr>
+                <td><code style="font-size:0.78rem;">WL-2026-84720</code></td>
+                <td><div class="table-avatar"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=70" alt="" /><span>Arjun Verma</span></div></td>
+                <td>Priya Sharma</td>
+                <td>22 Jun 2026</td>
+                <td><span class="badge badge-rose">Platinum</span></td>
+                <td>₹1,50,000</td>
+                <td><span class="status-pill pending">Pending</span></td>
+                <td><div class="action-btns"><button class="action-btn view" onclick="showToast('Opening booking details…', 'info')"><i class="fa-solid fa-eye"></i></button><button class="action-btn edit" onclick="showToast('Edit booking…', 'info')"><i class="fa-solid fa-pen"></i></button><button class="action-btn del" onclick="showToast('Cancel booking?', 'error')"><i class="fa-solid fa-xmark"></i></button></div></td>
+              </tr>
+              <tr>
+                <td><code style="font-size:0.78rem;">WL-2026-84719</code></td>
+                <td><div class="table-avatar"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&q=70" alt="" /><span>Neha Sharma</span></div></td>
+                <td>Ananya Iyer</td>
+                <td>1 Jun 2026</td>
+                <td><span class="badge badge-blue">Silver</span></td>
+                <td>₹22,000</td>
+                <td><span class="status-pill completed">Completed</span></td>
+                <td><div class="action-btns"><button class="action-btn view" onclick="showToast('Opening booking details…', 'info')"><i class="fa-solid fa-eye"></i></button></div></td>
+              </tr>
+              <tr>
+                <td><code style="font-size:0.78rem;">WL-2026-84718</code></td>
+                <td><div class="table-avatar"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=80&q=70" alt="" /><span>Nikhil Gupta</span></div></td>
+                <td>Vikram Singh</td>
+                <td>8 Jul 2026</td>
+                <td><span class="badge badge-gold">Gold</span></td>
+                <td>₹75,000</td>
+                <td><span class="status-pill approved">Confirmed</span></td>
+                <td><div class="action-btns"><button class="action-btn view" onclick="showToast('Opening booking details…', 'info')"><i class="fa-solid fa-eye"></i></button><button class="action-btn edit" onclick="showToast('Edit booking…', 'info')"><i class="fa-solid fa-pen"></i></button></div></td>
+              </tr>
+              <tr>
+                <td><code style="font-size:0.78rem;">WL-2026-84717</code></td>
+                <td><div class="table-avatar"><img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&q=70" alt="" /><span>Preethi Nair</span></div></td>
+                <td>Arjun Mehta</td>
+                <td>30 May 2026</td>
+                <td><span class="badge badge-rose">Platinum</span></td>
+                <td>₹1,50,000</td>
+                <td><span class="status-pill rejected">Cancelled</span></td>
+                <td><div class="action-btns"><button class="action-btn view" onclick="showToast('Opening booking details…', 'info')"><i class="fa-solid fa-eye"></i></button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pending Approvals + Top Photographers -->
+      <div class="admin-grid-2">
+
+        <!-- Pending Photographer Approvals -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div class="admin-card-title">Pending Approvals <span class="badge badge-rose" style="margin-left:8px;">3 New</span></div>
+          </div>
+          <table class="admin-table">
+            <thead>
+              <tr><th>Photographer</th><th>City</th><th>Applied</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="table-avatar"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=70" alt="" /><span>Rahul Desai</span></div></td>
+                <td>Pune</td><td>24 May 2026</td>
+                <td><div class="action-btns">
+                  <button class="action-btn view" onclick="showToast('Viewing profile…', 'info')"><i class="fa-solid fa-eye"></i></button>
+                  <button onclick="approvePhotographer(this)" style="padding:5px 10px;background:#E8F5E9;color:#2E7D32;border:none;border-radius:6px;font-size:0.72rem;font-weight:600;cursor:pointer;">Approve</button>
+                  <button onclick="showToast('Rejected', 'error')" style="padding:5px 10px;background:#FFEBEE;color:#C62828;border:none;border-radius:6px;font-size:0.72rem;font-weight:600;cursor:pointer;">Reject</button>
+                </div></td>
+              </tr>
+              <tr>
+                <td><div class="table-avatar"><img src="https://images.unsplash.com/photo-1488161628813-04466f872be2?w=80&q=70" alt="" /><span>Kavya Rao</span></div></td>
+                <td>Hyderabad</td><td>23 May 2026</td>
+                <td><div class="action-btns">
+                  <button class="action-btn view" onclick="showToast('Viewing profile…', 'info')"><i class="fa-solid fa-eye"></i></button>
+                  <button onclick="approvePhotographer(this)" style="padding:5px 10px;background:#E8F5E9;color:#2E7D32;border:none;border-radius:6px;font-size:0.72rem;font-weight:600;cursor:pointer;">Approve</button>
+                  <button onclick="showToast('Rejected', 'error')" style="padding:5px 10px;background:#FFEBEE;color:#C62828;border:none;border-radius:6px;font-size:0.72rem;font-weight:600;cursor:pointer;">Reject</button>
+                </div></td>
+              </tr>
+              <tr>
+                <td><div class="table-avatar"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&q=70" alt="" /><span>Suresh Nair</span></div></td>
+                <td>Kochi</td><td>22 May 2026</td>
+                <td><div class="action-btns">
+                  <button class="action-btn view" onclick="showToast('Viewing profile…', 'info')"><i class="fa-solid fa-eye"></i></button>
+                  <button onclick="approvePhotographer(this)" style="padding:5px 10px;background:#E8F5E9;color:#2E7D32;border:none;border-radius:6px;font-size:0.72rem;font-weight:600;cursor:pointer;">Approve</button>
+                  <button onclick="showToast('Rejected', 'error')" style="padding:5px 10px;background:#FFEBEE;color:#C62828;border:none;border-radius:6px;font-size:0.72rem;font-weight:600;cursor:pointer;">Reject</button>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Top Photographers -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div class="admin-card-title">Top Photographers (May)</div>
+          </div>
+          <div style="padding:0 24px;">
+            <div class="top-photographer">
+              <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=70" alt="" />
+              <div style="flex:1;">
+                <div class="top-photographer-name">Vikram Singh <span style="font-size:0.7rem;color:var(--gold);">★ 5.0</span></div>
+                <div class="top-photographer-meta">Mumbai · 12 bookings · ₹9,00,000</div>
+                <div class="booking-bar"><div class="booking-bar-fill" style="width:95%;"></div></div>
+              </div>
+            </div>
+            <div class="top-photographer">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&q=70" alt="" />
+              <div style="flex:1;">
+                <div class="top-photographer-name">Rajesh Kumar <span style="font-size:0.7rem;color:var(--gold);">★ 5.0</span></div>
+                <div class="top-photographer-meta">Mumbai · 10 bookings · ₹7,50,000</div>
+                <div class="booking-bar"><div class="booking-bar-fill" style="width:80%;"></div></div>
+              </div>
+            </div>
+            <div class="top-photographer">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=70" alt="" />
+              <div style="flex:1;">
+                <div class="top-photographer-name">Priya Sharma <span style="font-size:0.7rem;color:var(--gold);">★ 4.8</span></div>
+                <div class="top-photographer-meta">Delhi · 9 bookings · ₹3,42,000</div>
+                <div class="booking-bar"><div class="booking-bar-fill" style="width:72%;"></div></div>
+              </div>
+            </div>
+            <div class="top-photographer">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=70" alt="" />
+              <div style="flex:1;">
+                <div class="top-photographer-name">Arjun Mehta <span style="font-size:0.7rem;color:var(--gold);">★ 4.9</span></div>
+                <div class="top-photographer-meta">Bangalore · 8 bookings · ₹4,80,000</div>
+                <div class="booking-bar"><div class="booking-bar-fill" style="width:65%;"></div></div>
+              </div>
+            </div>
+            <div class="top-photographer">
+              <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&q=70" alt="" />
+              <div style="flex:1;">
+                <div class="top-photographer-name">Ananya Iyer <span style="font-size:0.7rem;color:var(--gold);">★ 4.7</span></div>
+                <div class="top-photographer-meta">Chennai · 7 bookings · ₹1,54,000</div>
+                <div class="booking-bar"><div class="booking-bar-fill" style="width:55%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">Recent Activity</div>
+          <button class="btn btn-sm btn-outline" style="padding:6px 14px;font-size:0.75rem;" onclick="showToast('Loading all activity…', 'info')">View All</button>
+        </div>
+        <div style="padding:0 24px;">
+          <div class="activity-feed">
+            <div class="activity-item">
+              <div class="activity-icon" style="background:#E8F5E9;color:#2E7D32;"><i class="fa-solid fa-calendar-check"></i></div>
+              <div class="activity-text"><strong>New booking confirmed – WL-2026-84721</strong><span>Riya Malhotra booked Rajesh Kumar for Gold package · ₹75,000</span></div>
+              <div class="activity-time">5 min ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon" style="background:var(--champagne);color:var(--gold-dark);"><i class="fa-solid fa-user-plus"></i></div>
+              <div class="activity-text"><strong>New photographer registration</strong><span>Rahul Desai from Pune submitted listing for review</span></div>
+              <div class="activity-time">32 min ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon" style="background:#E3F2FD;color:#1565C0;"><i class="fa-solid fa-star"></i></div>
+              <div class="activity-text"><strong>New 5-star review posted</strong><span>Arjun Verma gave 5 stars to Priya Sharma · "Absolutely magical!"</span></div>
+              <div class="activity-time">1 hr ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon" style="background:#E8F5E9;color:#2E7D32;"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+              <div class="activity-text"><strong>Payment received – ₹37,500</strong><span>Advance payment for booking WL-2026-84718 by Nikhil Gupta</span></div>
+              <div class="activity-time">2 hr ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon" style="background:#FCE4EC;color:#C62828;"><i class="fa-solid fa-xmark-circle"></i></div>
+              <div class="activity-text"><strong>Booking cancelled – WL-2026-84717</strong><span>Preethi Nair cancelled booking with Arjun Mehta · Refund initiated</span></div>
+              <div class="activity-time">3 hr ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════
+           SERVICES MEDIA — Photos & Videos per Category
+           ══════════════════════════════════════════════════════ -->
+      <div class="admin-card" id="servicesMediaCard">
+        <div class="admin-card-header" style="flex-wrap:wrap;gap:12px;">
+          <div>
+            <div class="admin-card-title">Services Media Library</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">Sample photos &amp; videos for all service categories</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-sm btn-outline" style="padding:6px 14px;font-size:0.75rem;" onclick="showToast('Uploading media…', 'info')">
+              <i class="fa-solid fa-upload"></i> Upload Media
+            </button>
+            <button class="btn btn-sm btn-primary" style="padding:6px 14px;font-size:0.75rem;" onclick="showToast('Opening media manager…', 'info')">
+              <i class="fa-solid fa-folder-open"></i> Manage All
+            </button>
+          </div>
+        </div>
+
+        <!-- Service Tabs -->
+        <div style="padding:0 24px 16px;border-bottom:1px solid rgba(0,0,0,0.05);">
+          <div class="service-tabs-wrap">
+            <button class="svc-tab active" onclick="switchSvcTab(this,'wedding')">
+              <i class="fa-solid fa-rings-wedding"></i> Wedding
+            </button>
+            <button class="svc-tab" onclick="switchSvcTab(this,'prewedding')">
+              <i class="fa-solid fa-heart"></i> Pre-Wedding
+            </button>
+            <button class="svc-tab" onclick="switchSvcTab(this,'engagement')">
+              <i class="fa-solid fa-gem"></i> Engagement
+            </button>
+            <button class="svc-tab" onclick="switchSvcTab(this,'maternity')">
+              <i class="fa-solid fa-baby"></i> Maternity
+            </button>
+            <button class="svc-tab" onclick="switchSvcTab(this,'birthday')">
+              <i class="fa-solid fa-cake-candles"></i> Birthday
+            </button>
+            <button class="svc-tab" onclick="switchSvcTab(this,'cinematic')">
+              <i class="fa-solid fa-film"></i> Cinematic
+            </button>
+            <button class="svc-tab" onclick="switchSvcTab(this,'traditional')">
+              <i class="fa-solid fa-camera-retro"></i> Traditional
+            </button>
+          </div>
+        </div>
+
+        <div style="padding:4px 24px 28px;">
+
+          <!-- ─── WEDDING ─── -->
+          <div class="svc-panel active" id="svc-wedding">
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-image"></i> Sample Photos <span class="svc-count-badge">12 photos</span></div>
+              <button class="btn btn-sm btn-outline" style="padding:5px 14px;font-size:0.72rem;" onclick="showToast('Editing wedding photos…','info')"><i class="fa-solid fa-pen"></i> Edit</button>
+            </div>
+            <div class="svc-photo-grid">
+              <div class="svc-photo-item wide" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=700&q=80" alt="Wedding 1" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item tall" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=700&fit=crop&q=80" alt="Wedding 2" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&q=80" alt="Wedding 3" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&q=80" alt="Wedding 4" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=400&q=80" alt="Wedding 5" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=400&q=80" alt="Wedding 6" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=400&q=80" alt="Wedding 7" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=400&q=80" alt="Wedding 8" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-upload-card" onclick="showToast('Choose photo to upload…','info')">
+                <i class="fa-solid fa-plus"></i><span>Add Photo</span>
+              </div>
+            </div>
+
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-film"></i> Sample Videos <span class="svc-count-badge">4 videos</span></div>
+              <button class="btn btn-sm btn-outline" style="padding:5px 14px;font-size:0.72rem;" onclick="showToast('Editing wedding videos…','info')"><i class="fa-solid fa-pen"></i> Edit</button>
+            </div>
+            <div class="svc-video-grid">
+              <div class="svc-video-item" onclick="playVideo('Riya &amp; Karan – Wedding Film', '8:42')">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&q=75" alt="Wedding film 1" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">8:42</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Riya &amp; Karan – Wedding Film</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Mumbai<span>•</span><i class="fa-regular fa-eye"></i>24K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Rohit &amp; Shilpa – Full Film', '12:15')">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&q=75" alt="Wedding film 2" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">12:15</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Rohit &amp; Shilpa – Full Film</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Jaipur<span>•</span><i class="fa-regular fa-eye"></i>18K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Vivek &amp; Pooja – Highlight', '4:30')">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&q=75" alt="Wedding film 3" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">4:30</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Vivek &amp; Pooja – Highlight</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Delhi<span>•</span><i class="fa-regular fa-eye"></i>9K views</div>
+                </div>
+              </div>
+              <div class="svc-upload-card svc-upload-video" onclick="showToast('Choose video to upload…','info')">
+                <i class="fa-solid fa-video"></i><span>Add Video</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ─── PRE-WEDDING ─── -->
+          <div class="svc-panel" id="svc-prewedding">
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-image"></i> Sample Photos <span class="svc-count-badge">10 photos</span></div>
+              <button class="btn btn-sm btn-outline" style="padding:5px 14px;font-size:0.72rem;" onclick="showToast('Editing pre-wedding photos…','info')"><i class="fa-solid fa-pen"></i> Edit</button>
+            </div>
+            <div class="svc-photo-grid">
+              <div class="svc-photo-item wide" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=700&q=80" alt="Pre-wedding 1" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&q=80" alt="Pre-wedding 2" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item tall" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=400&h=700&fit=crop&q=80" alt="Pre-wedding 3" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=400&q=80" alt="Pre-wedding 4" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=400&q=80" alt="Pre-wedding 5" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=400&q=80" alt="Pre-wedding 6" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&q=80" alt="Pre-wedding 7" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-upload-card" onclick="showToast('Choose photo to upload…','info')">
+                <i class="fa-solid fa-plus"></i><span>Add Photo</span>
+              </div>
+            </div>
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-film"></i> Sample Videos <span class="svc-count-badge">3 videos</span></div>
+            </div>
+            <div class="svc-video-grid">
+              <div class="svc-video-item" onclick="playVideo('Arjun &amp; Diya – Udaipur Shoot', '5:30')">
+                <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">5:30</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Arjun &amp; Diya – Udaipur Shoot</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Udaipur<span>•</span><i class="fa-regular fa-eye"></i>11K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Nikhil &amp; Kavya – Mountain Love', '6:15')">
+                <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">6:15</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Nikhil &amp; Kavya – Mountain Love</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Shimla<span>•</span><i class="fa-regular fa-eye"></i>7K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Dev &amp; Anjali – Beach Vibes', '4:00')">
+                <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">4:00</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Dev &amp; Anjali – Beach Vibes</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Goa<span>•</span><i class="fa-regular fa-eye"></i>8K views</div>
+                </div>
+              </div>
+              <div class="svc-upload-card svc-upload-video" onclick="showToast('Choose video to upload…','info')">
+                <i class="fa-solid fa-video"></i><span>Add Video</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ─── ENGAGEMENT ─── -->
+          <div class="svc-panel" id="svc-engagement">
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-image"></i> Sample Photos <span class="svc-count-badge">9 photos</span></div>
+              <button class="btn btn-sm btn-outline" style="padding:5px 14px;font-size:0.72rem;" onclick="showToast('Editing engagement photos…','info')"><i class="fa-solid fa-pen"></i> Edit</button>
+            </div>
+            <div class="svc-photo-grid">
+              <div class="svc-photo-item wide" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=700&q=80" alt="Engagement 1" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item tall" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=400&h=700&fit=crop&q=80" alt="Engagement 2" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=400&q=80" alt="Engagement 3" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=400&q=80" alt="Engagement 4" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&q=80" alt="Engagement 5" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&q=80" alt="Engagement 6" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&q=80" alt="Engagement 7" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-upload-card" onclick="showToast('Choose photo to upload…','info')">
+                <i class="fa-solid fa-plus"></i><span>Add Photo</span>
+              </div>
+            </div>
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-film"></i> Sample Videos <span class="svc-count-badge">2 videos</span></div>
+            </div>
+            <div class="svc-video-grid">
+              <div class="svc-video-item" onclick="playVideo('Karan &amp; Divya – Ring Ceremony', '3:45')">
+                <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">3:45</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Karan &amp; Divya – Ring Ceremony</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Mumbai<span>•</span><i class="fa-regular fa-eye"></i>5K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Sahil &amp; Meera – Engagement Eve', '4:20')">
+                <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">4:20</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Sahil &amp; Meera – Engagement Eve</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Delhi<span>•</span><i class="fa-regular fa-eye"></i>3.2K views</div>
+                </div>
+              </div>
+              <div class="svc-upload-card svc-upload-video" onclick="showToast('Choose video to upload…','info')">
+                <i class="fa-solid fa-video"></i><span>Add Video</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;background:var(--cream);border-radius:10px;aspect-ratio:16/9;font-size:0.78rem;color:var(--text-muted);">More coming soon</div>
+            </div>
+          </div>
+
+          <!-- ─── MATERNITY ─── -->
+          <div class="svc-panel" id="svc-maternity">
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-image"></i> Sample Photos <span class="svc-count-badge">8 photos</span></div>
+              <button class="btn btn-sm btn-outline" style="padding:5px 14px;font-size:0.72rem;" onclick="showToast('Editing maternity photos…','info')"><i class="fa-solid fa-pen"></i> Edit</button>
+            </div>
+            <div class="svc-photo-grid">
+              <div class="svc-photo-item tall" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=700&fit=crop&q=80" alt="Maternity 1" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&q=80" alt="Maternity 2" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item wide" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=700&q=80" alt="Maternity 3" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80" alt="Maternity 4" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80" alt="Maternity 5" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&q=80" alt="Maternity 6" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-upload-card" onclick="showToast('Choose photo to upload…','info')">
+                <i class="fa-solid fa-plus"></i><span>Add Photo</span>
+              </div>
+            </div>
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-film"></i> Sample Videos <span class="svc-count-badge">2 videos</span></div>
+            </div>
+            <div class="svc-video-grid">
+              <div class="svc-video-item" onclick="playVideo('Priya – Blossom Maternity Session', '3:10')">
+                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">3:10</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Priya – Blossom Maternity</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Chennai<span>•</span><i class="fa-regular fa-eye"></i>4K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Sneha &amp; Rohan – Golden Hour', '2:50')">
+                <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">2:50</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Sneha &amp; Rohan – Golden Hour</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Bangalore<span>•</span><i class="fa-regular fa-eye"></i>2.8K views</div>
+                </div>
+              </div>
+              <div class="svc-upload-card svc-upload-video" onclick="showToast('Choose video to upload…','info')">
+                <i class="fa-solid fa-video"></i><span>Add Video</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;background:var(--cream);border-radius:10px;aspect-ratio:16/9;font-size:0.78rem;color:var(--text-muted);">More coming soon</div>
+            </div>
+          </div>
+
+          <!-- ─── BIRTHDAY ─── -->
+          <div class="svc-panel" id="svc-birthday">
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-image"></i> Sample Photos <span class="svc-count-badge">8 photos</span></div>
+              <button class="btn btn-sm btn-outline" style="padding:5px 14px;font-size:0.72rem;" onclick="showToast('Editing birthday photos…','info')"><i class="fa-solid fa-pen"></i> Edit</button>
+            </div>
+            <div class="svc-photo-grid">
+              <div class="svc-photo-item wide" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=700&q=80" alt="Birthday 1" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item tall" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=400&h=700&fit=crop&q=80" alt="Birthday 2" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80" alt="Birthday 3" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1531956531700-dc0ee0f1f9a5?w=400&q=80" alt="Birthday 4" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1602631985686-1bb0e6a8696e?w=400&q=80" alt="Birthday 5" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=400&q=80" alt="Birthday 6" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-upload-card" onclick="showToast('Choose photo to upload…','info')">
+                <i class="fa-solid fa-plus"></i><span>Add Photo</span>
+              </div>
+            </div>
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-film"></i> Sample Videos <span class="svc-count-badge">2 videos</span></div>
+            </div>
+            <div class="svc-video-grid">
+              <div class="svc-video-item" onclick="playVideo('Aarav – 1st Birthday Party', '3:25')">
+                <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">3:25</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Aarav – 1st Birthday Party</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Pune<span>•</span><i class="fa-regular fa-eye"></i>6K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Anaya – Sweet 16 Celebration', '4:50')">
+                <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">4:50</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Anaya – Sweet 16 Celebration</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Mumbai<span>•</span><i class="fa-regular fa-eye"></i>3.5K views</div>
+                </div>
+              </div>
+              <div class="svc-upload-card svc-upload-video" onclick="showToast('Choose video to upload…','info')">
+                <i class="fa-solid fa-video"></i><span>Add Video</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;background:var(--cream);border-radius:10px;aspect-ratio:16/9;font-size:0.78rem;color:var(--text-muted);">More coming soon</div>
+            </div>
+          </div>
+
+          <!-- ─── CINEMATIC ─── -->
+          <div class="svc-panel" id="svc-cinematic">
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-image"></i> Behind-the-Scenes Photos <span class="svc-count-badge">7 photos</span></div>
+              <button class="btn btn-sm btn-outline" style="padding:5px 14px;font-size:0.72rem;" onclick="showToast('Editing cinematic photos…','info')"><i class="fa-solid fa-pen"></i> Edit</button>
+            </div>
+            <div class="svc-photo-grid">
+              <div class="svc-photo-item wide" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=700&q=80" alt="Cinematic BTS 1" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item tall" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&h=700&fit=crop&q=80" alt="Cinematic BTS 2" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=400&q=80" alt="Cinematic BTS 3" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&q=80" alt="Cinematic BTS 4" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&q=80" alt="Cinematic BTS 5" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-upload-card" onclick="showToast('Choose photo to upload…','info')">
+                <i class="fa-solid fa-plus"></i><span>Add Photo</span>
+              </div>
+            </div>
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-film"></i> Cinematic Films <span class="svc-count-badge">4 videos</span></div>
+            </div>
+            <div class="svc-video-grid">
+              <div class="svc-video-item" onclick="playVideo('Rohan &amp; Priya – Cinematic Teaser', '2:15')">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">2:15</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Rohan &amp; Priya – Cinematic Teaser</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Goa<span>•</span><i class="fa-regular fa-eye"></i>42K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Aarav &amp; Diya – Drone Wedding', '9:05')">
+                <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">9:05</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Aarav &amp; Diya – Drone Wedding</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Jaipur<span>•</span><i class="fa-regular fa-eye"></i>31K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Kunal &amp; Deepa – Fort Wedding', '7:30')">
+                <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">7:30</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Kunal &amp; Deepa – Fort Wedding</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Jodhpur<span>•</span><i class="fa-regular fa-eye"></i>19K views</div>
+                </div>
+              </div>
+              <div class="svc-upload-card svc-upload-video" onclick="showToast('Choose video to upload…','info')">
+                <i class="fa-solid fa-video"></i><span>Add Video</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ─── TRADITIONAL ─── -->
+          <div class="svc-panel" id="svc-traditional">
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-image"></i> Sample Photos <span class="svc-count-badge">10 photos</span></div>
+              <button class="btn btn-sm btn-outline" style="padding:5px 14px;font-size:0.72rem;" onclick="showToast('Editing traditional photos…','info')"><i class="fa-solid fa-pen"></i> Edit</button>
+            </div>
+            <div class="svc-photo-grid">
+              <div class="svc-photo-item wide" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=700&q=80" alt="Traditional 1" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item tall" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=400&h=700&fit=crop&q=80" alt="Traditional 2" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&q=80" alt="Traditional 3" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&q=80" alt="Traditional 4" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&q=80" alt="Traditional 5" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=400&q=80" alt="Traditional 6" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-photo-item" onclick="adminLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=400&q=80" alt="Traditional 7" />
+                <div class="svc-photo-overlay"><div class="ico"><i class="fa-solid fa-expand"></i></div><div class="lbl">View</div></div>
+              </div>
+              <div class="svc-upload-card" onclick="showToast('Choose photo to upload…','info')">
+                <i class="fa-solid fa-plus"></i><span>Add Photo</span>
+              </div>
+            </div>
+            <div class="svc-sub-header">
+              <div class="svc-sub-title"><i class="fa-solid fa-film"></i> Sample Videos <span class="svc-count-badge">3 videos</span></div>
+            </div>
+            <div class="svc-video-grid">
+              <div class="svc-video-item" onclick="playVideo('Harsh &amp; Preethi – Varanasi Ceremony', '10:20')">
+                <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">10:20</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Harsh &amp; Preethi – Varanasi</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Varanasi<span>•</span><i class="fa-regular fa-eye"></i>15K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Aditya &amp; Kavya – Temple Wedding', '8:45')">
+                <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">8:45</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Aditya &amp; Kavya – Temple</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Madurai<span>•</span><i class="fa-regular fa-eye"></i>9K views</div>
+                </div>
+              </div>
+              <div class="svc-video-item" onclick="playVideo('Ramesh &amp; Geeta – Rajput Wedding', '11:00')">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&q=75" alt="" />
+                <div class="svc-video-play"><div class="svc-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                <div class="svc-video-duration">11:00</div>
+                <div class="svc-video-meta">
+                  <span class="svc-video-title">Ramesh &amp; Geeta – Rajput</span>
+                  <div class="svc-video-info"><i class="fa-solid fa-location-dot"></i>Jodhpur<span>•</span><i class="fa-regular fa-eye"></i>12K views</div>
+                </div>
+              </div>
+              <div class="svc-upload-card svc-upload-video" onclick="showToast('Choose video to upload…','info')">
+                <i class="fa-solid fa-video"></i><span>Add Video</span>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /padding wrap -->
+      </div><!-- /admin-card -->
+
+    </div>
+  </main>
+</div>
+
+<!-- Admin Lightbox -->
+<div id="adminLightboxEl" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+  <button onclick="closeAdminLightbox()" style="position:absolute;top:20px;right:24px;width:44px;height:44px;background:rgba(255,255,255,0.1);border-radius:50%;border:none;color:white;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-xmark"></i></button>
+  <img id="adminLbImg" src="" alt="" style="max-width:90vw;max-height:82vh;object-fit:contain;border-radius:8px;" />
+  <div id="adminLbCaption" style="color:rgba(255,255,255,0.6);font-size:0.8rem;"></div>
+</div>
+
+<!-- Video Modal -->
+<div id="videoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+  <button onclick="closeVideoModal()" style="position:absolute;top:20px;right:24px;width:44px;height:44px;background:rgba(255,255,255,0.1);border-radius:50%;border:none;color:white;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-xmark"></i></button>
+  <div style="background:#111;border-radius:12px;overflow:hidden;width:min(800px,90vw);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+    <div style="width:72px;height:72px;background:rgba(201,168,76,0.2);border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:var(--gold);"><i class="fa-solid fa-play"></i></div>
+    <div id="videoModalTitle" style="color:white;font-size:1rem;font-weight:600;font-family:var(--font-heading);"></div>
+    <div id="videoModalDur" style="color:rgba(255,255,255,0.5);font-size:0.82rem;"></div>
+    <div style="color:rgba(255,255,255,0.35);font-size:0.75rem;text-align:center;padding:0 24px;">Video playback preview — connect a real video source to enable streaming</div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Notification Panel (hidden) -->
+<div id="notifPanel" style="display:none;position:fixed;top:70px;right:16px;width:340px;background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);z-index:5000;overflow:hidden;">
+  <div style="padding:16px 20px;border-bottom:1px solid rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center;">
+    <strong style="font-size:0.92rem;">Notifications</strong>
+    <button onclick="closeNotif()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div>
+    <div class="notif-item unread"><div class="notif-dot"></div><div><div class="notif-text">New booking from Riya Malhotra – Gold Package ₹75,000</div><div class="notif-time">5 minutes ago</div></div></div>
+    <div class="notif-item unread"><div class="notif-dot"></div><div><div class="notif-text">Photographer application from Rahul Desai – Pune</div><div class="notif-time">32 minutes ago</div></div></div>
+    <div class="notif-item"><div class="notif-dot" style="background:transparent;"></div><div><div class="notif-text">5-star review posted for Priya Sharma by Arjun Verma</div><div class="notif-time">1 hour ago</div></div></div>
+    <div class="notif-item"><div class="notif-dot" style="background:transparent;"></div><div><div class="notif-text">Payment of ₹37,500 received for WL-2026-84718</div><div class="notif-time">2 hours ago</div></div></div>
+  </div>
+  <div style="padding:12px 20px;text-align:center;border-top:1px solid rgba(0,0,0,0.06);">
+    <a href="#" onclick="closeNotif()" style="font-size:0.82rem;color:var(--gold);font-weight:600;">View all notifications</a>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  // Animate stat counters
+  function animateCounters() {
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = parseInt(el.dataset.count);
+      const isRupee = el.textContent.startsWith('₹');
+      let current = 0;
+      const step = target / 60;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = isRupee ? '₹' + Math.floor(current).toLocaleString('en-IN') : Math.floor(current).toLocaleString('en-IN');
+        if (current >= target) clearInterval(timer);
+      }, 16);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(animateCounters, 200);
+  });
+
+  function toggleSidebar() {
+    document.getElementById('adminSidebar').classList.toggle('open');
+  }
+
+  function adminNav(el, page) {
+    document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('pageHeading').textContent = el.textContent.trim().split('\n')[0];
+    showToast('Loading ' + page + '…', 'info');
+  }
+
+  function approvePhotographer(btn) {
+    const row = btn.closest('tr');
+    const cell = row.querySelector('td:last-child');
+    cell.innerHTML = '<span class="status-pill approved">Approved</span>';
+    showToast('Photographer approved and notified!', 'success');
+  }
+
+  function showNotifications() {
+    const panel = document.getElementById('notifPanel');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function closeNotif() {
+    document.getElementById('notifPanel').style.display = 'none';
+  }
+
+  // Close notif when clicking outside
+  document.addEventListener('click', e => {
+    const panel = document.getElementById('notifPanel');
+    if (panel.style.display !== 'none' && !panel.contains(e.target) && !e.target.closest('[onclick="showNotifications()"]')) {
+      panel.style.display = 'none';
+    }
+  });
+
+  // ── Services Media ──────────────────────────────────────────
+  function switchSvcTab(btn, id) {
+    document.querySelectorAll('.svc-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.svc-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = document.getElementById('svc-' + id);
+    if (panel) {
+      panel.classList.add('active');
+      // Fade-in
+      panel.style.opacity = '0';
+      panel.style.transform = 'translateY(8px)';
+      requestAnimationFrame(() => {
+        panel.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+        panel.style.opacity = '1';
+        panel.style.transform = 'translateY(0)';
+      });
+    }
+  }
+
+  function adminLightbox(item) {
+    const img = item.querySelector('img');
+    if (!img) return;
+    const lb = document.getElementById('adminLightboxEl');
+    document.getElementById('adminLbImg').src = img.src.replace(/w=\d+/, 'w=1200').replace(/q=\d+/, 'q=90');
+    document.getElementById('adminLbCaption').textContent = img.alt || '';
+    lb.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeAdminLightbox() {
+    document.getElementById('adminLightboxEl').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  function playVideo(title, duration) {
+    document.getElementById('videoModalTitle').textContent = title;
+    document.getElementById('videoModalDur').textContent = 'Duration: ' + duration;
+    document.getElementById('videoModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeVideoModal() {
+    document.getElementById('videoModal').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  // Close overlays on Escape / backdrop click
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeAdminLightbox(); closeVideoModal(); }
+  });
+
+  document.getElementById('adminLightboxEl').addEventListener('click', function(e) {
+    if (e.target === this) closeAdminLightbox();
+  });
+
+  document.getElementById('videoModal').addEventListener('click', function(e) {
+    if (e.target === this) closeVideoModal();
+  });
+
+  // ── AI Generated Gallery ─────────────────────────────────────
+  function selectStyle(el, style) {
+    document.querySelectorAll('.ai-style-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    showToast('Style set: ' + style, 'info');
+  }
+
+  function filterAI(btn, cat) {
+    document.querySelectorAll('.ai-filter-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+
+    const items = document.querySelectorAll('.ai-img-item');
+    items.forEach(item => {
+      if (cat === 'all' || item.dataset.cat === cat) {
+        item.style.display = '';
+        item.style.opacity = '0';
+        item.style.transform = 'scale(0.95)';
+        requestAnimationFrame(() => {
+          item.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+          item.style.opacity = '1';
+          item.style.transform = 'scale(1)';
+        });
+      } else {
+        item.style.display = 'none';
+      }
+    });
+
+    const label = cat === 'all' ? 'All Services' : btn.textContent.trim();
+    showToast('Showing: ' + label, 'info');
+  }
+
+  function triggerAIGenerate() {
+    const input = document.getElementById('aiPromptInput');
+    const prompt = input ? input.value.trim() : '';
+    const bar = document.getElementById('aiProgressFill');
+    const status = document.getElementById('aiGenStatus');
+    const btn = document.getElementById('aiGenerateBtn');
+
+    if (!prompt) {
+      showToast('Please enter a prompt first', 'error');
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating…'; }
+    if (status) status.textContent = 'Generating images…';
+
+    // Animate progress bar fill
+    if (bar) {
+      bar.style.width = '0%';
+      bar.style.transition = 'none';
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress += Math.random() * 18 + 5;
+        if (progress >= 92) { progress = 92; clearInterval(timer); }
+        bar.style.transition = 'width 0.4s ease';
+        bar.style.width = progress + '%';
+      }, 400);
+    }
+
+    setTimeout(() => {
+      if (bar) { bar.style.transition = 'width 0.3s ease'; bar.style.width = '100%'; }
+      setTimeout(() => {
+        showToast('6 new images generated for: "' + prompt + '"', 'success');
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-sparkles"></i> Generate'; }
+        if (bar) { bar.style.transition = 'width 0.5s ease'; bar.style.width = '0%'; }
+        if (status) status.textContent = 'Ready to generate · Powered by PK Clicks AI';
+        if (input) input.value = '';
+      }, 400);
+    }, 3000);
+  }
+
+  function downloadAll() {
+    showToast('Preparing ZIP download for all AI images…', 'info');
+    setTimeout(() => showToast('Download started! (demo — no actual file)', 'success'), 1200);
+  }
+
+  function downloadImg(btn) {
+    const item = btn.closest('.ai-img-item');
+    const img = item ? item.querySelector('img') : null;
+    const captionEl = item && (item.querySelector('.ai-caption-title') || item.querySelector('.ai-img-caption span'));
+    const caption = captionEl ? captionEl.textContent.trim() : 'AI Image';
+    showToast('Downloading: ' + caption, 'success');
+    if (img) {
+      const a = document.createElement('a');
+      a.href = img.src;
+      a.download = caption.replace(/\s+/g, '-').toLowerCase() + '.jpg';
+      a.target = '_blank';
+      a.click();
+    }
+  }
+
+  function expandAIImg(btn) {
+    const item = btn.closest('.ai-img-item');
+    const img = item ? item.querySelector('img') : null;
+    if (!img) return;
+    const lb = document.getElementById('adminLightboxEl');
+    document.getElementById('adminLbImg').src = img.src.replace(/w=\d+/, 'w=1600').replace(/q=\d+/, 'q=95');
+    const captionEl2 = item.querySelector('.ai-caption-title') || item.querySelector('.ai-img-caption span');
+    const caption = captionEl2 ? captionEl2.textContent.trim() : 'AI Generated Image';
+    document.getElementById('adminLbCaption').textContent = caption;
+    lb.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function addAIToLibrary(btn) {
+    const item = btn.closest('.ai-img-item');
+    const captionEl3 = item && (item.querySelector('.ai-caption-title') || item.querySelector('.ai-img-caption span'));
+    const caption = captionEl3 ? captionEl3.textContent.trim() : 'Image';
+    btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+    btn.style.background = '#4CAF50';
+    btn.style.pointerEvents = 'none';
+    showToast('"' + caption + '" added to media library!', 'success');
+  }
+
+  // Allow Enter key in AI prompt input
+  const aiInput = document.getElementById('aiPromptInput');
+  if (aiInput) {
+    aiInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') triggerAIGenerate();
+    });
+  }
+</script>
+</body>
+</html>
+

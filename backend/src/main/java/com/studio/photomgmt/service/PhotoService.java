@@ -1,0 +1,233 @@
+package com.studio.photomgmt.service;
+
+import com.studio.photomgmt.dto.PhotoDto;
+import com.studio.photomgmt.entity.Order;
+import com.studio.photomgmt.entity.Photo;
+import com.studio.photomgmt.exception.BusinessException;
+import com.studio.photomgmt.exception.ResourceNotFoundException;
+import com.studio.photomgmt.repository.OrderRepository;
+import com.studio.photomgmt.repository.PhotoRepository;
+import com.studio.photomgmt.security.TenantContext;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import net.coobird.thumbnailator.Thumbnails;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+@Transactional
+public class PhotoService {
+
+    private final PhotoRepository photoRepository;
+    private final OrderRepository orderRepository;
+    private final TenantContext   tenant;
+
+    @Value("${storage.local.base-path:./uploads}")
+    private String basePath;
+
+    @Value("${watermark.text:© Studio}")
+    private String watermarkText;
+
+    @Value("${watermark.enabled:true}")
+    private boolean watermarkEnabled;
+
+    public PhotoDto.UploadResponse uploadPhotos(Long orderId, Photo.PhotoType type,
+                                                 List<MultipartFile> files) {
+        Order order = requireOrder(orderId);
+
+        int uploaded = 0, failed = 0;
+        List<PhotoDto.Response> photos = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+
+        for (MultipartFile file : files) {
+            try {
+                photos.add(savePhoto(order, type, file));
+                uploaded++;
+            } catch (Exception e) {
+                log.error("Failed to upload {}: {}", file.getOriginalFilename(), e.getMessage());
+                errors.add(file.getOriginalFilename() + ": " + e.getMessage());
+                failed++;
+            }
+        }
+
+        PhotoDto.UploadResponse result = new PhotoDto.UploadResponse();
+        result.setUploaded(uploaded);
+        result.setFailed(failed);
+        result.setPhotos(photos);
+        result.setErrors(errors);
+        return result;
+    }
+
+    private PhotoDto.Response savePhoto(Order order, Photo.PhotoType type, MultipartFile file) throws IOException {
+        String originalName = StringUtils.cleanPath(
+            Objects.requireNonNull(file.getOriginalFilename()));
+        String ext        = originalName.substring(originalName.lastIndexOf('.'));
+        String uniqueName = UUID.randomUUID() + ext;
+
+        String folderPath = buildFolderPath(order, type);
+        Path targetDir    = Paths.get(basePath, folderPath);
+        Files.createDirectories(targetDir);
+
+        Path targetPath = targetDir.resolve(uniqueName);
+        Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+        String storedFilePath = folderPath + "/" + uniqueName;
+
+        String previewPath = null;
+        if (type == Photo.PhotoType.PREVIEW) {
+            previewPath = storedFilePath;
+        } else if (type == Photo.PhotoType.RAW || type == Photo.PhotoType.EDITED) {
+            try {
+                previewPath = createThumbnail(targetPath, order, uniqueName);
+            } catch (Exception e) {
+                log.warn("Thumbnail creation failed for {}: {}", originalName, e.getMessage());
+            }
+        }
+
+        Photo photo = Photo.builder()
+            .order(order)
+            .fileName(originalName)
+            .filePath(storedFilePath)
+            .previewPath(previewPath)
+            .photoType(type)
+            .fileSize(file.getSize())
+            .uploadedBy(tenant.currentUsername())
+            .build();
+
+        return toResponse(photoRepository.save(photo));
+    }
+
+    private String createThumbnail(Path source, Order order, String filename) throws IOException {
+        String thumbFolder = buildFolderPath(order, Photo.PhotoType.THUMBNAIL);
+        Path thumbDir      = Paths.get(basePath, thumbFolder);
+        Files.createDirectories(thumbDir);
+        Path thumbPath = thumbDir.resolve(filename);
+
+        Thumbnails.of(source.toFile())
+            .size(400, 300)
+            .keepAspectRatio(true)
+            .outputQuality(0.7)
+            .toFile(thumbPath.toFile());
+
+        return thumbFolder + "/" + filename;
+    }
+
+    @Transactional(readOnly = true)
+    public List<PhotoDto.Response> getPhotos(Long orderId, Photo.PhotoType type) {
+        requireOrder(orderId);
+        List<Photo> photos = type != null
+            ? photoRepository.findByOrderIdAndPhotoType(orderId, type)
+            : photoRepository.findByOrderId(orderId);
+        return photos.stream().map(this::toResponse).collect(Collectors.toList());
+    }
+
+    public void updateClientSelection(Long orderId, PhotoDto.SelectionRequest request) {
+        requireOrder(orderId);
+        List<Photo> previews = photoRepository.findByOrderIdAndPhotoType(
+            orderId, Photo.PhotoType.PREVIEW);
+
+        Set<Long> selectedIds = new HashSet<>(request.getSelectedPhotoIds());
+        Set<Long> albumIds    = request.getAlbumPhotoIds() != null
+            ? new HashSet<>(request.getAlbumPhotoIds())
+            : Collections.emptySet();
+
+        int order = 1;
+        for (Photo photo : previews) {
+            photo.setSelectedByClient(selectedIds.contains(photo.getId()));
+            photo.setMarkedForAlbum(albumIds.contains(photo.getId()));
+            if (selectedIds.contains(photo.getId())) {
+                photo.setSelectionOrder(order++);
+            }
+        }
+        photoRepository.saveAll(previews);
+    }
+
+    public void addComment(Long orderId, PhotoDto.CommentRequest request) {
+        requireOrder(orderId);
+        Photo photo = photoRepository.findById(request.getPhotoId())
+            .orElseThrow(() -> new ResourceNotFoundException("Photo", request.getPhotoId()));
+        if (!photo.getOrder().getId().equals(orderId)) {
+            throw new BusinessException("Photo does not belong to this order");
+        }
+        photo.setClientComment(request.getComment());
+        photoRepository.save(photo);
+    }
+
+    @Transactional(readOnly = true)
+    public PhotoDto.GalleryStats getStats(Long orderId) {
+        requireOrder(orderId);
+        PhotoDto.GalleryStats stats = new PhotoDto.GalleryStats();
+        stats.setRawCount(photoRepository.countByOrderIdAndPhotoType(orderId, Photo.PhotoType.RAW));
+        stats.setPreviewCount(photoRepository.countByOrderIdAndPhotoType(orderId, Photo.PhotoType.PREVIEW));
+        stats.setEditedCount(photoRepository.countByOrderIdAndPhotoType(orderId, Photo.PhotoType.EDITED));
+        stats.setSelectedCount(photoRepository.countByOrderIdAndSelectedByClientTrue(orderId));
+        stats.setAlbumCount(photoRepository.countByOrderIdAndPhotoType(orderId, Photo.PhotoType.ALBUM));
+        return stats;
+    }
+
+    public void delete(Long photoId) {
+        Photo photo = photoRepository.findById(photoId)
+            .orElseThrow(() -> new ResourceNotFoundException("Photo", photoId));
+        enforceOrderOwnership(photo.getOrder());
+        try {
+            Files.deleteIfExists(Paths.get(basePath, photo.getFilePath()));
+            if (photo.getPreviewPath() != null) {
+                Files.deleteIfExists(Paths.get(basePath, photo.getPreviewPath()));
+            }
+        } catch (IOException e) {
+            log.warn("Could not delete file: {}", e.getMessage());
+        }
+        photoRepository.delete(photo);
+    }
+
+    /** Fetches the order and enforces that it belongs to the current tenant. */
+    private Order requireOrder(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
+        enforceOrderOwnership(order);
+        return order;
+    }
+
+    private void enforceOrderOwnership(Order order) {
+        if (tenant.isSystemAdmin()) return;
+        Long studioId = tenant.studioId();
+        if (studioId != null && !studioId.equals(order.getStudio().getId())) {
+            throw new SecurityException("Access denied to order from another studio");
+        }
+    }
+
+    private String buildFolderPath(Order order, Photo.PhotoType type) {
+        int year       = order.getEventDate().getYear();
+        String clientEvent = order.getClient().getName().replaceAll("\\s+", "_")
+            + "_" + order.getEventType().name();
+        return year + "/" + clientEvent + "/" + type.name();
+    }
+
+    private PhotoDto.Response toResponse(Photo p) {
+        PhotoDto.Response r = new PhotoDto.Response();
+        r.setId(p.getId());
+        r.setOrderId(p.getOrder().getId());
+        r.setFileName(p.getFileName());
+        r.setFilePath(p.getFilePath());
+        String preview = p.getPreviewPath() != null ? p.getPreviewPath() : p.getFilePath();
+        r.setPreviewUrl("/api/files/" + preview);
+        r.setPhotoType(p.getPhotoType());
+        r.setFileSize(p.getFileSize());
+        r.setSelectedByClient(p.isSelectedByClient());
+        r.setMarkedForAlbum(p.isMarkedForAlbum());
+        r.setSelectionOrder(p.getSelectionOrder());
+        r.setClientComment(p.getClientComment());
+        r.setCreatedAt(p.getCreatedAt());
+        return r;
+    }
+}

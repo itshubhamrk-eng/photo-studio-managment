@@ -1,0 +1,569 @@
+
+> photography-studio-frontend@1.0.0 start
+> ng serve --port 5200
+
+[33m>[39m Building...
+[32m√[39m Building...
+Initial chunk files | Names                            |  Raw size
+styles.css          | styles                           | 216.66 kB | 
+polyfills.js        | polyfills                        |  90.20 kB | 
+main.js             | main                             |   9.89 kB | 
+chunk-RP4WLQ5D.js   | -                                |   5.55 kB | 
+chunk-6JMV6HKU.js   | -                                |   1.18 kB | 
+chunk-VUJOFXKG.js   | -                                | 938 bytes | 
+chunk-DZMKPT76.js   | -                                | 825 bytes | 
+chunk-J4OYI2SP.js   | -                                | 219 bytes | 
+
+                    | Initial total                    | 325.46 kB
+
+Lazy chunk files    | Names                            |  Raw size
+chunk-HYC74SKL.js   | shell-component                  |  66.90 kB | 
+chunk-DLW6F44M.js   | dashboard-component              |  59.30 kB | 
+chunk-HO45VS4H.js   | payments-component               |  54.78 kB | 
+chunk-CK4ZWTFL.js   | system-admin-dashboard-component |  42.74 kB | 
+chunk-ZQRQJ7NP.js   | photos-gallery-component         |  34.15 kB | 
+chunk-IHNIAIL4.js   | subscriptions-component          |  31.75 kB | 
+chunk-GW53RBGS.js   | workflow-list-component          |  27.42 kB | 
+chunk-LJGA6EY4.js   | orders-list-component            |  27.33 kB | 
+chunk-J45HHBVY.js   | expenses-component               |  26.67 kB | 
+chunk-PJH56ZJV.js   | login-component                  |  24.09 kB | 
+chunk-S7YV672A.js   | studios-list-component           |  22.59 kB | 
+chunk-7GTLCTQF.js   | employees-list-component         |  22.18 kB | 
+chunk-B4G4HSIN.js   | studio-form-component            |  19.13 kB | 
+chunk-VJN4M6Q4.js   | clients-list-component           |  18.14 kB | 
+chunk-EJI5ZVBI.js   | studio-detail-component          |  17.62 kB | 
+...and 27 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [28.612 seconds]
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://localhost:5200/
+  ➜  press h + enter to show help
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names                  |  Raw size
+styles.css          | styles                 | 216.75 kB | 
+main.js             | main                   |   9.89 kB | 
+
+Lazy chunk files    | Names                  |  Raw size
+chunk-HNGK53S4.js   | clients-list-component |  22.17 kB | 
+chunk-22UOJNWX.js   | clients-routes         | 638 bytes | 
+
+Application bundle generation complete. [13.529 seconds]
+
+Page reload sent to client(s).
+12:42:20 am [vite] http proxy error: /api/orders?page=0&size=12
+AggregateError
+    at internalConnectMultiple (node:net:1114:18)
+    at afterConnectMultiple (node:net:1667:5)
+12:42:28 am [vite] http proxy error: /api/clients?page=0&size=20
+AggregateError
+    at internalConnectMultiple (node:net:1114:18)
+    at afterConnectMultiple (node:net:1667:5)
+12:42:54 am [vite] http proxy error: /api/orders?page=0&size=50
+AggregateError
+    at internalConnectMultiple (node:net:1114:18)
+    at afterConnectMultiple (node:net:1667:5)
+12:42:57 am [vite] http proxy error: /api/orders?page=0&size=12
+AggregateError
+    at internalConnectMultiple (node:net:1114:18)
+    at afterConnectMultiple (node:net:1667:5)
+12:42:58 am [vite] http proxy error: /api/dashboard/stats
+AggregateError
+    at internalConnectMultiple (node:net:1114:18)
+    at afterConnectMultiple (node:net:1667:5)
+12:42:58 am [vite] http proxy error: /api/dashboard/revenue-chart?year=2026
+AggregateError
+    at internalConnectMultiple (node:net:1114:18)
+    at afterConnectMultiple (node:net:1667:5)
+12:42:58 am [vite] http proxy error: /api/dashboard/upcoming-events?days=30
+AggregateError
+    at internalConnectMultiple (node:net:1114:18)
+    at afterConnectMultiple (node:net:1667:5)
+12:43:28 am [vite] http proxy error: /api/clients?page=0&size=20
+AggregateError
+    at internalConnectMultiple (node:net:1114:18)
+    at afterConnectMultiple (node:net:1667:5)
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+
+No output file changes.
+
+Application bundle generation complete. [11.341 seconds]
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names                   | Raw size
+main.js             | main                    |  9.89 kB | 
+
+Lazy chunk files    | Names                   | Raw size
+chunk-KNZV7F34.js   | subscriptions-component | 53.14 kB | 
+chunk-IO6H5K55.js   | system-admin-routes     |  1.81 kB | 
+
+Application bundle generation complete. [19.395 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+
+No output file changes.
+
+Application bundle generation complete. [11.447 seconds]
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names                   | Raw size
+main.js             | main                    | 11.14 kB | 
+
+Lazy chunk files    | Names                   | Raw size
+chunk-IUWMGZVD.js   | shell-component         | 66.90 kB | 
+chunk-VKOUOCUD.js   | subscriptions-component | 49.68 kB | 
+chunk-GR63CZOU.js   | subscription-component  | 47.88 kB | 
+chunk-3QZTGAHG.js   | -                       |  3.01 kB | 
+chunk-B32JEAXP.js   | system-admin-routes     |  1.81 kB | 
+
+Application bundle generation complete. [10.378 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names               | Raw size
+main.js             | main                | 11.14 kB | 
+
+Lazy chunk files    | Names               | Raw size
+chunk-6WH7TEJE.js   | dashboard-component | 59.30 kB | 
+
+Application bundle generation complete. [14.853 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names               | Raw size
+main.js             | main                | 11.14 kB | 
+
+Lazy chunk files    | Names               | Raw size
+chunk-YS2RWYLJ.js   | dashboard-component | 74.60 kB | 
+
+Application bundle generation complete. [10.471 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [31.422 seconds]
+
+X [ERROR] TS2339: Property 'getAssets' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-assign/asset-assign.component.ts:330:19:
+      330 │         ? this.api.getAssets({ search: s, status: 'AVAILABLE', si...
+          ╵                    ~~~~~~~~~
+
+
+X [ERROR] TS18046: 'r' is of type 'unknown'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-assign/asset-assign.component.ts:332:43:
+      332 │     ).subscribe(r => this.filteredAssets = r.content);
+          ╵                                            ^
+
+
+X [ERROR] TS2339: Property 'getAssetAssignments' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-assign/asset-assign.component.ts:344:13:
+      344 │     this.api.getAssetAssignments({ size: 100 }).subscribe({
+          ╵              ~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'r' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-assign/asset-assign.component.ts:345:12:
+      345 │       next: r => {
+          ╵             ^
+
+
+X [ERROR] TS7006: Parameter 'a' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-assign/asset-assign.component.ts:347:50:
+      347 │ ...Assignments = r.content.filter(a => a.assignmentStatus === 'AC...
+          ╵                                   ^
+
+
+X [ERROR] TS2339: Property 'assignAsset' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-assign/asset-assign.component.ts:361:13:
+      361 │     this.api.assignAsset({
+          ╵              ~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'err' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-assign/asset-assign.component.ts:375:13:
+      375 │       error: err => {
+          ╵              ~~~
+
+
+X [ERROR] TS2339: Property 'returnAsset' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-assign/asset-assign.component.ts:392:13:
+      392 │     this.api.returnAsset(this.returningAssignment.id, {
+          ╵              ~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'err' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-assign/asset-assign.component.ts:402:13:
+      402 │       error: err => {
+          ╵              ~~~
+
+
+X [ERROR] TS2339: Property 'getAssetDashboard' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-dashboard/asset-dashboard.component.ts:179:13:
+      179 │     this.api.getAssetDashboard().subscribe({
+          ╵              ~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 's' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-dashboard/asset-dashboard.component.ts:180:12:
+      180 │       next: s => { this.stats = s; this.loading = false; },
+          ╵             ^
+
+
+X [ERROR] TS2339: Property 'getAsset' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-detail/asset-detail.component.ts:324:15:
+      324 │       this.api.getAsset(id).subscribe({
+          ╵                ~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'a' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-detail/asset-detail.component.ts:325:14:
+      325 │         next: a => { this.asset = a; this.loading = false; },
+          ╵               ^
+
+
+X [ERROR] TS2339: Property 'getAssetAssignments' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-detail/asset-detail.component.ts:328:15:
+      328 │       this.api.getAssetAssignments({ assetId: id }).subscribe({ n...
+          ╵                ~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'r' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-detail/asset-detail.component.ts:328:70:
+      328 │ ...setId: id }).subscribe({ next: r => this.assignments = r.conte...
+          ╵                                   ^
+
+
+X [ERROR] TS2339: Property 'getAssetMaintenance' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-detail/asset-detail.component.ts:329:15:
+      329 │       this.api.getAssetMaintenance({ assetId: id }).subscribe({ n...
+          ╵                ~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'r' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-detail/asset-detail.component.ts:329:70:
+      329 │ ...setId: id }).subscribe({ next: r => this.maintenanceRecords = ...
+          ╵                                   ^
+
+
+X [ERROR] TS2339: Property 'getAsset' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-form/asset-form.component.ts:215:17:
+      215 │         this.api.getAsset(this.assetId).subscribe(asset => {
+          ╵                  ~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'asset' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-form/asset-form.component.ts:215:50:
+      215 │         this.api.getAsset(this.assetId).subscribe(asset => {
+          ╵                                                   ~~~~~
+
+
+X [ERROR] TS2339: Property 'updateAsset' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-form/asset-form.component.ts:238:17:
+      238 │       ? this.api.updateAsset(this.assetId!, payload)
+          ╵                  ~~~~~~~~~~~
+
+
+X [ERROR] TS2339: Property 'createAsset' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-form/asset-form.component.ts:239:17:
+      239 │       : this.api.createAsset(payload);
+          ╵                  ~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'err' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-form/asset-form.component.ts:246:13:
+      246 │       error: err => {
+          ╵              ~~~
+
+
+X [ERROR] TS2339: Property 'getAssets' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-list/asset-list.component.ts:244:13:
+      244 │     this.api.getAssets(params).subscribe({
+          ╵              ~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'res' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-list/asset-list.component.ts:245:12:
+      245 │       next: res => {
+          ╵             ~~~
+
+
+X [ERROR] TS2339: Property 'deleteAsset' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-list/asset-list.component.ts:265:13:
+      265 │     this.api.deleteAsset(asset.id).subscribe({
+          ╵              ~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'err' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-list/asset-list.component.ts:267:13:
+      267 │       error: err => this.toastr.error(err.error?.message || 'Fail...
+          ╵              ~~~
+
+
+X [ERROR] TS2339: Property 'getAssets' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-maintenance/asset-maintenance.component.ts:242:19:
+      242 │         ? this.api.getAssets({ search: s, size: 20 })
+          ╵                    ~~~~~~~~~
+
+
+X [ERROR] TS18046: 'r' is of type 'unknown'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-maintenance/asset-maintenance.component.ts:244:43:
+      244 │     ).subscribe(r => this.filteredAssets = r.content);
+          ╵                                            ^
+
+
+X [ERROR] TS2339: Property 'getAssetMaintenance' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-maintenance/asset-maintenance.component.ts:249:13:
+      249 │     this.api.getAssetMaintenance({ size: 100 }).subscribe({
+          ╵              ~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'r' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-maintenance/asset-maintenance.component.ts:250:12:
+      250 │       next: r => { this.records = r.content; this.loading = false...
+          ╵             ^
+
+
+X [ERROR] TS2339: Property 'createAssetMaintenance' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-maintenance/asset-maintenance.component.ts:264:13:
+      264 │     this.api.createAssetMaintenance({
+          ╵              ~~~~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'err' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-maintenance/asset-maintenance.component.ts:276:13:
+      276 │       error: err => {
+          ╵              ~~~
+
+
+X [ERROR] TS2339: Property 'deleteAssetMaintenance' does not exist on type 'ApiService'. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-maintenance/asset-maintenance.component.ts:285:13:
+      285 │     this.api.deleteAssetMaintenance(r.id).subscribe({
+          ╵              ~~~~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] TS7006: Parameter 'err' implicitly has an 'any' type. [plugin angular-compiler]
+
+    src/app/modules/assets/asset-maintenance/asset-maintenance.component.ts:287:13:
+      287 │       error: err => this.toastr.error(err.error?.message || 'Fail...
+          ╵              ~~~
+
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names                            |  Raw size
+styles.css          | styles                           | 216.79 kB | 
+polyfills.js        | polyfills                        |  90.20 kB | 
+main.js             | main                             |  11.14 kB | 
+chunk-RP4WLQ5D.js   | -                                |   5.55 kB | 
+chunk-6JMV6HKU.js   | -                                |   1.18 kB | 
+chunk-VUJOFXKG.js   | -                                | 938 bytes | 
+chunk-DZMKPT76.js   | -                                | 825 bytes | 
+chunk-J4OYI2SP.js   | -                                | 219 bytes | 
+
+                    | Initial total                    | 326.84 kB
+
+Lazy chunk files    | Names                            |  Raw size
+chunk-VZDK4WMZ.js   | dashboard-component              |  74.60 kB | 
+chunk-5DWRJ2K2.js   | shell-component                  |  66.90 kB | 
+chunk-YCJ4XYRS.js   | payments-component               |  54.78 kB | 
+chunk-VKOUOCUD.js   | subscriptions-component          |  49.68 kB | 
+chunk-GR63CZOU.js   | subscription-component           |  47.88 kB | 
+chunk-ENMHIRSV.js   | system-admin-dashboard-component |  42.74 kB | 
+chunk-QSIOIS23.js   | photos-gallery-component         |  34.15 kB | 
+chunk-U4GDM3K3.js   | workflow-list-component          |  27.42 kB | 
+chunk-VWNVMRC7.js   | orders-list-component            |  27.33 kB | 
+chunk-ZD32E4AY.js   | expenses-component               |  26.67 kB | 
+chunk-PJH56ZJV.js   | login-component                  |  24.09 kB | 
+chunk-3CJKQJDA.js   | studios-list-component           |  22.59 kB | 
+chunk-3R2XW4OB.js   | employees-list-component         |  22.18 kB | 
+chunk-GCIJG536.js   | clients-list-component           |  22.17 kB | 
+chunk-M2MHIOFR.js   | studio-form-component            |  19.13 kB | 
+...and 29 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [16.286 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names                       |  Raw size
+main.js             | main                        |  11.46 kB | 
+
+Lazy chunk files    | Names                       |  Raw size
+chunk-ADFZGDIR.js   | asset-assign-component      |  37.15 kB | 
+chunk-C545XMC7.js   | asset-detail-component      |  32.85 kB | 
+chunk-XNWL5GO3.js   | asset-maintenance-component |  26.91 kB | 
+chunk-K5V34KFN.js   | asset-list-component        |  24.35 kB | 
+chunk-YG6U2RTI.js   | asset-form-component        |  17.83 kB | 
+chunk-XUK4A24L.js   | asset-dashboard-component   |  15.00 kB | 
+chunk-N6HNN7QH.js   | system-admin-routes         |   1.81 kB | 
+chunk-2GIH7DUU.js   | assets-routes               |   1.01 kB | 
+chunk-5J4V7TKA.js   | -                           | 940 bytes | 
+
+Application bundle generation complete. [11.011 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names           | Raw size
+main.js             | main            | 11.46 kB | 
+
+Lazy chunk files    | Names           | Raw size
+chunk-T4HNY6IV.js   | shell-component | 67.02 kB | 
+
+Application bundle generation complete. [9.908 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names           | Raw size
+main.js             | main            | 11.46 kB | 
+
+Lazy chunk files    | Names           | Raw size
+chunk-ATVHQ3UN.js   | shell-component | 67.14 kB | 
+
+Application bundle generation complete. [8.543 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names           |  Raw size
+main.js             | main            |  11.46 kB | 
+
+Lazy chunk files    | Names           |  Raw size
+chunk-MEGLCT4G.js   | login-component |  24.84 kB | 
+chunk-YGJWNONT.js   | auth-routes     | 851 bytes | 
+
+Application bundle generation complete. [17.455 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names                   | Raw size
+main.js             | main                    | 11.46 kB | 
+
+Lazy chunk files    | Names                   | Raw size
+chunk-RHIZ3PNW.js   | dashboard-component     | 74.60 kB | 
+chunk-YJVAKLLC.js   | subscriptions-component | 49.68 kB | 
+chunk-VENW4C67.js   | subscription-component  | 47.88 kB | 
+chunk-SGNB5N5Z.js   | -                       |  3.15 kB | 
+chunk-7RCAXVGB.js   | system-admin-routes     |  1.81 kB | 
+
+Application bundle generation complete. [17.875 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names                  | Raw size
+main.js             | main                   | 11.46 kB | 
+
+Lazy chunk files    | Names                  | Raw size
+chunk-I2TOZF6E.js   | subscription-component | 48.80 kB | 
+
+Application bundle generation complete. [10.140 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names                  | Raw size
+main.js             | main                   | 11.46 kB | 
+
+Lazy chunk files    | Names                  | Raw size
+chunk-UTOZCTLM.js   | subscription-component | 49.23 kB | 
+
+Application bundle generation complete. [9.000 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names                    |  Raw size
+styles.css          | styles                   | 216.83 kB | 
+main.js             | main                     |  11.46 kB | 
+
+Lazy chunk files    | Names                    |  Raw size
+chunk-4VHFUEDF.js   | support-center-component |  54.80 kB | 
+chunk-VYQL63WA.js   | system-admin-routes      |   1.81 kB | 
+
+Application bundle generation complete. [14.585 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names                       |  Raw size
+main.js             | main                        |  11.71 kB | 
+
+Lazy chunk files    | Names                       |  Raw size
+chunk-HGQEXMI5.js   | support-center-component    |  51.45 kB | 
+chunk-LWMOYSBM.js   | ticket-detail-component     |  25.77 kB | 
+chunk-UFV6R2PN.js   | support-dashboard-component |  24.55 kB | 
+chunk-RGQMULBO.js   | create-ticket-component     |  16.53 kB | 
+chunk-6WIXYTPJ.js   | -                           |   3.01 kB | 
+chunk-O42SBQ57.js   | system-admin-routes         |   1.81 kB | 
+chunk-5VX4HZLC.js   | support-center-routes       | 646 bytes | 
+
+Application bundle generation complete. [7.896 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names           | Raw size
+main.js             | main            | 11.71 kB | 
+
+Lazy chunk files    | Names           | Raw size
+chunk-YZNMWSMQ.js   | shell-component | 67.34 kB | 
+
+Application bundle generation complete. [6.965 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Initial chunk files | Names           | Raw size
+main.js             | main            | 11.71 kB | 
+
+Lazy chunk files    | Names           | Raw size
+chunk-VRSSVM27.js   | shell-component | 67.47 kB | 
+
+Application bundle generation complete. [7.010 seconds]
+
+Page reload sent to client(s).

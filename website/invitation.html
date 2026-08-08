@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Wedding Invitation – PK Clicks Photography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Poppins:wght@300;400;500;600;700&family=Great+Vibes&family=Cinzel:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    /* ============================================================
+       PAGE HERO
+       ============================================================ */
+    .inv-page-hero {
+      background: linear-gradient(135deg, #0a0400 0%, #1C0A00 50%, #0a0400 100%);
+      padding: 110px 0 64px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .inv-page-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(201,168,76,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, rgba(183,110,121,0.07) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .inv-hero-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.35);
+      padding: 5px 18px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .inv-hero-title {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: white;
+      margin-bottom: 14px;
+      line-height: 1.2;
+    }
+    .inv-hero-title span { color: var(--gold); font-style: italic; }
+    .inv-hero-sub {
+      font-size: 0.92rem;
+      color: rgba(255,255,255,0.6);
+      max-width: 520px;
+      margin: 0 auto 28px;
+      line-height: 1.7;
+    }
+    .inv-steps {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .inv-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(255,255,255,0.65);
+      font-size: 0.8rem;
+    }
+    .inv-step-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.4);
+      color: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .inv-step-sep { color: rgba(201,168,76,0.3); font-size: 1rem; }
+
+    /* ============================================================
+       HERO PREVIEW SCROLL STRIP
+       ============================================================ */
+    .inv-page-hero {
+      padding-bottom: 0;
+    }
+    /* Ensure hero text always paints above the ::after overlay and the strip */
+    .inv-page-hero .container {
+      position: relative;
+      z-index: 2;
+    }
+    .hero-preview-strip {
+      position: relative;
+      overflow: hidden;
+      margin-top: 60px;
+      padding: 0;
+      /* fade edges */
+    }
+    .hero-preview-strip::before,
+    .hero-preview-strip::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 120px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .hero-preview-strip::before {
+      left: 0;
+      background: linear-gradient(90deg, #0a0400 0%, transparent 100%);
+    }
+    .hero-preview-strip::after {
+      right: 0;
+      background: linear-gradient(90deg, transparent 0%, #0a0400 100%);
+    }
+    .preview-track {
+      display: flex;
+      gap: 16px;
+      width: max-content;
+      animation: previewScroll 40s linear infinite;
+      padding: 16px 0 24px;
+    }
+    .preview-track:hover { animation-play-state: paused; }
+    @keyframes previewScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Each mini invitation card */
+    .prev-card {
+      width: 160px;
+      height: 220px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+    }
+    .prev-card:hover {
+      transform: translateY(-8px) scale(1.04);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+      z-index: 5;
+    }
+    .prev-card-inner {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 12px;
+      box-sizing: border-box;
+      text-align: center;
+      position: relative;
+    }
+    .pc-photo { width: 40px; height: 40px; border-radius: 50%; margin-bottom: 8px; overflow: hidden; flex-shrink: 0; }
+    .pc-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .pc-names { font-size: 0.7rem; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
+    .pc-amp { font-size: 0.6rem; opacity: 0.6; }
+    .pc-line { width: 40px; height: 1px; margin: 6px auto; opacity: 0.4; }
+    .pc-date { font-size: 0.55rem; letter-spacing: 1px; opacity: 0.7; margin-bottom: 3px; }
+    .pc-venue { font-size: 0.5rem; opacity: 0.55; }
+    .pc-label {
+      position: absolute;
+      bottom: 8px; left: 0; right: 0;
+      text-align: center;
+      font-size: 0.48rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .prev-card:hover .pc-label { opacity: 0.8; }
+
+    /* Template colour themes for preview cards */
+    .pc-t1 { background: #130202; color: #DFC880; }
+    .pc-t1 .pc-photo { border: 1.5px solid #C9A84C; }
+    .pc-t1 .pc-names { font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.75rem; }
+    .pc-t1 .pc-line { background: linear-gradient(90deg, transparent, #C9A84C, transparent); }
+    .pc-t1 .pc-label { color: #C9A84C; }
+
+    .pc-t2 { background: linear-gradient(160deg, #FFF5F7, #FDE8EF); color: #5C2D3A; }
+    .pc-t2 .pc-photo { border: 2px solid #D4A5B5; }
+    .pc-t2 .pc-names { font-family: 'Great Vibes', cursive; font-size: 1rem; color: #8B2E45; }
+    .pc-t2 .pc-line { background: linear-gradient(90deg, transparent, #D4A5B5, transparent); }
+    .pc-t2 .pc-label { color: #B76E79; }
+
+    .pc-t3 { background: #FFFDF8; color: #1A1A1A; border: 1px solid #E8E0D0; }
+    .pc-t3 .pc-photo { border: 1.5px solid #C9A84C; }
+    .pc-t3 .pc-names { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.85rem; }
+    .pc-t3 .pc-line { background: linear-gradient(90deg, transparent, #C9A84C, transparent); }
+    .pc-t3 .pc-label { color: #C9A84C; }
+
+    .pc-t4 { background: linear-gradient(180deg, #0D2015, #1A3828); color: #F0E8D4; }
+    .pc-t4 .pc-photo { border: 1.5px solid #6BAF7A; }
+    .pc-t4 .pc-names { font-family: 'Playfair Display', serif; font-style: italic; }
+    .pc-t4 .pc-line { background: linear-gradient(90deg, transparent, #6BAF7A, transparent); }
+    .pc-t4 .pc-label { color: #6BAF7A; }
+
+    .pc-t5 { background: linear-gradient(175deg, #060C22, #0D1B3E); color: #D8C890; }
+    .pc-t5 .pc-photo { border: 1.5px solid #C9A84C; box-shadow: 0 0 8px rgba(201,168,76,0.3); }
+    .pc-t5 .pc-names { font-family: 'Cinzel', serif; font-size: 0.65rem; }
+    .pc-t5 .pc-line { background: linear-gradient(90deg, transparent, #C9A84C, transparent); }
+    .pc-t5 .pc-label { color: #C9A84C; }
+
+    .pc-t6 { background: #E8CE94; color: #2D1200; }
+    .pc-t6 .pc-photo { border: 2px solid #7B3A10; }
+    .pc-t6 .pc-names { font-family: 'Playfair Display', serif; font-style: italic; }
+    .pc-t6 .pc-line { background: linear-gradient(90deg, transparent, #7B3A10, transparent); }
+    .pc-t6 .pc-label { color: #7B3A10; }
+
+    .pc-t7 { background: linear-gradient(135deg, #EDE7F6, #FCE4EC); color: #4A148C; }
+    .pc-t7 .pc-photo { border: 2px solid #CE93D8; }
+    .pc-t7 .pc-names { font-family: 'Great Vibes', cursive; font-size: 1rem; color: #6A1B9A; }
+    .pc-t7 .pc-line { background: linear-gradient(90deg, transparent, #CE93D8, transparent); }
+    .pc-t7 .pc-label { color: #9C27B0; }
+
+    .pc-t8 { background: #070707; color: #DCC878; }
+    .pc-t8 .pc-photo { border: 1.5px solid #C9A84C; box-shadow: 0 0 10px rgba(201,168,76,0.25); }
+    .pc-t8 .pc-names { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 1px; }
+    .pc-t8 .pc-line { background: linear-gradient(90deg, transparent, #C9A84C, #F4D03F, transparent); }
+    .pc-t8 .pc-label { color: #C9A84C; }
+
+    .pc-t9 {
+      background: linear-gradient(90deg, #7A6248 50%, #FAF5ED 50%);
+      color: #2C1A0E;
+    }
+    .pc-t9 .pc-names { color: #1A1A1A; font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.7rem; }
+    .pc-t9 .pc-line { background: linear-gradient(90deg, #C9A84C, transparent); }
+    .pc-t9 .pc-label { color: #C9A84C; }
+
+    /* ============================================================
+       STUDIO LAYOUT
+       ============================================================ */
+    .inv-studio {
+      background: #F4EEE6;
+      padding: 40px 0 80px;
+    }
+    .inv-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr 310px;
+      gap: 20px;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px;
+      align-items: start;
+    }
+
+    /* ============================================================
+       TEMPLATE SIDEBAR
+       ============================================================ */
+    .inv-sidebar {
+      background: white;
+      border-radius: 16px;
+      padding: 18px 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      position: sticky;
+      top: 88px;
+    }
+    .inv-sidebar-title {
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      color: var(--charcoal);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F0E8D8;
+    }
+    .tpl-list { display: flex; flex-direction: column; gap: 8px; }
+    .tpl-thumb {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .tpl-thumb:hover { background: #FAF6F1; border-color: rgba(201,168,76,0.25); }
+    .tpl-thumb.active { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+    .tpl-swatch {
+      width: 38px; height: 50px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      overflow: hidden;
+      position: relative;
+    }
+    .tpl-info { flex: 1; min-width: 0; }
+    .tpl-name { font-size: 0.78rem; font-weight: 600; color: var(--charcoal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tpl-style { font-size: 0.66rem; color: var(--text-muted); }
+    .tpl-thumb.active .tpl-name { color: #9B7B2A; }
+
+    /* Swatch mini-designs */
+    .sw-1 { background: #160404; border: 1px solid #C9A84C; }
+    .sw-1::after { content: '✦'; color: #C9A84C; font-size: 1rem; }
+    .sw-2 { background: linear-gradient(160deg, #FFF5F7, #FDE8EF); border: 1px solid #D4A5B5; }
+    .sw-2::after { content: '✿'; color: #D4A5B5; font-size: 1.2rem; }
+    .sw-3 { background: #FFFDF8; border: 1px solid #C9A84C; }
+    .sw-3::after { content: '|'; color: #C9A84C; font-size: 1.4rem; font-weight: 100; }
+    .sw-4 { background: linear-gradient(180deg, #0F2318, #1A3828); border: 1px solid #4CAF50; }
+    .sw-4::after { content: '🌿'; font-size: 0.9rem; filter: grayscale(0); }
+    .sw-5 { background: linear-gradient(180deg, #060D24, #0D1B3E); border: 1px solid #C9A84C; }
+    .sw-5::after { content: '★'; color: #C9A84C; font-size: 1rem; }
+    .sw-6 { background: #EDD9A3; border: 1px solid #8B4513; }
+    .sw-6::after { content: '❧'; color: #8B4513; font-size: 1.1rem; }
+    .sw-7 { background: linear-gradient(135deg, #EDE7F6, #FCE4EC); border: 1px solid #CE93D8; }
+    .sw-7::after { content: '✧'; color: #9C27B0; font-size: 1rem; }
+    .sw-8 { background: #070707; border: 1px solid rgba(201,168,76,0.5); }
+    .sw-8::after { content: '◆'; color: #C9A84C; font-size: 0.8rem; }
+    .sw-9 {
+      background: linear-gradient(90deg, #7A6248 50%, #FAF5ED 50%);
+      border: 1px solid #C9A84C;
+    }
+
+    /* ============================================================
+       CANVAS / PREVIEW COLUMN
+       ============================================================ */
+    .inv-canvas-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .inv-canvas-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: white;
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .inv-canvas-label {
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .inv-canvas-label i { color: var(--gold); }
+    .inv-canvas-zoom {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .zoom-btn {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      border: 1px solid #E5DDD0;
+      background: white;
+      cursor: pointer;
+      font-size: 0.75rem;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--charcoal);
+      transition: all 0.2s;
+    }
+    .zoom-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .inv-canvas-wrap {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow: auto;
+    }
+
+    /* ============================================================
+       INVITATION CARD — BASE
+       ============================================================ */
+    #invPreview {
+      width: 480px;
+      min-width: 480px;
+      min-height: 680px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 44px 38px 36px;
+      box-sizing: border-box;
+      text-align: center;
+      font-family: var(--font-heading);
+      transform-origin: top center;
+      transition: transform 0.3s ease;
+    }
+    .inv-photo-ring {
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .inv-photo-ring img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .inv-photo-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+    }
+    .inv-together {
+      font-size: 0.65rem;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      opacity: 0.75;
+      font-family: 'Poppins', sans-serif;
+    }
+    .inv-names {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap; justify-content: center;
+    }
+    .inv-bride, .inv-groom { font-size: 2.1rem; font-weight: 600; line-height: 1.1; }
+    .inv-amp { font-size: 1.9rem; opacity: 0.65; }
+    .inv-request {
+      font-size: 0.74rem; line-height: 1.85; opacity: 0.7;
+      margin-bottom: 16px; max-width: 280px;
+      font-family: 'Cormorant Garamond', serif; font-style: italic;
+    }
+    .inv-deco-line {
+      width: 110px; height: 1px; opacity: 0.35;
+      margin: 0 auto 16px;
+    }
+    .inv-date { font-size: 0.95rem; font-weight: 600; margin-bottom: 3px; }
+    .inv-time { font-size: 0.78rem; opacity: 0.72; margin-bottom: 12px; }
+    .inv-venue { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .inv-address { font-size: 0.76rem; opacity: 0.68; margin-bottom: 14px; }
+    .inv-message {
+      font-size: 0.72rem; font-style: italic; opacity: 0.62;
+      line-height: 1.7; margin-bottom: 14px; max-width: 300px;
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .inv-rsvp {
+      font-size: 0.64rem; letter-spacing: 2.5px; text-transform: uppercase;
+      opacity: 0.55; margin-top: auto;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* ============================================================
+       TEMPLATE 1 — ROYAL GOLD
+       ============================================================ */
+    .tpl-1 { background: #130202; color: #DFC880; }
+    .tpl-1 .inv-photo-ring { border: 3px solid #C9A84C; box-shadow: 0 0 0 5px rgba(201,168,76,0.1); }
+    .tpl-1 .inv-photo-placeholder { background: #1E0303; color: #C9A84C; }
+    .tpl-1 .inv-together { color: #C9A84C; letter-spacing: 4px; }
+    .tpl-1 .inv-bride, .tpl-1 .inv-groom { font-family: 'Playfair Display', serif; font-style: italic; color: #EDD898; font-size: 2.4rem; }
+    .tpl-1 .inv-amp { color: #C9A84C; font-family: 'Playfair Display', serif; }
+    .tpl-1 .inv-deco-line { background: linear-gradient(90deg, transparent, #C9A84C, #B76E79, #C9A84C, transparent); opacity: 0.7; }
+    .tpl-1 .inv-venue { color: #C9A84C; }
+    .tpl-1 .inv-date { color: #EDD898; letter-spacing: 0.5px; }
+    .tpl-1 .inv-rsvp { color: rgba(201,168,76,0.65); }
+    /* Double border frame */
+    .tpl-1-frame {
+      position: absolute; inset: 10px;
+      border: 1.5px solid rgba(201,168,76,0.3);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .tpl-1-frame::before {
+      content: ''; position: absolute; inset: 7px;
+      border: 0.5px solid rgba(201,168,76,0.15);
+    }
+    /* Corner ornaments */
+    .inv-c { position: absolute; width: 28px; height: 28px; border-color: rgba(201,168,76,0.6); border-style: solid; z-index: 1; }
+    .inv-c-tl { top: 20px; left: 20px; border-width: 2px 0 0 2px; }
+    .inv-c-tr { top: 20px; right: 20px; border-width: 2px 2px 0 0; }
+    .inv-c-bl { bottom: 20px; left: 20px; border-width: 0 0 2px 2px; }
+    .inv-c-br { bottom: 20px; right: 20px; border-width: 0 2px 2px 0; }
+    .inv-radiance {
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 120px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       TEMPLATE 2 — FLORAL BLUSH
+       ============================================================ */
+    .tpl-2 { background: linear-gradient(160deg, #FFF8FB 0%, #FDE8EF 55%, #FFF3F6 100%); color: #5C2D3A; }
+    .tpl-2 .inv-photo-ring { border: 4px solid #D4A5B5; box-shadow: 0 4px 20px rgba(183,110,121,0.2); }
+    .tpl-2 .inv-photo-placeholder { background: #FDE8EF; color: #D4A5B5; }
+    .tpl-2 .inv-together { color: #B76E79; font-size: 0.62rem; }
+    .tpl-2 .inv-bride, .tpl-2 .inv-groom { font-family: 'Great Vibes', cursive; font-size: 3rem; color: #8B2E45; font-weight: 400; }
+    .tpl-2 .inv-amp { font-family: 'Great Vibes', cursive; font-size: 2.6rem; color: #D4A5B5; }
+    .tpl-2 .inv-deco-line { background: linear-gradient(90deg, transparent, #D4A5B5, #E8C3CE, #D4A5B5, transparent); opacity: 0.8; }
+    .tpl-2 .inv-venue { color: #9B3A52; font-style: italic; }
+    .tpl-2 .inv-date { color: #6D2035; }
+    .tpl-2 .inv-rsvp { color: #B76E79; }
+    /* Floral corner icons */
+    .inv-floral { position: absolute; font-size: 2.8rem; opacity: 0.22; color: #C98B9B; pointer-events: none; z-index: 0; }
+    .inv-floral-tl { top: 4px; left: 4px; }
+    .inv-floral-tr { top: 4px; right: 4px; transform: scaleX(-1); }
+    .inv-floral-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+    .inv-floral-br { bottom: 4px; right: 4px; transform: scale(-1,-1); }
+
+    /* ============================================================
+       TEMPLATE 3 — MINIMAL IVORY
+       ============================================================ */
+    .tpl-3 { background: #FFFDF8; color: #1A1A1A; border: 1px solid #E8E0D0; }
+    .tpl-3 .inv-photo-ring { border: 2px solid #C9A84C; }
+    .tpl-3 .inv-photo-placeholder { background: #FAF6F1; color: #C9A84C; }
+    .tpl-3 .inv-together { color: #C9A84C; letter-spacing: 5px; font-size: 0.6rem; }
+    .tpl-3 .inv-bride, .tpl-3 .inv-groom { font-family: 'Cormorant Garamond', serif; font-style: italic; color: #1A1A1A; font-size: 2.5rem; font-weight: 400; }
+    .tpl-3 .inv-amp { font-family: 'Cormorant Garamond', serif; font-style: italic; color: #C9A84C; font-size: 2.5rem; }
+    .tpl-3 .inv-deco-line { background: linear-gradient(90deg, transparent, #C9A84C, transparent); opacity: 0.5; }
+    .tpl-3 .inv-venue { font-family: 'Cormorant Garamond', serif; font-style: italic; color: #1A1A1A; font-size: 1.15rem; }
+    .tpl-3 .inv-date { font-family: 'Poppins', sans-serif; font-size: 0.8rem; font-weight: 500; color: #C9A84C; letter-spacing: 0.5px; }
+    .tpl-3 .inv-rsvp { color: #C9A84C; letter-spacing: 3px; }
+    .tpl-3-topline { width: 100%; height: 2px; background: linear-gradient(90deg, transparent, #C9A84C, transparent); margin-bottom: 26px; }
+    .tpl-3-btmline { width: 100%; height: 2px; background: linear-gradient(90deg, transparent, #C9A84C, transparent); margin-top: 20px; }
+
+    /* ============================================================
+       TEMPLATE 4 — FOREST EMERALD
+       ============================================================ */
+    .tpl-4 { background: linear-gradient(180deg, #0D2015 0%, #1A3828 50%, #0D2015 100%); color: #F0E8D4; }
+    .tpl-4 .inv-photo-ring { border: 3px solid #6BAF7A; box-shadow: 0 0 0 6px rgba(107,175,122,0.1); }
+    .tpl-4 .inv-photo-placeholder { background: rgba(26,56,40,0.5); color: #6BAF7A; }
+    .tpl-4 .inv-together { color: #6BAF7A; letter-spacing: 4px; }
+    .tpl-4 .inv-bride, .tpl-4 .inv-groom { font-family: 'Playfair Display', serif; font-style: italic; color: #F0E8D4; font-size: 2.2rem; }
+    .tpl-4 .inv-amp { color: #6BAF7A; }
+    .tpl-4 .inv-deco-line { background: linear-gradient(90deg, transparent, #6BAF7A, transparent); opacity: 0.7; }
+    .tpl-4 .inv-venue { color: #C9A84C; letter-spacing: 0.5px; }
+    .tpl-4 .inv-date { color: #D4C8A8; }
+    .tpl-4 .inv-rsvp { color: rgba(107,175,122,0.7); }
+    /* Leaf deco */
+    .inv-leaf { position: absolute; font-size: 2.2rem; opacity: 0.18; pointer-events: none; z-index: 0; }
+    .inv-leaf-tl { top: 10px; left: 10px; transform: rotate(-25deg); }
+    .inv-leaf-tr { top: 10px; right: 10px; transform: rotate(25deg) scaleX(-1); }
+    .inv-leaf-bl { bottom: 10px; left: 10px; transform: rotate(-155deg); }
+    .inv-leaf-br { bottom: 10px; right: 10px; transform: rotate(155deg) scaleX(-1); }
+
+    /* ============================================================
+       TEMPLATE 5 — ROYAL NAVY
+       ============================================================ */
+    .tpl-5 { background: linear-gradient(175deg, #060C22 0%, #0D1B3E 45%, #0F2050 100%); color: #D8C890; }
+    .tpl-5 .inv-stars {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 10%, rgba(201,168,76,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px   at 78% 22%, rgba(255,255,255,0.45) 0%, transparent 100%),
+        radial-gradient(2px 2px   at 44%  7%, rgba(201,168,76,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px   at 65% 78%, rgba(201,168,76,0.5) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 88% 55%, rgba(255,255,255,0.35) 0%, transparent 100%),
+        radial-gradient(1px 1px   at 20% 88%, rgba(201,168,76,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px   at 55% 92%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 92%  8%, rgba(201,168,76,0.65) 0%, transparent 100%),
+        radial-gradient(1px 1px   at 35% 35%, rgba(255,255,255,0.25) 0%, transparent 100%),
+        radial-gradient(1px 1px   at 8%  60%, rgba(201,168,76,0.45) 0%, transparent 100%);
+      pointer-events: none; z-index: 0;
+    }
+    .tpl-5 > * { position: relative; z-index: 1; }
+    .tpl-5 .inv-stars { z-index: 0; }
+    .tpl-5 .inv-photo-ring { border: 3px solid #C9A84C; box-shadow: 0 0 0 7px rgba(201,168,76,0.1), 0 0 28px rgba(201,168,76,0.18); }
+    .tpl-5 .inv-photo-placeholder { background: rgba(13,27,62,0.6); color: #C9A84C; }
+    .tpl-5 .inv-together { font-family: 'Cinzel', serif; color: #C9A84C; font-size: 0.58rem; letter-spacing: 5px; }
+    .tpl-5 .inv-bride, .tpl-5 .inv-groom { font-family: 'Cinzel', serif; font-size: 1.85rem; color: #E8D898; letter-spacing: 1px; }
+    .tpl-5 .inv-amp { font-family: 'Cinzel', serif; color: #C9A84C; font-size: 1.9rem; }
+    .tpl-5 .inv-deco-line { background: linear-gradient(90deg, transparent, #C9A84C, #7BA8D4, #C9A84C, transparent); opacity: 0.7; }
+    .tpl-5 .inv-venue { font-family: 'Cinzel', serif; color: #C9A84C; font-size: 0.9rem; letter-spacing: 0.5px; }
+    .tpl-5 .inv-date { font-family: 'Cinzel', serif; font-size: 0.82rem; color: #C8B888; }
+    .tpl-5 .inv-rsvp { font-family: 'Cinzel', serif; color: rgba(201,168,76,0.55); }
+    /* Arch border top */
+    .tpl-5-arch {
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 90px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.1) 0%, transparent 70%);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       TEMPLATE 6 — RUSTIC VINTAGE
+       ============================================================ */
+    .tpl-6 { background: #E8CE94; color: #2D1200; }
+    .tpl-6::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(139,69,19,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 85%, rgba(100,50,10,0.1) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
+    .tpl-6 > * { position: relative; z-index: 1; }
+    .tpl-6 .inv-photo-ring { border: 4px solid #7B3A10; box-shadow: 0 4px 16px rgba(0,0,0,0.25); }
+    .tpl-6 .inv-photo-placeholder { background: rgba(139,69,19,0.1); color: #7B3A10; }
+    .tpl-6 .inv-together { font-family: 'Cormorant Garamond', serif; font-style: italic; color: #7B3A10; letter-spacing: 2px; }
+    .tpl-6 .inv-bride, .tpl-6 .inv-groom { font-family: 'Playfair Display', serif; font-style: italic; color: #2D1200; font-size: 2.2rem; }
+    .tpl-6 .inv-amp { color: #7B3A10; font-style: italic; }
+    .tpl-6 .inv-deco-line { background: linear-gradient(90deg, transparent, #7B3A10, transparent); opacity: 0.6; }
+    .tpl-6 .inv-venue { color: #7B3A10; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem; }
+    .tpl-6 .inv-date { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; }
+    .tpl-6 .inv-rsvp { color: rgba(123,58,16,0.65); }
+    /* Vintage double border */
+    .tpl-6-border {
+      position: absolute; inset: 10px;
+      border: 2px solid rgba(123,58,16,0.55); pointer-events: none; z-index: 1;
+    }
+    .tpl-6-border::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(123,58,16,0.25); }
+    /* Corner flourishes */
+    .inv-flourish { position: absolute; font-size: 1.8rem; opacity: 0.35; color: #7B3A10; pointer-events: none; z-index: 1; line-height: 1; }
+    .inv-fl-tl { top: 14px; left: 14px; }
+    .inv-fl-tr { top: 14px; right: 14px; transform: scaleX(-1); }
+    .inv-fl-bl { bottom: 14px; left: 14px; transform: scaleY(-1); }
+    .inv-fl-br { bottom: 14px; right: 14px; transform: scale(-1,-1); }
+
+    /* ============================================================
+       TEMPLATE 7 — PASTEL DREAMS
+       ============================================================ */
+    .tpl-7 { background: linear-gradient(145deg, #EDE7F6 0%, #F8BBD0 45%, #E0F2F1 100%); color: #4A148C; }
+    .tpl-7-orb1 { position: absolute; width: 140px; height: 140px; background: rgba(206,147,216,0.25); border-radius: 50%; filter: blur(35px); top: -30px; right: -30px; pointer-events: none; }
+    .tpl-7-orb2 { position: absolute; width: 110px; height: 110px; background: rgba(244,143,177,0.2); border-radius: 50%; filter: blur(28px); bottom: 30px; left: -20px; pointer-events: none; }
+    .tpl-7 .inv-photo-ring { border: 4px solid #CE93D8; box-shadow: 0 4px 24px rgba(156,39,176,0.2), 0 0 0 8px rgba(206,147,216,0.1); }
+    .tpl-7 .inv-photo-placeholder { background: rgba(206,147,216,0.12); color: #CE93D8; }
+    .tpl-7 .inv-together { color: #9C27B0; font-size: 0.63rem; letter-spacing: 2.5px; }
+    .tpl-7 .inv-bride, .tpl-7 .inv-groom { font-family: 'Great Vibes', cursive; font-size: 3.1rem; color: #6A1B9A; font-weight: 400; }
+    .tpl-7 .inv-amp { font-family: 'Great Vibes', cursive; color: #F06292; font-size: 2.7rem; }
+    .tpl-7 .inv-deco-line { background: linear-gradient(90deg, transparent, #CE93D8, #F48FB1, #CE93D8, transparent); opacity: 0.8; }
+    .tpl-7 .inv-venue { color: #7B1FA2; font-style: italic; font-family: 'Cormorant Garamond', serif; }
+    .tpl-7 .inv-date { color: #880E4F; font-size: 0.88rem; }
+    .tpl-7 .inv-rsvp { color: #9C27B0; }
+    /* Sparkle dots scatter */
+    .tpl-7-sparkles {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 18% 12%, rgba(206,147,216,0.7) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 82% 20%, rgba(244,143,177,0.6) 0%, transparent 100%),
+        radial-gradient(2px 2px at 50%  5%, rgba(206,147,216,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px   at 72% 88%, rgba(244,143,177,0.5) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 10% 75%, rgba(206,147,216,0.45) 0%, transparent 100%),
+        radial-gradient(2px 2px at 90% 65%, rgba(244,143,177,0.4) 0%, transparent 100%);
+      pointer-events: none; z-index: 0;
+    }
+    .tpl-7 > * { position: relative; z-index: 1; }
+    .tpl-7 .tpl-7-orb1, .tpl-7 .tpl-7-orb2, .tpl-7 .tpl-7-sparkles { z-index: 0; }
+
+    /* ============================================================
+       TEMPLATE 8 — MIDNIGHT LUXURY
+       ============================================================ */
+    .tpl-8 { background: #050505; color: #DCC878; }
+    .tpl-8 .inv-photo-ring {
+      border: 2px solid #C9A84C;
+      box-shadow: 0 0 0 5px rgba(201,168,76,0.08), 0 0 40px rgba(201,168,76,0.2);
+    }
+    .tpl-8 .inv-photo-placeholder { background: #0E0E0E; color: #C9A84C; }
+    .tpl-8 .inv-together { font-family: 'Cinzel', serif; font-size: 0.58rem; color: rgba(201,168,76,0.6); letter-spacing: 5px; }
+    .tpl-8 .inv-bride, .tpl-8 .inv-groom {
+      font-family: 'Cinzel', serif; font-size: 1.85rem; letter-spacing: 1.5px;
+      background: linear-gradient(135deg, #B8860B 0%, #F4D03F 40%, #C9A84C 70%, #F4D03F 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .tpl-8 .inv-amp {
+      font-family: 'Cinzel', serif;
+      background: linear-gradient(135deg, #C9A84C, #F4D03F);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .tpl-8 .inv-deco-line { background: linear-gradient(90deg, transparent, #C9A84C, #F4D03F, #C9A84C, transparent); opacity: 0.6; }
+    .tpl-8 .inv-venue {
+      background: linear-gradient(135deg, #C9A84C, #F4D03F);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: 0.5px;
+    }
+    .tpl-8 .inv-date { color: rgba(220,200,120,0.9); font-size: 0.88rem; letter-spacing: 0.5px; }
+    .tpl-8 .inv-rsvp { color: rgba(201,168,76,0.45); letter-spacing: 3px; }
+    /* Thin luxury frame */
+    .tpl-8-frame { position: absolute; inset: 12px; border: 0.5px solid rgba(201,168,76,0.2); pointer-events: none; }
+    .tpl-8-frame::before { content: ''; position: absolute; inset: -7px; border: 0.5px solid rgba(201,168,76,0.08); }
+    /* Corner diamonds */
+    .inv-dia { position: absolute; width: 7px; height: 7px; background: #C9A84C; transform: rotate(45deg); pointer-events: none; }
+    .inv-dia-tl { top: 8px; left: 8px; }
+    .inv-dia-tr { top: 8px; right: 8px; }
+    .inv-dia-bl { bottom: 8px; left: 8px; }
+    .inv-dia-br { bottom: 8px; right: 8px; }
+
+    /* ============================================================
+       TEMPLATE 9 — SPLIT PORTRAIT
+       Photo fills left half · Text on right
+       ============================================================ */
+
+    /* Override base card layout */
+    .tpl-9 {
+      background: #FAF5ED;
+      color: #2C1A0E;
+      padding: 0 32px 0 calc(50% + 24px);
+      align-items: flex-start;
+      text-align: left;
+      min-height: 680px;
+    }
+    /* Push flex content to vertical center within right side */
+    .tpl-9 .inv-photo-ring { display: none; }
+    .tpl-9 .inv-together {
+      margin-top: 44px;
+      color: #C9A84C;
+      font-size: 0.58rem;
+      letter-spacing: 4px;
+    }
+    .tpl-9 .inv-names { justify-content: flex-start; margin-bottom: 10px; }
+    .tpl-9 .inv-bride, .tpl-9 .inv-groom {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 2.4rem;
+      color: #1A1A1A;
+    }
+    .tpl-9 .inv-amp {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 2.2rem;
+      color: #C9A84C;
+      opacity: 1;
+    }
+    .tpl-9 .inv-request {
+      text-align: left;
+      max-width: 100%;
+      font-size: 0.72rem;
+      color: rgba(44,26,14,0.65);
+    }
+    .tpl-9 .inv-deco-line {
+      margin: 0 0 16px;
+      background: linear-gradient(90deg, #C9A84C, #B76E79, transparent);
+      opacity: 0.6;
+      width: 130px;
+    }
+    .tpl-9 .inv-date { font-family: 'Poppins', sans-serif; font-size: 0.82rem; font-weight: 600; color: #C9A84C; letter-spacing: 0.5px; text-align: left; }
+    .tpl-9 .inv-time { text-align: left; font-size: 0.75rem; color: rgba(44,26,14,0.6); }
+    .tpl-9 .inv-venue { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.05rem; color: #1A1A1A; text-align: left; }
+    .tpl-9 .inv-address { text-align: left; font-size: 0.74rem; color: rgba(44,26,14,0.6); }
+    .tpl-9 .inv-message { text-align: left; color: rgba(44,26,14,0.55); font-size: 0.7rem; max-width: 100%; }
+    .tpl-9 .inv-rsvp { text-align: left; color: #C9A84C; font-size: 0.62rem; margin-top: 0; margin-bottom: 36px; }
+
+    /* Photo panel — absolute left half */
+    .tpl-9-photo-side {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 49%;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .tpl-9-photo-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      filter: contrast(1.08) brightness(0.88) saturate(1.1);
+    }
+    /* Right-edge gradient blends photo into cream */
+    .tpl-9-photo-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg,
+        rgba(0,0,0,0.08) 0%,
+        rgba(0,0,0,0.04) 60%,
+        rgba(250,245,237,0.75) 100%);
+      pointer-events: none;
+    }
+    /* Film grain on photo */
+    .tpl-9-photo-grain {
+      position: absolute; inset: -50%; width: 200%; height: 200%;
+      opacity: 0.025; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 160px;
+      animation: grainShift 0.1s steps(1) infinite;
+    }
+    /* Vertical PK watermark on photo */
+    .tpl-9-watermark {
+      position: absolute;
+      bottom: 28px; left: 0; right: 0;
+      text-align: center;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      pointer-events: none;
+    }
+    /* Thin vertical gold divider between photo and text */
+    .tpl-9-divider {
+      position: absolute;
+      left: 49%;
+      top: 8%;
+      bottom: 8%;
+      width: 1.5px;
+      background: linear-gradient(180deg, transparent, #C9A84C 25%, #B76E79 75%, transparent);
+      z-index: 2;
+      pointer-events: none;
+    }
+    /* Date badge on photo bottom-left */
+    .tpl-9-date-badge {
+      position: absolute;
+      bottom: 48px; left: 18px;
+      background: rgba(0,0,0,0.45);
+      border-left: 2px solid #C9A84C;
+      padding: 6px 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 2.5px;
+      color: rgba(255,255,255,0.85);
+      pointer-events: none;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    /* Small PK logo on photo top-left */
+    .tpl-9-logo-mark {
+      position: absolute;
+      top: 18px; left: 18px;
+      display: flex; align-items: center; gap: 6px;
+      z-index: 2; pointer-events: none;
+    }
+    .tpl-9-logo-mark .lm-cam {
+      width: 22px; height: 16px;
+      border: 1.5px solid rgba(201,168,76,0.75);
+      border-radius: 2px;
+      position: relative;
+    }
+    .tpl-9-logo-mark .lm-cam::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,0.75);
+    }
+    .tpl-9-logo-mark span {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.5rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(201,168,76,0.8);
+    }
+
+    /* ============================================================
+       FORM PANEL
+       ============================================================ */
+    .inv-form-panel {
+      background: white;
+      border-radius: 16px;
+      padding: 22px 18px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      position: sticky;
+      top: 88px;
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #E5DDD0 transparent;
+    }
+    .inv-form-panel::-webkit-scrollbar { width: 4px; }
+    .inv-form-panel::-webkit-scrollbar-track { background: transparent; }
+    .inv-form-panel::-webkit-scrollbar-thumb { background: #E5DDD0; border-radius: 4px; }
+    .form-section-title {
+      font-size: 0.64rem; font-weight: 700; letter-spacing: 2.5px;
+      text-transform: uppercase; color: var(--gold);
+      margin: 16px 0 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #F0E8D8;
+    }
+    .form-section-title:first-child { margin-top: 0; }
+    .fg { margin-bottom: 12px; }
+    .fg label { display: block; font-size: 0.7rem; font-weight: 600; color: var(--charcoal); margin-bottom: 4px; }
+    .fg input, .fg textarea, .fg select {
+      width: 100%; padding: 8px 11px;
+      border: 1.5px solid #E5DDD0; border-radius: 8px;
+      font-family: 'Poppins', sans-serif; font-size: 0.78rem;
+      color: var(--charcoal); outline: none;
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+    .fg input:focus, .fg textarea:focus, .fg select:focus { border-color: var(--gold); }
+    .fg textarea { resize: vertical; min-height: 56px; }
+    .fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    /* Photo upload */
+    .photo-upload-box {
+      border: 2px dashed #E5DDD0; border-radius: 10px;
+      padding: 14px; text-align: center; cursor: pointer;
+      position: relative; transition: border-color 0.2s; margin-bottom: 12px;
+    }
+    .photo-upload-box:hover { border-color: var(--gold); }
+    .photo-upload-box input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .pub-icon { font-size: 1.5rem; color: var(--gold); margin-bottom: 5px; }
+    .pub-text { font-size: 0.72rem; color: var(--text-muted); line-height: 1.5; }
+    #uploadedThumb {
+      width: 52px; height: 52px; border-radius: 50%;
+      object-fit: cover; margin: 0 auto 5px; display: none;
+      border: 2px solid var(--gold);
+    }
+
+    /* Action buttons */
+    .btn-download {
+      width: 100%; padding: 11px;
+      background: linear-gradient(135deg, #C9A84C, #A8883C);
+      color: #0a0a0a; border: none; border-radius: 10px;
+      font-family: 'Poppins', sans-serif; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.25s; margin-top: 14px;
+    }
+    .btn-download:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,168,76,0.4); }
+    .btn-download:disabled { opacity: 0.6; cursor: wait; transform: none; box-shadow: none; }
+    .btn-share-row { display: flex; gap: 7px; margin-top: 8px; }
+    .btn-share {
+      flex: 1; padding: 8px 4px;
+      border: 1.5px solid #E5DDD0; border-radius: 8px;
+      background: white; font-size: 0.7rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.2s; color: var(--charcoal);
+    }
+    .btn-share:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 1120px) {
+      .inv-layout { grid-template-columns: 200px 1fr 280px; gap: 16px; }
+      #invPreview { width: 420px; min-width: 420px; }
+    }
+    @media (max-width: 900px) {
+      .inv-layout { grid-template-columns: 1fr; }
+      .inv-sidebar { position: static; }
+      .tpl-list { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+      .tpl-thumb { width: calc(50% - 4px); }
+      .inv-canvas-col { order: -1; }
+      .inv-form-panel { position: static; max-height: none; }
+      #invPreview { width: 100%; min-width: 0; max-width: 480px; }
+      .inv-canvas-wrap { padding: 16px; }
+    }
+    @media (max-width: 520px) {
+      #invPreview { min-height: 560px; padding: 32px 24px 26px; }
+      .inv-bride, .inv-groom { font-size: 1.7rem !important; }
+      .tpl-2 .inv-bride, .tpl-2 .inv-groom,
+      .tpl-7 .inv-bride, .tpl-7 .inv-groom { font-size: 2.4rem !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll progress -->
+  <div id="scrollProgress" style="position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--rose-gold));z-index:100000;width:0;pointer-events:none;transition:width 0.1s;"></div>
+  <!-- Toast -->
+  <div id="toastContainer" style="position:fixed;bottom:28px;right:28px;z-index:100001;display:flex;flex-direction:column;gap:10px;"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled" id="navbar" data-no-transparent>
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <svg class="pk-logo-svg" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="38" width="104" height="80" rx="10" fill="none" stroke="#C9A84C" stroke-width="2.5"/>
+          <rect x="50" y="26" width="28" height="14" rx="5" fill="none" stroke="#C9A84C" stroke-width="2"/>
+          <circle cx="70" cy="78" r="26" fill="none" stroke="#C9A84C" stroke-width="2"/>
+          <circle cx="70" cy="78" r="16" fill="none" stroke="#C9A84C" stroke-width="1.5"/>
+          <circle cx="70" cy="78" r="7"  fill="#C9A84C" opacity="0.6"/>
+          <circle cx="61" cy="69" r="4"  fill="white" opacity="0.15"/>
+          <circle cx="106" cy="48" r="4" fill="#C9A84C" opacity="0.7"/>
+          <text x="140" y="82"  font-family="Georgia,Times New Roman,serif" font-size="52" font-weight="700" fill="white" letter-spacing="3">PK</text>
+          <text x="140" y="108" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="white" letter-spacing="7">CLICKS</text>
+          <line x1="140" y1="124" x2="158" y2="124" stroke="#C9A84C" stroke-width="1.2"/>
+          <text x="163" y="128" font-family="Arial,Helvetica,sans-serif" font-size="9.5" fill="#C9A84C" letter-spacing="4">PHOTOGRAPHY</text>
+          <line x1="283" y1="124" x2="302" y2="124" stroke="#C9A84C" stroke-width="1.2"/>
+        </svg>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#portfolio">Portfolio</a></li>
+        <li><a href="index.html#team">Our Team</a></li>
+        <li><a href="index.html#services">Services</a></li>
+        <li><a href="invitation.html" class="active" style="color:var(--gold);">Invitations</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="booking.html" class="btn btn-primary btn-sm">Book Now</a>
+        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" style="display:none;">
+    <button onclick="closeMobile()" style="position:absolute;top:24px;right:28px;background:none;border:none;color:rgba(255,255,255,0.8);font-size:1.6rem;cursor:pointer;z-index:2;"><i class="fa-solid fa-xmark"></i></button>
+    <a href="index.html"        onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Home</a>
+    <a href="index.html#portfolio" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Portfolio</a>
+    <a href="index.html#team"   onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Our Team</a>
+    <a href="index.html#services" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Services</a>
+    <a href="invitation.html"   onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:var(--gold);text-decoration:none;">Invitations</a>
+    <a href="index.html#contact" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Contact</a>
+    <a href="booking.html" onclick="closeMobile()" class="btn btn-primary" style="margin-top:20px;align-self:flex-start;">Book Now <i class="fa-solid fa-calendar-check"></i></a>
+  </div>
+
+  <!-- PAGE HERO -->
+  <section class="inv-page-hero">
+    <div class="container">
+      <div class="inv-hero-tag"><i class="fa-solid fa-envelope-open-text"></i> &nbsp; Free Wedding Invitation Creator</div>
+      <h1 class="inv-hero-title">Design Your <span>Dream Invitation</span><br>In Minutes</h1>
+      <p class="inv-hero-sub">Choose from 9 stunning templates, add your details and photo, then download your personalised wedding invitation — completely free.</p>
+      <div class="inv-steps">
+        <div class="inv-step"><span class="inv-step-num">1</span> Choose a template</div>
+        <span class="inv-step-sep">→</span>
+        <div class="inv-step"><span class="inv-step-num">2</span> Fill your details</div>
+        <span class="inv-step-sep">→</span>
+        <div class="inv-step"><span class="inv-step-num">3</span> Upload your photo</div>
+        <span class="inv-step-sep">→</span>
+        <div class="inv-step"><span class="inv-step-num">4</span> Download &amp; share</div>
+      </div>
+    </div>
+
+    <!-- Divider between text and preview strip -->
+    <div style="width:180px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,0.3),transparent);margin:36px auto 0;"></div>
+    <p style="font-size:0.68rem;letter-spacing:3px;text-transform:uppercase;color:rgba(201,168,76,0.5);margin:14px 0 0;position:relative;z-index:2;">Preview Templates</p>
+
+    <!-- Auto-scrolling sample invitation preview strip -->
+    <div class="hero-preview-strip">
+      <div class="preview-track" id="previewTrack">
+
+        <!-- Template 1 — Royal Gold -->
+        <div class="prev-card pc-t1" onclick="scrollToStudio(); selectTemplate(1)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Playfair Display',serif;font-style:italic;">Priya &amp; Rahul</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#C9A84C,transparent);"></div>
+            <div class="pc-date" style="color:#C9A84C;">15 February 2026</div>
+            <div class="pc-venue">The Grand Palace · Jaipur</div>
+            <div class="pc-label" style="color:#C9A84C;">Royal Gold</div>
+          </div>
+        </div>
+
+        <!-- Template 2 — Floral Blush -->
+        <div class="prev-card pc-t2" onclick="scrollToStudio(); selectTemplate(2)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Great Vibes',cursive;font-size:1rem;color:#8B2E45;">Ananya &amp; Dev</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#D4A5B5,transparent);"></div>
+            <div class="pc-date">20 March 2026</div>
+            <div class="pc-venue">Lotus Garden · Mumbai</div>
+            <div class="pc-label" style="color:#B76E79;">Floral Blush</div>
+          </div>
+        </div>
+
+        <!-- Template 3 — Minimal Ivory -->
+        <div class="prev-card pc-t3" onclick="scrollToStudio(); selectTemplate(3)">
+          <div class="prev-card-inner">
+            <div class="pc-photo" style="border:1.5px solid #C9A84C;"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Cormorant Garamond',serif;font-style:italic;">Neha &amp; Arjun</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#C9A84C,transparent);"></div>
+            <div class="pc-date" style="color:#C9A84C;">5 April 2026</div>
+            <div class="pc-venue">The Ivory Hall · Delhi</div>
+            <div class="pc-label" style="color:#C9A84C;">Minimal Ivory</div>
+          </div>
+        </div>
+
+        <!-- Template 4 — Forest Emerald -->
+        <div class="prev-card pc-t4" onclick="scrollToStudio(); selectTemplate(4)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Playfair Display',serif;font-style:italic;">Kavya &amp; Nikhil</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#6BAF7A,transparent);"></div>
+            <div class="pc-date" style="color:#6BAF7A;">12 May 2026</div>
+            <div class="pc-venue">Forest Retreat · Coorg</div>
+            <div class="pc-label" style="color:#6BAF7A;">Forest Emerald</div>
+          </div>
+        </div>
+
+        <!-- Template 5 — Royal Navy -->
+        <div class="prev-card pc-t5" onclick="scrollToStudio(); selectTemplate(5)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Cinzel',serif;font-size:0.62rem;">MEERA &amp; VIKRAM</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#C9A84C,transparent);"></div>
+            <div class="pc-date" style="color:#C9A84C;">28 June 2026</div>
+            <div class="pc-venue">Starlight Palace · Udaipur</div>
+            <div class="pc-label" style="color:#C9A84C;">Royal Navy</div>
+          </div>
+        </div>
+
+        <!-- Template 6 — Rustic Vintage -->
+        <div class="prev-card pc-t6" onclick="scrollToStudio(); selectTemplate(6)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Playfair Display',serif;font-style:italic;">Shreya &amp; Karan</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#7B3A10,transparent);"></div>
+            <div class="pc-date" style="color:#7B3A10;">10 July 2026</div>
+            <div class="pc-venue">Haveli &amp; Gardens · Jodhpur</div>
+            <div class="pc-label" style="color:#7B3A10;">Rustic Vintage</div>
+          </div>
+        </div>
+
+        <!-- Template 7 — Pastel Dreams -->
+        <div class="prev-card pc-t7" onclick="scrollToStudio(); selectTemplate(7)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Great Vibes',cursive;font-size:1rem;color:#6A1B9A;">Riya &amp; Aarav</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#CE93D8,transparent);"></div>
+            <div class="pc-date" style="color:#9C27B0;">22 Aug 2026</div>
+            <div class="pc-venue">Dream Blossoms · Shimla</div>
+            <div class="pc-label" style="color:#9C27B0;">Pastel Dreams</div>
+          </div>
+        </div>
+
+        <!-- Template 8 — Midnight Luxury -->
+        <div class="prev-card pc-t8" onclick="scrollToStudio(); selectTemplate(8)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:1px;">ISHA &amp; SIDDHARTH</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#C9A84C,#F4D03F,transparent);"></div>
+            <div class="pc-date" style="color:#C9A84C;">14 Nov 2026</div>
+            <div class="pc-venue">The Black Pearl · Goa</div>
+            <div class="pc-label" style="color:#C9A84C;">Midnight Luxury</div>
+          </div>
+        </div>
+
+        <!-- Template 9 — Split Portrait -->
+        <div class="prev-card pc-t9" onclick="scrollToStudio(); selectTemplate(9)">
+          <div class="prev-card-inner" style="padding:0;overflow:hidden;">
+            <!-- Left photo half -->
+            <div style="position:absolute;left:0;top:0;bottom:0;width:50%;overflow:hidden;">
+              <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=160&h=220&fit=crop&q=75" alt="" style="width:100%;height:100%;object-fit:cover;filter:sepia(0.15) contrast(1.1) brightness(0.85);" />
+            </div>
+            <!-- Right text half -->
+            <div style="position:absolute;right:0;top:0;bottom:0;width:50%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:10px 8px;background:#FAF5ED;">
+              <div style="font-size:0.45rem;letter-spacing:2px;color:#C9A84C;margin-bottom:4px;text-transform:uppercase;">Together</div>
+              <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:0.65rem;color:#1A1A1A;line-height:1.2;">Priya<br><span style="color:#C9A84C;">&amp;</span><br>Rahul</div>
+              <div style="width:28px;height:1px;background:linear-gradient(90deg,#C9A84C,transparent);margin:5px 0;"></div>
+              <div style="font-size:0.42rem;color:#666;line-height:1.5;">15 Feb 2026<br>Jaipur</div>
+            </div>
+          </div>
+          <div class="pc-label" style="color:#C9A84C;background:rgba(0,0,0,0.5);bottom:0;padding:4px 0;">Split Portrait ✦ NEW</div>
+        </div>
+
+        <!-- Duplicate set for seamless loop -->
+        <div class="prev-card pc-t1" onclick="scrollToStudio(); selectTemplate(1)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Playfair Display',serif;font-style:italic;">Priya &amp; Rahul</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#C9A84C,transparent);"></div>
+            <div class="pc-date" style="color:#C9A84C;">15 February 2026</div>
+            <div class="pc-venue">The Grand Palace · Jaipur</div>
+          </div>
+        </div>
+        <div class="prev-card pc-t2" onclick="scrollToStudio(); selectTemplate(2)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Great Vibes',cursive;font-size:1rem;color:#8B2E45;">Ananya &amp; Dev</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#D4A5B5,transparent);"></div>
+            <div class="pc-date">20 March 2026</div>
+            <div class="pc-venue">Lotus Garden · Mumbai</div>
+          </div>
+        </div>
+        <div class="prev-card pc-t3" onclick="scrollToStudio(); selectTemplate(3)">
+          <div class="prev-card-inner">
+            <div class="pc-photo" style="border:1.5px solid #C9A84C;"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Cormorant Garamond',serif;font-style:italic;">Neha &amp; Arjun</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#C9A84C,transparent);"></div>
+            <div class="pc-date" style="color:#C9A84C;">5 April 2026</div>
+            <div class="pc-venue">The Ivory Hall · Delhi</div>
+          </div>
+        </div>
+        <div class="prev-card pc-t4" onclick="scrollToStudio(); selectTemplate(4)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Playfair Display',serif;font-style:italic;">Kavya &amp; Nikhil</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#6BAF7A,transparent);"></div>
+            <div class="pc-date" style="color:#6BAF7A;">12 May 2026</div>
+            <div class="pc-venue">Forest Retreat · Coorg</div>
+          </div>
+        </div>
+        <div class="prev-card pc-t5" onclick="scrollToStudio(); selectTemplate(5)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Cinzel',serif;font-size:0.62rem;">MEERA &amp; VIKRAM</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#C9A84C,transparent);"></div>
+            <div class="pc-date" style="color:#C9A84C;">28 June 2026</div>
+            <div class="pc-venue">Starlight Palace · Udaipur</div>
+          </div>
+        </div>
+        <div class="prev-card pc-t6" onclick="scrollToStudio(); selectTemplate(6)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Playfair Display',serif;font-style:italic;">Shreya &amp; Karan</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#7B3A10,transparent);"></div>
+            <div class="pc-date" style="color:#7B3A10;">10 July 2026</div>
+            <div class="pc-venue">Haveli &amp; Gardens · Jodhpur</div>
+          </div>
+        </div>
+        <div class="prev-card pc-t7" onclick="scrollToStudio(); selectTemplate(7)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Great Vibes',cursive;font-size:1rem;color:#6A1B9A;">Riya &amp; Aarav</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#CE93D8,transparent);"></div>
+            <div class="pc-date" style="color:#9C27B0;">22 Aug 2026</div>
+            <div class="pc-venue">Dream Blossoms · Shimla</div>
+          </div>
+        </div>
+        <div class="prev-card pc-t8" onclick="scrollToStudio(); selectTemplate(8)">
+          <div class="prev-card-inner">
+            <div class="pc-photo"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=80&h=80&fit=crop&q=70" alt="" /></div>
+            <div class="pc-names" style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:1px;">ISHA &amp; SIDDHARTH</div>
+            <div class="pc-line" style="background:linear-gradient(90deg,transparent,#C9A84C,#F4D03F,transparent);"></div>
+            <div class="pc-date" style="color:#C9A84C;">14 Nov 2026</div>
+            <div class="pc-venue">The Black Pearl · Goa</div>
+          </div>
+        </div>
+        <div class="prev-card pc-t9" onclick="scrollToStudio(); selectTemplate(9)">
+          <div class="prev-card-inner" style="padding:0;overflow:hidden;">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:50%;overflow:hidden;">
+              <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=160&h=220&fit=crop&q=75" alt="" style="width:100%;height:100%;object-fit:cover;filter:sepia(0.15) contrast(1.1) brightness(0.85);" />
+            </div>
+            <div style="position:absolute;right:0;top:0;bottom:0;width:50%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:10px 8px;background:#FAF5ED;">
+              <div style="font-size:0.45rem;letter-spacing:2px;color:#C9A84C;margin-bottom:4px;text-transform:uppercase;">Together</div>
+              <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:0.65rem;color:#1A1A1A;line-height:1.2;">Priya<br><span style="color:#C9A84C;">&amp;</span><br>Rahul</div>
+              <div style="width:28px;height:1px;background:linear-gradient(90deg,#C9A84C,transparent);margin:5px 0;"></div>
+              <div style="font-size:0.42rem;color:#666;line-height:1.5;">15 Feb 2026<br>Jaipur</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+
+  <!-- STUDIO -->
+  <section class="inv-studio">
+    <div class="inv-layout">
+
+      <!-- ── Template Picker ── -->
+      <div class="inv-sidebar">
+        <div class="inv-sidebar-title"><i class="fa-solid fa-palette" style="color:var(--gold);margin-right:6px;"></i>Choose Template</div>
+        <div class="tpl-list">
+          <div class="tpl-thumb active" onclick="selectTemplate(1)">
+            <div class="tpl-swatch sw-1"></div>
+            <div class="tpl-info"><div class="tpl-name">Royal Gold</div><div class="tpl-style">Classic · Luxe</div></div>
+          </div>
+          <div class="tpl-thumb" onclick="selectTemplate(2)">
+            <div class="tpl-swatch sw-2"></div>
+            <div class="tpl-info"><div class="tpl-name">Floral Blush</div><div class="tpl-style">Romantic · Feminine</div></div>
+          </div>
+          <div class="tpl-thumb" onclick="selectTemplate(3)">
+            <div class="tpl-swatch sw-3"></div>
+            <div class="tpl-info"><div class="tpl-name">Minimal Ivory</div><div class="tpl-style">Modern · Clean</div></div>
+          </div>
+          <div class="tpl-thumb" onclick="selectTemplate(4)">
+            <div class="tpl-swatch sw-4"></div>
+            <div class="tpl-info"><div class="tpl-name">Forest Emerald</div><div class="tpl-style">Nature · Earthy</div></div>
+          </div>
+          <div class="tpl-thumb" onclick="selectTemplate(5)">
+            <div class="tpl-swatch sw-5"></div>
+            <div class="tpl-info"><div class="tpl-name">Royal Navy</div><div class="tpl-style">Regal · Celestial</div></div>
+          </div>
+          <div class="tpl-thumb" onclick="selectTemplate(6)">
+            <div class="tpl-swatch sw-6"></div>
+            <div class="tpl-info"><div class="tpl-name">Rustic Vintage</div><div class="tpl-style">Vintage · Warm</div></div>
+          </div>
+          <div class="tpl-thumb" onclick="selectTemplate(7)">
+            <div class="tpl-swatch sw-7"></div>
+            <div class="tpl-info"><div class="tpl-name">Pastel Dreams</div><div class="tpl-style">Dreamy · Whimsical</div></div>
+          </div>
+          <div class="tpl-thumb" onclick="selectTemplate(8)">
+            <div class="tpl-swatch sw-8"></div>
+            <div class="tpl-info"><div class="tpl-name">Midnight Luxury</div><div class="tpl-style">Premium · High-Fashion</div></div>
+          </div>
+          <div class="tpl-thumb" onclick="selectTemplate(9)">
+            <div class="tpl-swatch sw-9"></div>
+            <div class="tpl-info"><div class="tpl-name">Split Portrait</div><div class="tpl-style">Photo Left · Text Right</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Live Preview Canvas ── -->
+      <div class="inv-canvas-col">
+        <div class="inv-canvas-topbar">
+          <span class="inv-canvas-label"><i class="fa-solid fa-eye"></i> Live Preview</span>
+          <div class="inv-canvas-zoom">
+            <button class="zoom-btn" onclick="zoomInv(-0.1)" title="Zoom out"><i class="fa-solid fa-minus"></i></button>
+            <span id="zoomLabel" style="font-size:0.7rem;color:var(--text-muted);min-width:36px;text-align:center;">100%</span>
+            <button class="zoom-btn" onclick="zoomInv(0.1)" title="Zoom in"><i class="fa-solid fa-plus"></i></button>
+            <button class="zoom-btn" onclick="zoomInv(0)" title="Reset"><i class="fa-solid fa-arrows-rotate"></i></button>
+          </div>
+        </div>
+
+        <div class="inv-canvas-wrap">
+          <!-- THE INVITATION CARD (id=invPreview for html2canvas) -->
+          <div id="invPreview" class="tpl-1">
+
+            <!-- Template 1 decorations -->
+            <div class="inv-radiance"></div>
+            <div class="tpl-1-frame"></div>
+            <div class="inv-c inv-c-tl"></div>
+            <div class="inv-c inv-c-tr"></div>
+            <div class="inv-c inv-c-bl"></div>
+            <div class="inv-c inv-c-br"></div>
+
+            <!-- Photo -->
+            <div class="inv-photo-ring">
+              <img id="invPhotoImg" src="" alt="" style="display:none;" />
+              <div class="inv-photo-placeholder" id="invPhotoPlaceholder">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+            </div>
+
+            <div class="inv-together">Together with their families</div>
+
+            <div class="inv-names">
+              <span class="inv-bride" id="prevBride">Priya</span>
+              <span class="inv-amp">&amp;</span>
+              <span class="inv-groom" id="prevGroom">Rahul</span>
+            </div>
+
+            <p class="inv-request">
+              request the pleasure of your company<br>at the celebration of their marriage
+            </p>
+
+            <div class="inv-deco-line"></div>
+
+            <div class="inv-date" id="prevDate">Saturday, 15th February 2026</div>
+            <div class="inv-time" id="prevTime">6:30 PM onwards</div>
+            <div class="inv-venue" id="prevVenue">The Grand Palace Banquet</div>
+            <div class="inv-address" id="prevAddr">Jaipur, Rajasthan</div>
+
+            <p class="inv-message" id="prevMsg">
+              "With joy in our hearts and blessings of our families,<br>we invite you to be a part of this beautiful journey."
+            </p>
+
+            <div class="inv-deco-line" style="margin-bottom:10px;"></div>
+            <div class="inv-rsvp" id="prevRsvp">RSVP by 1st February 2026</div>
+
+          </div>
+        </div>
+
+        <p style="font-size:0.68rem;color:var(--text-muted);text-align:center;margin-top:-4px;">
+          <i class="fa-solid fa-circle-info" style="color:var(--gold);"></i>
+          &nbsp;Tip: Zoom out on mobile to see the full invitation
+        </p>
+      </div>
+
+      <!-- ── Form Panel ── -->
+      <div class="inv-form-panel">
+
+        <div class="form-section-title"><i class="fa-solid fa-user-group"></i> &nbsp; Couple Details</div>
+
+        <div class="fg-row">
+          <div class="fg">
+            <label>Bride's Name</label>
+            <input type="text" id="fBride" value="Priya" placeholder="Bride's name" oninput="sync('prevBride', this.value)" />
+          </div>
+          <div class="fg">
+            <label>Groom's Name</label>
+            <input type="text" id="fGroom" value="Rahul" placeholder="Groom's name" oninput="sync('prevGroom', this.value)" />
+          </div>
+        </div>
+
+        <div class="form-section-title"><i class="fa-solid fa-calendar-days"></i> &nbsp; Date &amp; Time</div>
+
+        <div class="fg-row">
+          <div class="fg">
+            <label>Wedding Date</label>
+            <input type="date" id="fDate" value="2026-02-15" onchange="updateDate()" />
+          </div>
+          <div class="fg">
+            <label>Ceremony Time</label>
+            <input type="time" id="fTime" value="18:30" onchange="updateTime()" />
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>RSVP Deadline</label>
+          <input type="date" id="fRsvp" value="2026-02-01" onchange="updateRsvp()" />
+        </div>
+
+        <div class="form-section-title"><i class="fa-solid fa-location-dot"></i> &nbsp; Venue</div>
+
+        <div class="fg">
+          <label>Venue / Hall Name</label>
+          <input type="text" id="fVenue" value="The Grand Palace Banquet" oninput="sync('prevVenue', this.value)" />
+        </div>
+        <div class="fg">
+          <label>City, State / Address</label>
+          <input type="text" id="fAddr" value="Jaipur, Rajasthan" oninput="sync('prevAddr', this.value)" />
+        </div>
+
+        <div class="form-section-title"><i class="fa-solid fa-quote-left"></i> &nbsp; Personal Message</div>
+        <div class="fg">
+          <textarea id="fMsg" rows="3" oninput="sync('prevMsg', this.value)">"With joy in our hearts and blessings of our families, we invite you to be a part of this beautiful journey."</textarea>
+        </div>
+
+        <div class="form-section-title"><i class="fa-solid fa-image"></i> &nbsp; Couple Photo</div>
+
+        <div class="photo-upload-box">
+          <input type="file" accept="image/*" onchange="handlePhoto(this)" />
+          <img id="uploadedThumb" src="" alt="" />
+          <div class="pub-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <div class="pub-text">Click to upload your photo<br><span style="color:var(--gold);">JPG, PNG, WEBP</span> supported</div>
+        </div>
+
+        <!-- Download & Share -->
+        <div class="form-section-title"><i class="fa-solid fa-share-nodes"></i> &nbsp; Save &amp; Share</div>
+
+        <button class="btn-download" onclick="downloadInvitation()" id="dlBtn">
+          <i class="fa-solid fa-download"></i> Download Invitation (PNG)
+        </button>
+
+        <div class="btn-share-row">
+          <button class="btn-share" onclick="shareInv('whatsapp')">
+            <i class="fa-brands fa-whatsapp" style="color:#25D366;font-size:1rem;"></i> WhatsApp
+          </button>
+          <button class="btn-share" onclick="shareInv('copy')">
+            <i class="fa-solid fa-link" style="color:var(--gold);"></i> Copy Link
+          </button>
+        </div>
+
+        <p style="font-size:0.66rem;color:var(--text-muted);text-align:center;margin-top:12px;line-height:1.6;">
+          <i class="fa-solid fa-heart" style="color:var(--rose-gold);"></i>
+          &nbsp; Created free with love by PK Clicks Photography
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER STRIP -->
+  <div style="background:var(--charcoal);padding:28px 0;text-align:center;">
+    <p style="color:rgba(255,255,255,0.5);font-size:0.78rem;margin:0;">
+      Want professional wedding photography? &nbsp;
+      <a href="booking.html" style="color:var(--gold);font-weight:600;text-decoration:none;">Book PK Clicks Team →</a>
+    </p>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+  'use strict';
+
+  /* ============================================================
+     TEMPLATE SWITCHER
+     ============================================================ */
+  var currentTpl = 1;
+
+  // Template-specific inner HTML (decorative elements only — content is preserved)
+  var tplDecorations = {
+    1: `<div class="inv-radiance"></div><div class="tpl-1-frame"></div>
+        <div class="inv-c inv-c-tl"></div><div class="inv-c inv-c-tr"></div>
+        <div class="inv-c inv-c-bl"></div><div class="inv-c inv-c-br"></div>`,
+    2: `<div class="inv-floral inv-floral-tl">❧</div><div class="inv-floral inv-floral-tr">❧</div>
+        <div class="inv-floral inv-floral-bl">❧</div><div class="inv-floral inv-floral-br">❧</div>`,
+    3: `<div class="tpl-3-topline"></div>`,
+    4: `<div class="inv-leaf inv-leaf-tl">🍃</div><div class="inv-leaf inv-leaf-tr">🍃</div>
+        <div class="inv-leaf inv-leaf-bl">🍃</div><div class="inv-leaf inv-leaf-br">🍃</div>`,
+    5: `<div class="inv-stars"></div><div class="tpl-5-arch"></div>`,
+    6: `<div class="tpl-6-border"></div>
+        <span class="inv-flourish inv-fl-tl">❦</span><span class="inv-flourish inv-fl-tr">❦</span>
+        <span class="inv-flourish inv-fl-bl">❦</span><span class="inv-flourish inv-fl-br">❦</span>`,
+    7: `<div class="tpl-7-orb1"></div><div class="tpl-7-orb2"></div><div class="tpl-7-sparkles"></div>`,
+    8: `<div class="tpl-8-frame"></div>
+        <div class="inv-dia inv-dia-tl"></div><div class="inv-dia inv-dia-tr"></div>
+        <div class="inv-dia inv-dia-bl"></div><div class="inv-dia inv-dia-br"></div>`,
+    9: `<div class="tpl-9-photo-side">
+          <img class="tpl-9-photo-img" src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&h=900&fit=crop&q=85" alt="Couple photo" />
+          <div class="tpl-9-photo-grad"></div>
+          <div class="tpl-9-photo-grain"></div>
+          <div class="tpl-9-logo-mark"><div class="lm-cam"></div><span>PK Clicks</span></div>
+          <div class="tpl-9-date-badge" id="tpl9DateBadge">15 · 02 · 2026</div>
+          <div class="tpl-9-watermark">PK Clicks Photography</div>
+        </div>
+        <div class="tpl-9-divider"></div>`
+  };
+
+  // Preserve content nodes, inject new deco
+  function selectTemplate(n) {
+    var card = document.getElementById('invPreview');
+
+    // Remove old class + deco
+    card.classList.remove('tpl-' + currentTpl);
+    card.querySelectorAll('.inv-deco-node').forEach(function(el) { el.remove(); });
+
+    currentTpl = n;
+    card.classList.add('tpl-' + n);
+
+    // Inject new deco nodes before first content child
+    var tmp = document.createElement('div');
+    tmp.innerHTML = tplDecorations[n] || '';
+    var frag = document.createDocumentFragment();
+    while (tmp.firstChild) {
+      var node = tmp.firstChild;
+      node.classList && node.classList.add('inv-deco-node');
+      frag.appendChild(node);
+    }
+    card.insertBefore(frag, card.firstChild);
+
+    // Highlight active thumb
+    document.querySelectorAll('.tpl-thumb').forEach(function(t, i) {
+      t.classList.toggle('active', i === n - 1);
+    });
+
+    showToast('Template changed: ' + document.querySelectorAll('.tpl-name')[n-1].textContent, 'success');
+  }
+
+  /* ============================================================
+     LIVE SYNC
+     ============================================================ */
+  function sync(id, val) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = val || el.textContent;
+  }
+
+  function updateDate() {
+    var d = document.getElementById('fDate').value;
+    if (!d) return;
+    var dt = new Date(d + 'T00:00:00');
+    var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var day = dt.getDate();
+    var suffix = (day===1||day===21||day===31)?'st':(day===2||day===22)?'nd':(day===3||day===23)?'rd':'th';
+    document.getElementById('prevDate').textContent =
+      days[dt.getDay()] + ', ' + day + suffix + ' ' + months[dt.getMonth()] + ' ' + dt.getFullYear();
+    // Sync tpl-9 date badge
+    var badge = document.getElementById('tpl9DateBadge');
+    if (badge) {
+      var dd = String(dt.getDate()).padStart(2,'0');
+      var mm = String(dt.getMonth()+1).padStart(2,'0');
+      badge.textContent = dd + ' · ' + mm + ' · ' + dt.getFullYear();
+    }
+  }
+
+  function updateTime() {
+    var t = document.getElementById('fTime').value;
+    if (!t) return;
+    var parts = t.split(':');
+    var h = parseInt(parts[0]);
+    var m = parts[1];
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    document.getElementById('prevTime').textContent = h + ':' + m + ' ' + ampm + ' onwards';
+  }
+
+  function updateRsvp() {
+    var d = document.getElementById('fRsvp').value;
+    if (!d) return;
+    var dt = new Date(d + 'T00:00:00');
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var day = dt.getDate();
+    var suffix = (day===1||day===21||day===31)?'st':(day===2||day===22)?'nd':(day===3||day===23)?'rd':'th';
+    document.getElementById('prevRsvp').textContent =
+      'RSVP by ' + day + suffix + ' ' + months[dt.getMonth()] + ' ' + dt.getFullYear();
+  }
+
+  /* ============================================================
+     PHOTO UPLOAD
+     ============================================================ */
+  function handlePhoto(input) {
+    var file = input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var src = e.target.result;
+      // Update preview card
+      var img   = document.getElementById('invPhotoImg');
+      var phld  = document.getElementById('invPhotoPlaceholder');
+      img.src = src;
+      img.style.display = 'block';
+      phld.style.display = 'none';
+      // Also update tpl-9 split photo panel if it exists
+      var t9img = document.querySelector('.tpl-9-photo-img');
+      if (t9img) t9img.src = src;
+      // Update sidebar thumb
+      var thumb = document.getElementById('uploadedThumb');
+      thumb.src = src;
+      thumb.style.display = 'block';
+      // Hide upload icon
+      var box = thumb.closest('.photo-upload-box');
+      box.querySelector('.pub-icon').style.display = 'none';
+      box.querySelector('.pub-text').style.display = 'none';
+      showToast('Photo uploaded!', 'success');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ============================================================
+     ZOOM
+     ============================================================ */
+  var invScale = 1;
+  function zoomInv(delta) {
+    if (delta === 0) { invScale = 1; }
+    else { invScale = Math.min(1.4, Math.max(0.5, invScale + delta)); }
+    document.getElementById('invPreview').style.transform = 'scale(' + invScale + ')';
+    document.getElementById('zoomLabel').textContent = Math.round(invScale * 100) + '%';
+  }
+
+  /* ============================================================
+     DOWNLOAD (html2canvas)
+     ============================================================ */
+  function downloadInvitation() {
+    var btn = document.getElementById('dlBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating…';
+
+    // Temporarily reset scale for accurate capture
+    var card = document.getElementById('invPreview');
+    var prevTransform = card.style.transform;
+    card.style.transform = 'scale(1)';
+
+    html2canvas(card, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: null,
+      logging: false
+    }).then(function(canvas) {
+      card.style.transform = prevTransform;
+      var link = document.createElement('a');
+      var bride = document.getElementById('prevBride').textContent || 'Bride';
+      var groom = document.getElementById('prevGroom').textContent || 'Groom';
+      link.download = bride + '-' + groom + '-Wedding-Invitation.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Invitation downloaded!', 'success');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-download"></i> Download Invitation (PNG)';
+    }).catch(function(err) {
+      card.style.transform = prevTransform;
+      showToast('Download failed. Please try again.', 'error');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-download"></i> Download Invitation (PNG)';
+      console.error(err);
+    });
+  }
+
+  /* ============================================================
+     SHARE
+     ============================================================ */
+  function shareInv(type) {
+    if (type === 'whatsapp') {
+      var bride = document.getElementById('prevBride').textContent;
+      var groom = document.getElementById('prevGroom').textContent;
+      var text  = encodeURIComponent('You are invited to the wedding of ' + bride + ' & ' + groom + '! Created with PK Clicks Photography.');
+      window.open('https://wa.me/?text=' + text, '_blank');
+    } else if (type === 'copy') {
+      navigator.clipboard.writeText(window.location.href).then(function() {
+        showToast('Page link copied to clipboard!', 'success');
+      }).catch(function() {
+        showToast('Download the PNG and share directly!', 'info');
+      });
+    }
+  }
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  document.addEventListener('DOMContentLoaded', function() {
+    updateDate();
+    updateTime();
+    updateRsvp();
+  });
+
+  // Scroll progress
+  window.addEventListener('scroll', function() {
+    var bar = document.getElementById('scrollProgress');
+    if (!bar) return;
+    var t = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (t > 0 ? (window.scrollY / t) * 100 : 0) + '%';
+  }, { passive: true });
+
+  function scrollToStudio() {
+    var studio = document.querySelector('.inv-studio');
+    if (studio) studio.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  </script>
+</body>
+</html>

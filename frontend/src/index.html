@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Studio Pro — Photography Management</title>
+  <base href="/">
+
+  <!-- Viewport & PWA -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6366f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080b14" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Studio Pro">
+  <meta name="description" content="Premium photography studio management platform for modern creative professionals.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Studio Pro">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Studio Pro — Photography Management">
+  <meta property="og:description" content="Premium photography studio management platform">
+  <meta property="og:type" content="website">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="favicon.ico">
+
+  <!-- Fonts - Variable weight Plus Jakarta Sans + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,opsz,wght@0,6..18,200..800;1,6..18,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Material Symbols Rounded (modern icon font) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+
+  <!-- Material Icons (legacy compatibility) -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <style>
+    /* Critical path - prevent FOUC */
+    html { background: #f6f7fb; }
+    html.dark-theme, body.dark-theme { background: #080b14; }
+    body { opacity: 0; transition: opacity 0.15s ease; }
+    body.ready { opacity: 1; }
+  </style>
+</head>
+<body class="mat-typography">
+  <app-root></app-root>
+  <script>
+    // Mark body ready after Angular bootstraps
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => document.body.classList.add('ready'), 50);
+    });
+    // Apply saved theme immediately to prevent flash
+    const saved = localStorage.getItem('studio_theme');
+    if (saved === 'dark') document.body.classList.add('dark-theme');
+  </script>
+</body>
+</html>

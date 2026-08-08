@@ -1,0 +1,3204 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PK Clicks – Premium wedding & event photography studio. A passionate team capturing your most precious moments with cinematic artistry across India." />
+  <title>PK Clicks Photography – Wedding & Event Photography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    /* Page-specific enhancements */
+    .hero-slide-img {
+      background: linear-gradient(135deg, #1a0a00, #3D2B1F);
+    }
+
+    /* Trending badge */
+    .trending-badge {
+      background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Video showcase */
+    .video-section {
+      background: var(--dark);
+      padding: 80px 0;
+      overflow: hidden;
+    }
+
+    .video-showcase {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .video-main {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      cursor: pointer;
+    }
+
+    .video-main-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .video-play-btn {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.3);
+      transition: var(--transition);
+    }
+
+    .video-main:hover .video-play-btn { background: rgba(0,0,0,0.2); }
+
+    .play-circle {
+      width: 72px;
+      height: 72px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      transition: var(--transition);
+    }
+
+    .video-main:hover .play-circle {
+      background: var(--gold);
+      border-color: var(--gold);
+      transform: scale(1.1);
+    }
+
+    .video-side { display: flex; flex-direction: column; gap: 16px; }
+
+    .video-thumb {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      cursor: pointer;
+    }
+
+    .video-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .video-thumb:hover img { transform: scale(1.05); }
+
+    .video-thumb-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-thumb .play-sm {
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+
+    .video-thumb:hover .play-sm { background: var(--gold); }
+
+    .video-info {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+    }
+
+    .video-title {
+      font-size: 0.82rem;
+      color: white;
+      font-weight: 600;
+    }
+
+    .video-meta {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.65);
+      margin-top: 2px;
+    }
+
+    /* Photographer Showcase Strip */
+    .photographer-strip {
+      display: flex;
+      gap: 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      height: 440px;
+    }
+
+    .strip-item {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      transition: flex 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+
+    .strip-item:hover { flex: 3; }
+
+    .strip-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .strip-item:hover img { transform: scale(1.05); }
+
+    .strip-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 50%);
+    }
+
+    .strip-info {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: var(--transition);
+    }
+
+    .strip-item:hover .strip-info { opacity: 1; transform: translateY(0); }
+
+    .strip-info .photographer-name {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      color: white;
+      margin-bottom: 4px;
+    }
+
+    .strip-info .photographer-detail {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.75);
+    }
+
+    /* Pricing tiers */
+    .pricing-section { background: var(--white); }
+
+    .pricing-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--cream);
+      border-radius: 50px;
+      padding: 4px;
+      display: inline-flex;
+      margin-bottom: 40px;
+    }
+
+    .pricing-tab-btn {
+      padding: 10px 24px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pricing-tab-btn.active {
+      background: var(--gold);
+      color: white;
+    }
+
+    /* Newsletter section */
+    .newsletter-section {
+      background: linear-gradient(135deg, var(--rose-gold) 0%, var(--gold) 100%);
+      padding: 70px 0;
+    }
+
+    .newsletter-content {
+      display: flex;
+      align-items: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+
+    .newsletter-text { flex: 1; min-width: 280px; }
+
+    .newsletter-text .section-title { color: white; }
+    .newsletter-text .section-subtitle { color: rgba(255,255,255,0.85); }
+
+    .newsletter-form-main {
+      display: flex;
+      gap: 0;
+      background: white;
+      border-radius: 50px;
+      padding: 6px 6px 6px 24px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+
+    .newsletter-form-main input {
+      flex: 1;
+      border: none;
+      background: none;
+      font-size: 0.9rem;
+      color: var(--charcoal);
+    }
+
+    .newsletter-form-main input::placeholder { color: var(--text-muted); }
+
+    /* ============================================================
+       SCROLL PROGRESS BAR
+       ============================================================ */
+    #scrollProgress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--rose-gold), var(--gold));
+      background-size: 200% 100%;
+      z-index: 9999;
+      transition: width 0.08s linear;
+      animation: progressShimmer 2s linear infinite;
+    }
+    @keyframes progressShimmer {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 200% 0%; }
+    }
+
+    /* ============================================================
+       INTRO SPLASH
+       ============================================================ */
+    #introSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+      overflow: hidden;
+    }
+
+    /* Background image — starts blurry, auto-focuses in */
+    .intro-bg-img {
+      position: absolute;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1920&q=90') center/cover no-repeat;
+      animation: introFocusIn 2.4s cubic-bezier(0.4,0,0.2,1) forwards;
+      z-index: 0;
+    }
+    @keyframes introFocusIn {
+      0%   { filter: blur(28px) brightness(0.35); transform: scale(1.15); }
+      55%  { filter: blur(6px)  brightness(0.55); transform: scale(1.05); }
+      100% { filter: blur(0px)  brightness(0.72); transform: scale(1);    }
+    }
+
+    /* Dark gradient overlay */
+    .intro-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg,rgba(0,0,0,0.72) 0%,rgba(8,4,0,0.58) 50%,rgba(0,0,0,0.78) 100%);
+      z-index: 1;
+    }
+
+    /* Film grain noise */
+    .intro-grain {
+      position: absolute;
+      inset: -50%;
+      width: 200%; height: 200%;
+      z-index: 2;
+      opacity: 0.032;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+      animation: grainShift 0.1s steps(1) infinite;
+    }
+    @keyframes grainShift {
+      0%  { transform: translate(0,0); }
+      20% { transform: translate(-4px, 3px); }
+      40% { transform: translate(3px,-4px); }
+      60% { transform: translate(-3px,-2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+
+    /* ── Viewfinder corners ───────────────────────────── */
+    .vf-corner {
+      position: absolute;
+      z-index: 10;
+      width: 40px; height: 40px;
+      border-color: rgba(201,168,76,0.8);
+      border-style: solid;
+      animation: vfCornerIn 0.7s cubic-bezier(0.22,1,0.36,1) 0.2s both;
+    }
+    .vf-tl { top: 22px;    left: 22px;  border-width: 2px 0 0 2px; }
+    .vf-tr { top: 22px;    right: 22px; border-width: 2px 2px 0 0; }
+    .vf-bl { bottom: 22px; left: 22px;  border-width: 0 0 2px 2px; }
+    .vf-br { bottom: 22px; right: 22px; border-width: 0 2px 2px 0; }
+    @keyframes vfCornerIn {
+      from { opacity:0; transform: scale(1.5); }
+      to   { opacity:1; transform: scale(1); }
+    }
+
+    /* ── HUD bars ─────────────────────────────────────── */
+    .vf-hud {
+      position: absolute;
+      z-index: 10;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.7rem;
+      color: rgba(201,168,76,0.85);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      animation: introFadeUp 0.6s ease 0.7s both;
+    }
+    .vf-hud-top    { top: 22px;    left: 50%; transform: translateX(-50%); }
+    .vf-hud-bottom { bottom: 86px; left: 50%; transform: translateX(-50%); }
+    .vf-sep  { color: rgba(201,168,76,0.25); font-size: 1rem; }
+    .vf-mode {
+      background: var(--gold);
+      color: #0a0a0a;
+      padding: 1px 7px;
+      border-radius: 3px;
+      font-weight: 700;
+      font-size: 0.68rem;
+    }
+
+    /* Blinking REC dot */
+    .vf-rec-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #ff3b3b;
+      margin-right: 4px;
+      vertical-align: middle;
+      animation: recBlink 1.1s ease infinite;
+    }
+    @keyframes recBlink {
+      0%,100% { opacity:1; } 50% { opacity:0.1; }
+    }
+
+    /* ── Focus area (center) ───────────────────────────── */
+    .vf-focus-area {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      animation: introFadeUp 0.5s ease 0.35s both;
+    }
+    .vf-focus-box {
+      width: 80px; height: 80px;
+      border: 1.5px solid rgba(201,168,76,0.55);
+      position: relative;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    /* Corner ticks */
+    .vf-focus-box::before,
+    .vf-focus-box::after {
+      content:'';
+      position: absolute;
+      border-color: var(--gold);
+      border-style: solid;
+      width: 10px; height: 10px;
+    }
+    .vf-focus-box::before { top:-1px; left:-1px; border-width:2px 0 0 2px; }
+    .vf-focus-box::after  { bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+    /* Center crosshair */
+    .vf-cross-h, .vf-cross-v {
+      position: absolute;
+      background: rgba(201,168,76,0.4);
+    }
+    .vf-cross-h { width: 14px; height: 1px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .vf-cross-v { width: 1px; height: 14px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+    /* Locked state */
+    .vf-focus-area.locked .vf-focus-box {
+      border-color: #4CAF50;
+      box-shadow: 0 0 14px rgba(76,175,80,0.45), inset 0 0 8px rgba(76,175,80,0.1);
+      animation: focusLockPulse 0.4s ease;
+    }
+    .vf-focus-area.locked .vf-cross-h,
+    .vf-focus-area.locked .vf-cross-v { background: rgba(76,175,80,0.6); }
+    @keyframes focusLockPulse {
+      0%   { transform: translate(-50%,-50%) scale(1.25); }
+      100% { transform: translate(-50%,-50%) scale(1); }
+    }
+
+    /* ── Focus status text ─────────────────────────────── */
+    #vfFocusStatus { transition: color 0.3s ease; }
+    .vf-dots-anim::after {
+      content: '';
+      animation: dotsLoop 1.2s steps(4,end) infinite;
+    }
+    @keyframes dotsLoop {
+      0%  { content:''; }    25% { content:'.'; }
+      50% { content:'..'; } 75% { content:'...'; }
+    }
+
+    /* All flex content above overlays */
+    .intro-logo-wrap, .intro-divider, .intro-enter-btn { position: relative; z-index: 10; }
+    #introSplash.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-aperture {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      margin-bottom: 36px;
+    }
+    .aperture-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      opacity: 0;
+      animation: apertureExpand 1.2s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    .aperture-ring:nth-child(1) { border-color: var(--gold); animation-delay: 0s; }
+    .aperture-ring:nth-child(2) {
+      inset: 14px;
+      border-color: var(--rose-gold);
+      animation-delay: 0.18s;
+    }
+    .aperture-ring:nth-child(3) {
+      inset: 28px;
+      border-color: rgba(201,168,76,0.5);
+      animation-delay: 0.34s;
+    }
+    @keyframes apertureExpand {
+      0% { transform: scale(0) rotate(-120deg); opacity: 0; }
+      60% { opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .intro-camera-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: var(--gold);
+      animation: introFadeUp 0.7s ease 0.6s both;
+    }
+    .intro-brand {
+      font-family: var(--font-heading);
+      font-size: 3.2rem;
+      font-weight: 700;
+      color: white;
+      letter-spacing: 5px;
+      animation: introFadeUp 0.7s ease 0.85s both;
+    }
+    .intro-tagline {
+      font-size: 0.78rem;
+      color: var(--gold);
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      margin-top: 10px;
+      animation: introFadeUp 0.7s ease 1.05s both;
+    }
+    .intro-divider {
+      width: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--rose-gold), transparent);
+      margin-top: 24px;
+      animation: introDivider 0.9s ease 1.2s both;
+    }
+    @keyframes introDivider { to { width: 220px; } }
+    @keyframes introFadeUp {
+      from { transform: translateY(22px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* ============================================================
+       CUSTOM CURSOR
+       ============================================================ */
+    #cursorRing {
+      position: fixed;
+      width: 38px; height: 38px;
+      border: 1.5px solid rgba(201,168,76,0.75);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%, -50%);
+      transition: width 0.25s ease, height 0.25s ease,
+                  background 0.25s ease, border-color 0.25s ease;
+    }
+    #cursorDot {
+      position: fixed;
+      width: 5px; height: 5px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+    }
+    #cursorRing.hovered {
+      width: 58px; height: 58px;
+      background: rgba(201,168,76,0.1);
+      border-color: var(--gold);
+    }
+    @media (max-width: 768px) {
+      #cursorRing, #cursorDot { display: none; }
+    }
+
+    /* ============================================================
+       BOKEH PARTICLES
+       ============================================================ */
+    #bokehContainer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bokeh {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: bokehRise linear infinite;
+    }
+    @keyframes bokehRise {
+      0%   { transform: translateY(110vh) scale(0.2); opacity: 0; }
+      8%   { opacity: 1; }
+      92%  { opacity: 0.6; }
+      100% { transform: translateY(-120px) scale(1); opacity: 0; }
+    }
+
+    /* ============================================================
+       HERO ENTRANCE ANIMATIONS
+       ============================================================ */
+    .hero-badge,
+    .hero-title,
+    .hero-subtitle,
+    .hero-cta-row,
+    .hero-stats {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+    .hero-content.hero-animate .hero-badge {
+      animation: heroSlideIn 0.75s cubic-bezier(0.22,1,0.36,1) 0.1s forwards;
+    }
+    .hero-content.hero-animate .hero-title {
+      animation: heroSlideIn 0.85s cubic-bezier(0.22,1,0.36,1) 0.3s forwards;
+    }
+    .hero-content.hero-animate .hero-subtitle {
+      animation: heroSlideIn 0.75s cubic-bezier(0.22,1,0.36,1) 0.52s forwards;
+    }
+    .hero-content.hero-animate .hero-cta-row {
+      animation: heroSlideIn 0.75s cubic-bezier(0.22,1,0.36,1) 0.72s forwards;
+    }
+    .hero-content.hero-animate .hero-stats {
+      animation: heroSlideIn 0.75s cubic-bezier(0.22,1,0.36,1) 0.95s forwards;
+    }
+    @keyframes heroSlideIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       SVG LOGO
+       ============================================================ */
+    .pk-logo-svg { display: block; }
+
+    /* Navbar logo */
+    .nav-logo .pk-logo-svg { height: 50px; width: auto; }
+
+    /* Footer logo */
+    .footer-logo .pk-logo-svg { height: 56px; width: auto; margin-bottom: 14px; }
+
+    /* Intro splash logo */
+    .intro-logo-wrap {
+      animation: introFadeUp 0.9s ease 0.3s both;
+    }
+    .intro-logo-wrap .pk-logo-svg { height: 160px; width: auto; }
+
+    /* ============================================================
+       CAMERA FLASH OVERLAY
+       ============================================================ */
+    #cameraFlash {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background: white;
+      pointer-events: none;
+      opacity: 0;
+    }
+    #cameraFlash.flash-go {
+      animation: cameraFlashAnim 0.55s ease-out forwards;
+    }
+    @keyframes cameraFlashAnim {
+      0%   { opacity: 0; }
+      8%   { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* Tap to enter button on splash */
+    .intro-enter-btn {
+      margin-top: 36px;
+      padding: 12px 40px;
+      background: transparent;
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      border-radius: 50px;
+      cursor: pointer;
+      animation: introFadeUp 0.7s ease 1.2s both;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .intro-enter-btn:hover {
+      background: var(--gold);
+      color: #0a0a0a;
+    }
+
+    /* ============================================================
+       HERO VIDEO BACKGROUND
+       ============================================================ */
+    .hero-video-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: #050505;
+    }
+
+    .hero-video-bg iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      /* Cover technique: always fills the viewport regardless of aspect ratio */
+      width: 177.78vh;   /* 16/9 × 100vh */
+      height: 56.25vw;   /* 9/16 × 100vw */
+      min-width: 100%;
+      min-height: 100%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      border: none;
+    }
+
+    /* Fade the static slider out once video is ready */
+    .hero-slider { transition: opacity 1.2s ease; }
+    .hero.video-ready .hero-slider { opacity: 0; pointer-events: none; }
+
+    /* Hero CTA buttons row */
+    .hero-cta-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    /* Portfolio highlights grid */
+    .portfolio-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .portfolio-highlights .ph-item {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .portfolio-highlights .ph-item.ph-tall { grid-row: span 2; }
+    .portfolio-highlights .ph-item.ph-wide { grid-column: span 2; }
+
+    .portfolio-highlights .ph-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+      display: block;
+      min-height: 220px;
+    }
+
+    .portfolio-highlights .ph-item.ph-tall img { min-height: 460px; }
+
+    .portfolio-highlights .ph-item:hover img { transform: scale(1.06); }
+
+    .ph-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      display: flex;
+      align-items: flex-end;
+      padding: 20px;
+    }
+
+    .portfolio-highlights .ph-item:hover .ph-overlay { opacity: 1; }
+
+    .ph-label {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      color: white;
+    }
+
+    .ph-sub {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.7);
+      margin-top: 3px;
+    }
+
+    /* Meet the Team */
+    .team-section { background: var(--ivory); }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px;
+    }
+
+    .team-card {
+      text-align: center;
+    }
+
+    .team-photo {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      aspect-ratio: 3/4;
+      margin-bottom: 18px;
+    }
+
+    .team-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .team-card:hover .team-photo img { transform: scale(1.05); }
+
+    .team-photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(44,44,44,0.8) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 20px;
+      gap: 10px;
+    }
+
+    .team-card:hover .team-photo-overlay { opacity: 1; }
+
+    .team-social-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .team-social-btn:hover { background: var(--gold); border-color: var(--gold); }
+
+    .team-name {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      color: var(--charcoal);
+      margin-bottom: 4px;
+    }
+
+    .team-role {
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .team-bio {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1024px) {
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+      .portfolio-highlights { grid-template-columns: repeat(2, 1fr); }
+      .portfolio-highlights .ph-item.ph-wide { grid-column: span 1; }
+    }
+
+    @media (max-width: 600px) {
+      .team-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+      .portfolio-highlights { grid-template-columns: 1fr 1fr; }
+      .portfolio-highlights .ph-item.ph-tall { grid-row: span 1; }
+      .hero-cta-row { justify-content: center; }
+    }
+
+    /* ============================================================
+       FLOATING POLAROIDS (hero)
+       ============================================================ */
+    .polaroid-float {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .polaroid-inner {
+      background: white;
+      padding: 6px 6px 22px 6px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.55);
+    }
+    .polaroid-float img {
+      display: block;
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .pf-1 { width: 110px; top: 18%; right: 8%;  transform: rotate(6deg);  animation: pfloat1 7s ease-in-out infinite; }
+    .pf-2 { width:  88px; top: 60%; right: 3.5%; transform: rotate(-5deg); animation: pfloat2 9s ease-in-out 1.5s infinite; }
+    .pf-3 { width: 100px; top: 28%; left: 3.5%;  transform: rotate(-8deg); animation: pfloat3 8s ease-in-out 0.7s infinite; }
+    @keyframes pfloat1 { 0%,100%{transform:rotate(6deg)  translateY(0)}   50%{transform:rotate(6deg)  translateY(-13px)} }
+    @keyframes pfloat2 { 0%,100%{transform:rotate(-5deg) translateY(0)}   50%{transform:rotate(-5deg) translateY(-9px)}  }
+    @keyframes pfloat3 { 0%,100%{transform:rotate(-8deg) translateY(0)}   50%{transform:rotate(-8deg) translateY(-15px)} }
+
+    /* ============================================================
+       MARQUEE RIBBON
+       ============================================================ */
+    .marquee-ribbon {
+      background: var(--charcoal);
+      overflow: hidden;
+      padding: 13px 0;
+      border-top: 1px solid rgba(201,168,76,0.18);
+      border-bottom: 1px solid rgba(201,168,76,0.18);
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: mqScroll 24s linear infinite;
+      width: max-content;
+    }
+    .marquee-ribbon:hover .marquee-track { animation-play-state: paused; }
+    .marquee-track span {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      padding: 0 28px;
+      flex-shrink: 0;
+    }
+    .marquee-track .mq-star {
+      color: var(--gold);
+      font-size: 0.6rem;
+      padding: 0 4px;
+    }
+    @keyframes mqScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ============================================================
+       35mm FILMSTRIP
+       ============================================================ */
+    .filmstrip-section {
+      background: #080808;
+      padding: 28px 0 32px;
+      overflow: hidden;
+    }
+    .filmstrip-label {
+      text-align: center;
+      margin-bottom: 18px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 5px;
+      color: rgba(201,168,76,0.45);
+      text-transform: uppercase;
+    }
+    .filmstrip-track {
+      display: flex;
+      width: max-content;
+      animation: filmScroll 32s linear infinite;
+    }
+    .filmstrip-track:hover { animation-play-state: paused; }
+    .film-frame {
+      position: relative;
+      width: 210px;
+      height: 140px;
+      flex-shrink: 0;
+      margin: 0 5px;
+      overflow: hidden;
+      border: 2.5px solid #1c1c1c;
+    }
+    .film-frame img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease, filter 0.5s ease;
+      filter: sepia(0.2) contrast(1.08);
+    }
+    .film-frame:hover img { transform: scale(1.1); filter: sepia(0) contrast(1.05); }
+    .film-frame::before,
+    .film-frame::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 13px;
+      z-index: 2;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px, transparent 10px,
+        #080808 10px, #080808 20px
+      );
+    }
+    .film-frame::before { top: 0; }
+    .film-frame::after  { bottom: 0; }
+    .film-caption {
+      position: absolute;
+      bottom: 18px;
+      left: 0; right: 0;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 2px;
+      color: rgba(201,168,76,0.75);
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 3;
+    }
+    .film-frame:hover .film-caption { opacity: 1; }
+    @keyframes filmScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ============================================================
+       BEFORE / AFTER REVEAL SLIDER
+       ============================================================ */
+    .ba-section {
+      background: #0e0e0e;
+      padding: 72px 0;
+    }
+    .ba-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: ew-resize;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: 0 32px 90px rgba(0,0,0,0.7);
+      aspect-ratio: 16/9;
+    }
+    .ba-after { position: absolute; inset: 0; }
+    .ba-after img, .ba-before img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .ba-before img { filter: desaturate(1) contrast(0.82) brightness(0.7); }
+    .ba-before {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      width: 50%;
+    }
+    .ba-divider {
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: rgba(255,255,255,0.9);
+      z-index: 10;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .ba-handle {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 46px; height: 46px;
+      background: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+      z-index: 11;
+      cursor: ew-resize;
+    }
+    .ba-handle i { color: #333; font-size: 0.85rem; }
+    .ba-label-before, .ba-label-after {
+      position: absolute;
+      top: 16px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 5px 13px;
+      border-radius: 20px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .ba-label-before { left: 16px; background: rgba(0,0,0,0.5); color: rgba(255,255,255,0.9); }
+    .ba-label-after  { right: 16px; background: rgba(201,168,76,0.9); color: #0a0a0a; }
+
+    /* ============================================================
+       CINEMATIC QUOTE BANNER
+       ============================================================ */
+    .quote-banner {
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .quote-bg {
+      position: absolute;
+      inset: -80px;
+      background: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1600&q=80') center/cover no-repeat;
+      filter: brightness(0.22) saturate(0.35);
+      will-change: transform;
+    }
+    .quote-overlay-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(8,3,0,0.9) 0%, rgba(40,16,4,0.7) 100%);
+    }
+    .quote-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 60px 40px;
+      max-width: 820px;
+    }
+    .quote-mark {
+      font-family: 'Georgia', serif;
+      font-size: 7rem;
+      line-height: 0.3;
+      color: var(--gold);
+      opacity: 0.3;
+      display: block;
+      margin-bottom: 28px;
+    }
+    .quote-text {
+      font-family: var(--font-accent);
+      font-size: clamp(1.3rem, 2.8vw, 2rem);
+      color: white;
+      line-height: 1.65;
+      font-style: italic;
+      margin-bottom: 28px;
+    }
+    .quote-author {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .quote-deco-line {
+      width: 56px;
+      height: 1px;
+      background: var(--gold);
+      margin: 16px auto;
+      opacity: 0.55;
+    }
+
+    @media (max-width: 768px) {
+      .polaroid-float { display: none; }
+      .film-frame { width: 160px; height: 106px; }
+      .ba-wrap { aspect-ratio: 4/3; }
+      .quote-content { padding: 48px 20px; }
+    }
+
+    /* ============================================================
+       GOLDEN HOUR EDITORIAL SHOWCASE
+       ============================================================ */
+    .golden-showcase {
+      position: relative;
+      min-height: 92vh;
+      display: flex;
+      overflow: hidden;
+      background: #080402;
+    }
+
+    /* Left editorial panel */
+    .golden-left {
+      width: 42%;
+      min-width: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 56px 80px 72px;
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+    .golden-eyebrow {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .golden-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 28px; height: 1px;
+      background: var(--gold);
+    }
+    .golden-display {
+      line-height: 0.95;
+      margin-bottom: 32px;
+    }
+    .gd-line {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: clamp(3rem, 5.5vw, 5.2rem);
+      font-weight: 700;
+      color: white;
+      letter-spacing: -1px;
+    }
+    .gd-line.gd-italic {
+      font-style: italic;
+      color: var(--gold);
+      font-size: clamp(3.5rem, 6.5vw, 6rem);
+      letter-spacing: -2px;
+    }
+    .gd-line.gd-outline {
+      -webkit-text-stroke: 1.5px rgba(255,255,255,0.35);
+      color: transparent;
+    }
+    .golden-desc {
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.85;
+      max-width: 320px;
+      margin-bottom: 36px;
+    }
+    .golden-stats-row {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 40px;
+    }
+    .gstat {
+      display: flex;
+      flex-direction: column;
+    }
+    .gstat-num {
+      font-family: var(--font-heading);
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .gstat-lbl {
+      font-size: 0.62rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-top: 4px;
+    }
+    .golden-mini-photos {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+    .gmp {
+      width: 52px; height: 52px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid rgba(201,168,76,0.3);
+      transition: transform 0.3s ease, border-color 0.3s;
+      cursor: pointer;
+    }
+    .gmp:hover { transform: translateY(-4px) scale(1.1); border-color: var(--gold); }
+    .gmp img { width: 100%; height: 100%; object-fit: cover; }
+    .golden-cta-row { display: flex; gap: 14px; align-items: center; }
+    /* Corner bracket on left panel */
+    .golden-corner {
+      position: absolute;
+      width: 32px; height: 32px;
+      border-color: rgba(201,168,76,0.35);
+      border-style: solid;
+    }
+    .golden-corner-tl { top: 28px; left: 28px; border-width: 1.5px 0 0 1.5px; }
+    .golden-corner-bl { bottom: 28px; left: 28px; border-width: 0 0 1.5px 1.5px; }
+
+    /* Right photo panel */
+    .golden-right {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 64%;
+      clip-path: polygon(7% 0, 100% 0, 100% 100%, 0 100%);
+    }
+    .golden-right-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: sepia(0.18) contrast(1.12) brightness(0.78) saturate(1.15);
+      transition: transform 12s ease;
+    }
+    .golden-showcase:hover .golden-right-img {
+      transform: scale(1.04);
+    }
+    /* Film grain on right */
+    .golden-grain {
+      position: absolute; inset: -50%; width: 200%; height: 200%;
+      opacity: 0.028; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px;
+      animation: grainShift 0.08s steps(1) infinite;
+    }
+    /* Dark gradient edge where panels meet */
+    .golden-fade-edge {
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 0; width: 120px;
+      background: linear-gradient(90deg, #080402 0%, transparent 100%);
+      pointer-events: none;
+    }
+    /* Warm vignette */
+    .golden-vignette {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(4,2,0,0.55) 100%);
+      pointer-events: none;
+    }
+    /* Overlay text on photo */
+    .golden-photo-overlay {
+      position: absolute;
+      bottom: 36px; right: 36px;
+      text-align: right;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .golden-datestamp {
+      font-family: 'Courier New', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      color: rgba(201,168,76,0.75);
+      background: rgba(0,0,0,0.35);
+      padding: 5px 12px;
+      border-left: 2px solid rgba(201,168,76,0.5);
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .golden-photo-tag {
+      display: block;
+      font-family: 'Courier New', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.35);
+    }
+    /* Focus bracket on photo */
+    .golden-focus-bracket {
+      position: absolute;
+      top: 50%; left: 30%;
+      transform: translate(-50%, -50%);
+      width: 72px; height: 72px;
+      border: 1.5px solid rgba(201,168,76,0.45);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .golden-focus-bracket::before,
+    .golden-focus-bracket::after {
+      content: '';
+      position: absolute;
+      border-color: rgba(201,168,76,0.65);
+      border-style: solid;
+      width: 12px; height: 12px;
+    }
+    .golden-focus-bracket::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+    .golden-focus-bracket::after  { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+    /* Aperture ring decoration */
+    .golden-aperture {
+      position: absolute;
+      top: 14%; right: 8%;
+      width: 80px; height: 80px;
+      pointer-events: none; z-index: 3;
+      opacity: 0.18;
+    }
+    .golden-aperture-ring {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+    }
+    .golden-aperture-ring:nth-child(2) { inset: 12px; border-color: var(--rose-gold); opacity: 0.7; }
+    .golden-aperture-ring:nth-child(3) { inset: 24px; border-color: var(--gold); opacity: 0.5; }
+
+    /* ============================================================
+       EDITORIAL COUPLE MOSAIC
+       ============================================================ */
+    .mosaic-section {
+      background: #0C0806;
+      padding: 80px 0;
+      overflow: hidden;
+    }
+    .mosaic-header {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+    .mosaic-header .section-tag { margin-bottom: 10px; display: inline-block; }
+    .mosaic-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      grid-template-rows: auto;
+      gap: 0;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    /* Each photo panel */
+    .mp {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .mp img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    .mp:hover img { transform: scale(1.06); }
+
+    /* Panel 1 — B&W Editorial */
+    .mp-1 { height: 520px; }
+    .mp-1 img { filter: grayscale(1) contrast(1.15) brightness(0.85); }
+    .mp-1-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.65) 100%);
+    }
+    .mp-1-stamp {
+      position: absolute;
+      bottom: 24px; left: 22px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      color: white;
+      border: 1px solid rgba(255,255,255,0.5);
+      padding: 6px 12px;
+    }
+    .mp-1-title {
+      position: absolute;
+      top: 24px; left: 22px;
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      font-style: italic;
+      color: white;
+      line-height: 1.1;
+      max-width: 140px;
+    }
+    .mp-1-issue {
+      position: absolute;
+      top: 24px; right: 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 3px;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    /* Panel 2 — Center hero (2 stacked images + bold overlay) */
+    .mp-2 { display: flex; flex-direction: column; }
+    .mp-2-top {
+      height: 340px;
+      position: relative;
+      overflow: hidden;
+    }
+    .mp-2-top img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: sepia(0.25) contrast(1.1) brightness(0.8) saturate(1.2);
+      transition: transform 0.7s ease;
+    }
+    .mp-2-top:hover img { transform: scale(1.06); }
+    /* Golden gradient overlay */
+    .mp-2-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(160deg, rgba(201,168,76,0.15) 0%, rgba(0,0,0,0.55) 100%);
+    }
+    .mp-2-headline {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(0deg, rgba(0,0,0,0.85) 0%, transparent 100%);
+      padding: 28px 24px 20px;
+    }
+    .mp-2-headline h3 {
+      font-family: var(--font-heading);
+      font-size: 1.55rem;
+      color: white;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+    .mp-2-headline span {
+      font-size: 0.68rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    /* Center editorial text strip */
+    .mp-2-text {
+      background: #0C0806;
+      padding: 26px 24px;
+      border-top: 1px solid rgba(201,168,76,0.15);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+    }
+    .mp-2-quote {
+      font-family: var(--font-accent);
+      font-style: italic;
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.8);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .mp-2-byline {
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    /* Bottom photo */
+    .mp-2-bottom {
+      height: 155px;
+      position: relative;
+      overflow: hidden;
+    }
+    .mp-2-bottom img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+      filter: contrast(1.08) brightness(0.75);
+      transition: transform 0.7s ease;
+    }
+    .mp-2-bottom:hover img { transform: scale(1.06); }
+    .mp-2-bottom-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mp-2-bottom-tag {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 14px;
+    }
+
+    /* Panel 3 — Warm cinematic */
+    .mp-3 { height: 520px; }
+    .mp-3 img { filter: sepia(0.3) contrast(1.1) brightness(0.8) saturate(1.3) hue-rotate(-5deg); }
+    .mp-3-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(30,10,0,0.2) 0%, rgba(0,0,0,0.7) 100%);
+    }
+    .mp-3-frame {
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(201,168,76,0.3);
+      pointer-events: none;
+    }
+    .mp-3-frame::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border: 0.5px solid rgba(201,168,76,0.12);
+    }
+    .mp-3-info {
+      position: absolute;
+      bottom: 24px; left: 0; right: 0;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .mp-3-couple {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-style: italic;
+      color: #EDD898;
+      margin-bottom: 6px;
+    }
+    .mp-3-details {
+      font-family: 'Courier New', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 2.5px;
+      color: rgba(201,168,76,0.7);
+    }
+    /* Corner gold ticks on panel 3 */
+    .mp-3-corner {
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: rgba(201,168,76,0.55);
+      border-style: solid;
+      z-index: 2;
+    }
+    .mp-3-c-tl { top: 22px; left: 22px; border-width: 1.5px 0 0 1.5px; }
+    .mp-3-c-tr { top: 22px; right: 22px; border-width: 1.5px 1.5px 0 0; }
+    .mp-3-c-bl { bottom: 22px; left: 22px; border-width: 0 0 1.5px 1.5px; }
+    .mp-3-c-br { bottom: 22px; right: 22px; border-width: 0 1.5px 1.5px 0; }
+
+    /* Side divider lines */
+    .mosaic-grid::before,
+    .mosaic-grid::after {
+      content: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .golden-left { width: 100%; min-width: 0; padding: 60px 28px 280px; }
+      .golden-right { width: 100%; clip-path: none; top: auto; height: 260px; position: relative; }
+      .golden-showcase { flex-direction: column; min-height: auto; }
+      .mosaic-grid { grid-template-columns: 1fr; }
+      .mp-1, .mp-3 { height: 340px; }
+      .mp-2-top { height: 280px; }
+      .mp-2-bottom { height: 120px; }
+    }
+    @media (max-width: 600px) {
+      .golden-left { padding: 48px 24px 260px; }
+      .gd-line { font-size: 2.8rem !important; }
+      .gd-line.gd-italic { font-size: 3.2rem !important; }
+      .golden-stats-row { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll Progress Bar -->
+  <div id="scrollProgress"></div>
+
+  <!-- Camera Flash -->
+  <div id="cameraFlash"></div>
+
+  <!-- Custom Cursor -->
+  <div id="cursorRing"></div>
+  <div id="cursorDot"></div>
+
+  <!-- Intro Splash -->
+  <div id="introSplash">
+
+    <!-- Blurring background image — auto-focuses in via CSS animation -->
+    <div class="intro-bg-img"></div>
+    <!-- Dark overlay -->
+    <div class="intro-overlay"></div>
+    <!-- Film grain texture -->
+    <div class="intro-grain"></div>
+
+    <!-- Viewfinder corner brackets -->
+    <div class="vf-corner vf-tl"></div>
+    <div class="vf-corner vf-tr"></div>
+    <div class="vf-corner vf-bl"></div>
+    <div class="vf-corner vf-br"></div>
+
+    <!-- HUD top bar: mode + focus status -->
+    <div class="vf-hud vf-hud-top">
+      <span class="vf-mode">AV</span>
+      <span class="vf-sep">|</span>
+      <span id="vfFocusStatus" class="vf-dots-anim">FOCUSING</span>
+      <span class="vf-sep">|</span>
+      <span><i class="fa-solid fa-battery-three-quarters" style="font-size:0.75rem;"></i> 84%</span>
+    </div>
+
+    <!-- Center autofocus box -->
+    <div class="vf-focus-area" id="vfFocusArea">
+      <div class="vf-focus-box">
+        <span class="vf-cross-h"></span>
+        <span class="vf-cross-v"></span>
+      </div>
+    </div>
+
+    <!-- HUD bottom bar: exposure settings + REC -->
+    <div class="vf-hud vf-hud-bottom">
+      <span>ISO 400</span>
+      <span class="vf-sep">·</span>
+      <span>f/1.8</span>
+      <span class="vf-sep">·</span>
+      <span>1/250s</span>
+      <span class="vf-sep">·</span>
+      <span><span class="vf-rec-dot"></span>REC 00:04</span>
+    </div>
+
+    <!-- Centered logo + CTA -->
+    <div class="intro-logo-wrap">
+      <svg class="pk-logo-svg" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+        <rect x="18" y="38" width="104" height="80" rx="10" fill="none" stroke="#C9A84C" stroke-width="2.5"/>
+        <rect x="50" y="26" width="28" height="14" rx="5" fill="none" stroke="#C9A84C" stroke-width="2"/>
+        <circle cx="70" cy="78" r="26" fill="none" stroke="#C9A84C" stroke-width="2"/>
+        <circle cx="70" cy="78" r="16" fill="none" stroke="#C9A84C" stroke-width="1.5"/>
+        <circle cx="70" cy="78" r="7"  fill="#C9A84C" opacity="0.6"/>
+        <circle cx="61" cy="69" r="4" fill="white" opacity="0.15"/>
+        <circle cx="106" cy="48" r="4" fill="#C9A84C" opacity="0.7"/>
+        <text x="140" y="82" font-family="Georgia,Times New Roman,serif" font-size="52" font-weight="700" fill="white" letter-spacing="3">PK</text>
+        <text x="140" y="108" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="white" letter-spacing="7">CLICKS</text>
+        <line x1="140" y1="124" x2="158" y2="124" stroke="#C9A84C" stroke-width="1.2"/>
+        <text x="163" y="128" font-family="Arial,Helvetica,sans-serif" font-size="9.5" fill="#C9A84C" letter-spacing="4">PHOTOGRAPHY</text>
+        <line x1="283" y1="124" x2="302" y2="124" stroke="#C9A84C" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <div class="intro-divider"></div>
+    <button class="intro-enter-btn" id="introEnterBtn">
+      <i class="fa-solid fa-camera" style="margin-right:8px;"></i> Tap to Enter
+    </button>
+
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar transparent" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <svg class="pk-logo-svg" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="38" width="104" height="80" rx="10" fill="none" stroke="#C9A84C" stroke-width="2.5"/>
+          <rect x="50" y="26" width="28" height="14" rx="5" fill="none" stroke="#C9A84C" stroke-width="2"/>
+          <circle cx="70" cy="78" r="26" fill="none" stroke="#C9A84C" stroke-width="2"/>
+          <circle cx="70" cy="78" r="16" fill="none" stroke="#C9A84C" stroke-width="1.5"/>
+          <circle cx="70" cy="78" r="7"  fill="#C9A84C" opacity="0.6"/>
+          <circle cx="61" cy="69" r="4"  fill="white" opacity="0.15"/>
+          <circle cx="106" cy="48" r="4" fill="#C9A84C" opacity="0.7"/>
+          <text x="140" y="82"  font-family="Georgia,Times New Roman,serif" font-size="52" font-weight="700" fill="white" letter-spacing="3">PK</text>
+          <text x="140" y="108" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="white" letter-spacing="7">CLICKS</text>
+          <line x1="140" y1="124" x2="158" y2="124" stroke="#C9A84C" stroke-width="1.2"/>
+          <text x="163" y="128" font-family="Arial,Helvetica,sans-serif" font-size="9.5" fill="#C9A84C" letter-spacing="4">PHOTOGRAPHY</text>
+          <line x1="283" y1="124" x2="302" y2="124" stroke="#C9A84C" stroke-width="1.2"/>
+        </svg>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="index.html#portfolio">Portfolio</a></li>
+        <li><a href="index.html#team">Our Team</a></li>
+        <li><a href="index.html#services">Services</a></li>
+        <li><a href="invitation.html" style="color:var(--gold);"><i class="fa-solid fa-envelope-open-text" style="font-size:0.8em;"></i> Invitations</a></li>
+        <li><a href="memory-timeline.html" style="color:var(--gold);"><i class="fa-solid fa-film" style="font-size:0.8em;"></i> Memory Timeline</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="booking.html" class="btn btn-primary btn-sm">Book Now</a>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" style="display:none;">
+    <!-- Close button -->
+    <button onclick="closeMobile()" style="position:absolute;top:24px;right:28px;background:none;border:none;color:rgba(255,255,255,0.8);font-size:1.6rem;cursor:pointer;z-index:2;line-height:1;"><i class="fa-solid fa-xmark"></i></button>
+    <!-- Logo mark in menu -->
+    <div style="margin-bottom:24px;opacity:0.35;">
+      <svg viewBox="0 0 140 60" xmlns="http://www.w3.org/2000/svg" style="width:90px;">
+        <rect x="6" y="14" width="42" height="32" rx="4" fill="none" stroke="#C9A84C" stroke-width="1.5"/>
+        <circle cx="27" cy="30" r="10" fill="none" stroke="#C9A84C" stroke-width="1.2"/>
+        <circle cx="27" cy="30" r="5" fill="#C9A84C" opacity="0.5"/>
+        <text x="56" y="32" font-family="Georgia,serif" font-size="20" font-weight="700" fill="white" letter-spacing="1">PK</text>
+        <text x="56" y="44" font-family="Arial,sans-serif" font-size="6.5" font-weight="700" fill="white" letter-spacing="3.5">CLICKS</text>
+      </svg>
+    </div>
+    <a href="index.html" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Home</a>
+    <a href="index.html#portfolio" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Portfolio</a>
+    <a href="index.html#team" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Our Team</a>
+    <a href="index.html#services" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Services</a>
+    <a href="index.html#stories" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Stories</a>
+    <a href="invitation.html" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:var(--gold);text-decoration:none;">Invitations</a>
+    <a href="memory-timeline.html" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:var(--gold);text-decoration:none;">Memory Timeline</a>
+    <a href="index.html#contact" onclick="closeMobile()" style="font-family:var(--font-heading);font-size:2rem;color:white;text-decoration:none;">Contact</a>
+    <a href="booking.html" onclick="closeMobile()" class="btn btn-primary" style="margin-top:20px;align-self:flex-start;">Book Now <i class="fa-solid fa-calendar-check"></i></a>
+  </div>
+
+  <!-- ============================================================
+       HERO SECTION
+       ============================================================ -->
+  <section class="hero" id="hero">
+
+    <!-- Background Video — upload wedding-bg.mp4 to S3 bucket and it auto-plays -->
+    <div class="hero-video-bg" id="heroVideoBg">
+      <video
+        id="heroVideoTag"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        poster="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1600&q=80">
+        <source src="https://pkclicks.s3.ap-south-1.amazonaws.com/pkclicks/videos/wedding-bg.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <div class="hero-slider" id="heroSlider">
+      <!-- Slides using gradient backgrounds + unsplash for demo -->
+      <div class="hero-slide active">
+        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1600&q=80" alt="Wedding photography" class="hero-slide-img" />
+      </div>
+      <div class="hero-slide">
+        <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=1600&q=80" alt="Pre-wedding shoot" class="hero-slide-img" />
+      </div>
+      <div class="hero-slide">
+        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1600&q=80" alt="Wedding ceremony" class="hero-slide-img" />
+      </div>
+      <div class="hero-slide">
+        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1600&q=80" alt="Wedding couple" class="hero-slide-img" />
+      </div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div id="bokehContainer"></div>
+
+    <!-- Floating polaroids — desktop only, hidden mobile via CSS -->
+    <div class="polaroid-float pf-1">
+      <div class="polaroid-inner" style="width:98px;height:90px;">
+        <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=200&h=200&fit=crop&q=70" alt="" />
+      </div>
+    </div>
+    <div class="polaroid-float pf-2">
+      <div class="polaroid-inner" style="width:76px;height:70px;">
+        <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=200&h=200&fit=crop&q=70" alt="" />
+      </div>
+    </div>
+    <div class="polaroid-float pf-3">
+      <div class="polaroid-inner" style="width:88px;height:80px;">
+        <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=200&h=200&fit=crop&q=70" alt="" />
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <i class="fa-solid fa-award"></i> Award-Winning Photography Team
+      </div>
+      <h1 class="hero-title">
+        We Tell Your Love Story
+        <span class="highlight">Through Our Lens</span>
+      </h1>
+      <p class="hero-subtitle">A dedicated team of wedding photographers & cinematographers crafting timeless memories — from intimate ceremonies to grand celebrations across India.</p>
+
+      <!-- CTA Buttons -->
+      <div class="hero-cta-row">
+        <a href="index.html#portfolio" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-images"></i> View Our Work
+        </a>
+        <a href="booking.html" class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,0.5);color:white;">
+          <i class="fa-solid fa-calendar-check"></i> Book Your Date
+        </a>
+      </div>
+
+      <!-- Stats -->
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="number" data-count="850">0</div>
+          <div class="label">Weddings Shot</div>
+        </div>
+        <div class="hero-stat">
+          <div class="number" data-count="12">0</div>
+          <div class="label">Years Experience</div>
+        </div>
+        <div class="hero-stat">
+          <div class="number" data-count="24">0</div>
+          <div class="label">Cities Covered</div>
+        </div>
+        <div class="hero-stat">
+          <div class="number" data-count="98">0</div>
+          <div class="label">% Happy Couples</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="hero-scroll">
+      <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+      <span>Scroll</span>
+    </div>
+
+    <!-- Slider Dots -->
+    <div class="hero-dots">
+      <div class="hero-dot active" onclick="goToSlide(0)"></div>
+      <div class="hero-dot" onclick="goToSlide(1)"></div>
+      <div class="hero-dot" onclick="goToSlide(2)"></div>
+      <div class="hero-dot" onclick="goToSlide(3)"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MARQUEE RIBBON
+       ============================================================ -->
+  <div class="marquee-ribbon">
+    <div class="marquee-track">
+      <span>Wedding Photography</span><span class="mq-star">✦</span>
+      <span>Pre-Wedding Shoots</span><span class="mq-star">✦</span>
+      <span>Cinematic Wedding Films</span><span class="mq-star">✦</span>
+      <span>Engagement Sessions</span><span class="mq-star">✦</span>
+      <span>Traditional Ceremonies</span><span class="mq-star">✦</span>
+      <span>Destination Weddings</span><span class="mq-star">✦</span>
+      <span>Maternity &amp; Newborn</span><span class="mq-star">✦</span>
+      <span>Aerial Drone Coverage</span><span class="mq-star">✦</span>
+      <!-- Duplicate for seamless infinite loop -->
+      <span>Wedding Photography</span><span class="mq-star">✦</span>
+      <span>Pre-Wedding Shoots</span><span class="mq-star">✦</span>
+      <span>Cinematic Wedding Films</span><span class="mq-star">✦</span>
+      <span>Engagement Sessions</span><span class="mq-star">✦</span>
+      <span>Traditional Ceremonies</span><span class="mq-star">✦</span>
+      <span>Destination Weddings</span><span class="mq-star">✦</span>
+      <span>Maternity &amp; Newborn</span><span class="mq-star">✦</span>
+      <span>Aerial Drone Coverage</span><span class="mq-star">✦</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CATEGORY CHIPS
+       ============================================================ -->
+  <section class="categories-strip">
+    <div class="container">
+      <div class="categories-list">
+        <div class="category-chip active" onclick="filterCategory(this, 'all')">
+          <i class="fa-solid fa-grid-2"></i> All Services
+        </div>
+        <div class="category-chip" onclick="filterCategory(this, 'wedding')">
+          <i class="fa-solid fa-rings-wedding"></i> Wedding
+        </div>
+        <div class="category-chip" onclick="filterCategory(this, 'pre-wedding')">
+          <i class="fa-solid fa-heart"></i> Pre-Wedding
+        </div>
+        <div class="category-chip" onclick="filterCategory(this, 'engagement')">
+          <i class="fa-solid fa-gem"></i> Engagement
+        </div>
+        <div class="category-chip" onclick="filterCategory(this, 'maternity')">
+          <i class="fa-solid fa-baby"></i> Maternity
+        </div>
+        <div class="category-chip" onclick="filterCategory(this, 'birthday')">
+          <i class="fa-solid fa-cake-candles"></i> Birthday
+        </div>
+        <div class="category-chip" onclick="filterCategory(this, 'video')">
+          <i class="fa-solid fa-film"></i> Cinematic
+        </div>
+        <div class="category-chip" onclick="filterCategory(this, 'traditional')">
+          <i class="fa-solid fa-camera-retro"></i> Traditional
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       35mm FILMSTRIP
+       ============================================================ -->
+  <div class="filmstrip-section">
+    <div class="filmstrip-label">PK Clicks Photography &nbsp;—&nbsp; A Reel of Memories</div>
+    <div class="filmstrip-track">
+      <!-- 10 frames -->
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">JAIPUR 2025</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">UDAIPUR 2025</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">MUMBAI 2025</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">GOA 2025</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">DELHI 2026</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">PUNE 2026</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">KOLKATA 2026</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">VARANASI 2026</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">AGRA 2026</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">SHIMLA 2026</span></div>
+      <!-- Duplicate 10 frames for seamless loop -->
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">JAIPUR 2025</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">UDAIPUR 2025</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">MUMBAI 2025</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">GOA 2025</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">DELHI 2026</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">PUNE 2026</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">KOLKATA 2026</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">VARANASI 2026</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">AGRA 2026</span></div>
+      <div class="film-frame"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=280&fit=crop&q=70" alt="" /><span class="film-caption">SHIMLA 2026</span></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PORTFOLIO HIGHLIGHTS
+       ============================================================ -->
+  <section class="section" id="portfolio" style="background:var(--white);">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div>
+          <span class="section-tag">Our Work</span>
+          <h2 class="section-title">Portfolio Highlights</h2>
+          <p class="section-subtitle">A glimpse into the stories we've had the honour of telling.</p>
+        </div>
+        <a href="profile.html" class="btn btn-outline">Full Portfolio <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <div class="portfolio-highlights stagger-children">
+        <div class="ph-item ph-tall" onclick="openLightbox(this.querySelector('img').src, 0)">
+          <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=700&q=80" alt="Wedding ceremony" />
+          <div class="ph-overlay">
+            <div><div class="ph-label">Riya & Karan</div><div class="ph-sub">Wedding · Jaipur</div></div>
+          </div>
+        </div>
+        <div class="ph-item" onclick="openLightbox(this.querySelector('img').src, 1)">
+          <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&q=80" alt="Pre-wedding shoot" />
+          <div class="ph-overlay">
+            <div><div class="ph-label">Arjun & Swati</div><div class="ph-sub">Pre-Wedding · Udaipur</div></div>
+          </div>
+        </div>
+        <div class="ph-item" onclick="openLightbox(this.querySelector('img').src, 2)">
+          <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&q=80" alt="Engagement" />
+          <div class="ph-overlay">
+            <div><div class="ph-label">Dev & Anjali</div><div class="ph-sub">Engagement · Mumbai</div></div>
+          </div>
+        </div>
+        <div class="ph-item ph-wide" onclick="openLightbox(this.querySelector('img').src, 3)">
+          <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&q=80" alt="Wedding mandap" />
+          <div class="ph-overlay">
+            <div><div class="ph-label">Vivek & Pooja</div><div class="ph-sub">Wedding · Varanasi</div></div>
+          </div>
+        </div>
+        <div class="ph-item" onclick="openLightbox(this.querySelector('img').src, 4)">
+          <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&q=80" alt="Candid moments" />
+          <div class="ph-overlay">
+            <div><div class="ph-label">Rohit & Shilpa</div><div class="ph-sub">Candid · Goa</div></div>
+          </div>
+        </div>
+        <div class="ph-item" onclick="openLightbox(this.querySelector('img').src, 5)">
+          <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=600&q=80" alt="Traditional ceremony" />
+          <div class="ph-overlay">
+            <div><div class="ph-label">Aditya & Kavya</div><div class="ph-sub">Traditional · Kolkata</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       BEFORE / AFTER REVEAL SLIDER
+       ============================================================ -->
+  <section class="ba-section">
+    <div class="container">
+      <div class="text-center animate-on-scroll" style="margin-bottom:40px;">
+        <span class="section-tag">The PK Clicks Edit</span>
+        <h2 class="section-title" style="color:white;">Raw vs. Delivered</h2>
+        <p class="section-subtitle" style="color:rgba(255,255,255,0.5);margin:0 auto;">Drag the slider to see the artistry behind every delivered image — our post-processing transforms good shots into timeless memories.</p>
+      </div>
+      <div class="ba-wrap" id="baWrap">
+        <div class="ba-after">
+          <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1200&q=88" alt="Edited" />
+        </div>
+        <div class="ba-before" id="baBefore">
+          <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1200&q=88" alt="Raw" />
+        </div>
+        <div class="ba-divider" id="baDivider">
+          <div class="ba-handle"><i class="fa-solid fa-arrows-left-right"></i></div>
+        </div>
+        <span class="ba-label-before">RAW</span>
+        <span class="ba-label-after">PK EDITED</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SERVICES STRIP
+       ============================================================ -->
+  <section class="section" id="services" style="background:var(--white); padding-top:0;">
+    <div class="container">
+      <div class="text-center animate-on-scroll" style="margin-bottom:32px;">
+        <span class="section-tag">What We Do</span>
+        <h2 class="section-title">Our Specialisations</h2>
+        <p class="section-subtitle">From intimate ceremonies to grand celebrations — every moment, beautifully preserved.</p>
+      </div>
+      <div class="photographer-strip">
+        <div class="strip-item">
+          <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&q=75" alt="Pre-Wedding" />
+          <div class="strip-overlay"></div>
+          <div class="strip-info">
+            <div class="photographer-name">Pre-Wedding</div>
+            <div class="photographer-detail">Romantic & editorial shoots</div>
+          </div>
+        </div>
+        <div class="strip-item">
+          <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=600&q=75" alt="Wedding" />
+          <div class="strip-overlay"></div>
+          <div class="strip-info">
+            <div class="photographer-name">Wedding Day</div>
+            <div class="photographer-detail">Full ceremony & reception coverage</div>
+          </div>
+        </div>
+        <div class="strip-item">
+          <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=600&q=75" alt="Engagement" />
+          <div class="strip-overlay"></div>
+          <div class="strip-info">
+            <div class="photographer-name">Engagement</div>
+            <div class="photographer-detail">Candid & lifestyle sessions</div>
+          </div>
+        </div>
+        <div class="strip-item">
+          <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=600&q=75" alt="Traditional" />
+          <div class="strip-overlay"></div>
+          <div class="strip-info">
+            <div class="photographer-name">Traditional</div>
+            <div class="photographer-detail">Rituals & cultural moments</div>
+          </div>
+        </div>
+        <div class="strip-item">
+          <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=600&q=75" alt="Cinematic Films" />
+          <div class="strip-overlay"></div>
+          <div class="strip-info">
+            <div class="photographer-name">Cinematic Films</div>
+            <div class="photographer-detail">Award-winning wedding films</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       GOLDEN HOUR EDITORIAL SHOWCASE
+       ============================================================ -->
+  <section class="golden-showcase">
+
+    <!-- LEFT — editorial text panel -->
+    <div class="golden-left">
+      <div class="golden-corner golden-corner-tl"></div>
+      <div class="golden-corner golden-corner-bl"></div>
+
+      <div class="golden-eyebrow">PK Clicks Photography · Est. 2014</div>
+
+      <div class="golden-display">
+        <span class="gd-line gd-outline">WE CAPTURE</span>
+        <span class="gd-line gd-italic">YOUR</span>
+        <span class="gd-line">GOLDEN</span>
+        <span class="gd-line">HOUR</span>
+      </div>
+
+      <p class="golden-desc">
+        Every wedding has one perfect moment — a glance, a touch, a tear of joy.
+        We are there for it, and we make sure you relive it forever.
+      </p>
+
+      <div class="golden-stats-row">
+        <div class="gstat"><span class="gstat-num">850+</span><span class="gstat-lbl">Weddings Captured</span></div>
+        <div class="gstat"><span class="gstat-num">12</span><span class="gstat-lbl">Years of Experience</span></div>
+        <div class="gstat"><span class="gstat-num">98%</span><span class="gstat-lbl">Happy Couples</span></div>
+      </div>
+
+      <div class="golden-mini-photos">
+        <div class="gmp"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=120&h=120&fit=crop&q=70" alt="" /></div>
+        <div class="gmp"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=120&h=120&fit=crop&q=70" alt="" /></div>
+        <div class="gmp"><img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=120&h=120&fit=crop&q=70" alt="" /></div>
+        <div class="gmp"><img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=120&h=120&fit=crop&q=70" alt="" /></div>
+      </div>
+
+      <div class="golden-cta-row">
+        <a href="profile.html" class="btn btn-primary">View Full Portfolio <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="booking.html" class="btn btn-outline" style="border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);">Book a Session</a>
+      </div>
+    </div>
+
+    <!-- RIGHT — couple photo panel -->
+    <div class="golden-right">
+      <img class="golden-right-img"
+        src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1400&q=85"
+        alt="Wedding couple — PK Clicks Photography" />
+      <div class="golden-grain"></div>
+      <div class="golden-fade-edge"></div>
+      <div class="golden-vignette"></div>
+
+      <!-- Focus bracket overlay -->
+      <div class="golden-focus-bracket"></div>
+
+      <!-- Aperture ring deco -->
+      <div class="golden-aperture">
+        <div class="golden-aperture-ring"></div>
+        <div class="golden-aperture-ring"></div>
+        <div class="golden-aperture-ring"></div>
+      </div>
+
+      <!-- Photo metadata stamp -->
+      <div class="golden-photo-overlay">
+        <span class="golden-datestamp">f/1.8 · 1/500s · ISO 200</span>
+        <span class="golden-photo-tag">PKCLICKS · 001 / 850</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============================================================
+       EDITORIAL COUPLE MOSAIC
+       ============================================================ -->
+  <section class="mosaic-section">
+    <div class="container">
+      <div class="mosaic-header animate-on-scroll">
+        <span class="section-tag">Stories Behind the Lens</span>
+        <h2 class="section-title" style="color:white;">Love, Framed Three Ways</h2>
+        <p class="section-subtitle" style="color:rgba(255,255,255,0.45);margin:0 auto;">The same emotion, captured through three entirely different artistic visions.</p>
+      </div>
+    </div>
+
+    <div class="mosaic-grid">
+
+      <!-- Panel 1 — B&W Editorial -->
+      <div class="mp mp-1">
+        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=700&h=720&fit=crop&q=80" alt="Wedding editorial B&W" />
+        <div class="mp-1-overlay"></div>
+        <div class="mp-1-title">Timeless<br>Moments</div>
+        <div class="mp-1-issue">PK CLICKS · 2026</div>
+        <div class="mp-1-stamp">B&amp;W EDITORIAL</div>
+      </div>
+
+      <!-- Panel 2 — Center hero -->
+      <div class="mp mp-2">
+        <div class="mp-2-top">
+          <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=800&h=460&fit=crop&q=82" alt="Golden tone wedding" />
+          <div class="mp-2-grad"></div>
+          <div class="mp-2-headline">
+            <h3>Riya &amp; Karan</h3>
+            <span>Wedding · Jaipur, Rajasthan</span>
+          </div>
+        </div>
+        <div class="mp-2-text">
+          <p class="mp-2-quote">"They danced like nobody was watching — and we caught every single frame."</p>
+          <span class="mp-2-byline">— Rajesh Kumar, PK Clicks</span>
+        </div>
+        <div class="mp-2-bottom">
+          <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=800&h=220&fit=crop&q=75" alt="Reception" />
+          <div class="mp-2-bottom-overlay">
+            <span class="mp-2-bottom-tag">Wedding Reception</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3 — Warm cinematic -->
+      <div class="mp mp-3">
+        <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=700&h=720&fit=crop&q=80" alt="Warm cinematic wedding" />
+        <div class="mp-3-overlay"></div>
+        <div class="mp-3-frame"></div>
+        <div class="mp-3-corner mp-3-c-tl"></div>
+        <div class="mp-3-corner mp-3-c-tr"></div>
+        <div class="mp-3-corner mp-3-c-bl"></div>
+        <div class="mp-3-corner mp-3-c-br"></div>
+        <div class="mp-3-info">
+          <div class="mp-3-couple">Ananya &amp; Rohan</div>
+          <div class="mp-3-details">UDAIPUR · FEB 2026 · GOLDEN HOUR</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TRENDING ALBUMS
+       ============================================================ -->
+  <section class="albums-section section" id="albums">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div>
+          <span class="section-tag">Real Weddings</span>
+          <h2 class="section-title">Our Wedding Albums</h2>
+          <p class="section-subtitle">Stories we've captured — each album a love letter in photographs.</p>
+        </div>
+        <a href="profile.html" class="btn btn-outline">Browse All Albums <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <div class="albums-masonry stagger-children" id="albumsGrid">
+        <div class="album-item">
+          <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=500&fit=crop&q=75" alt="Album 1" />
+          <div class="album-overlay">
+            <div class="album-info">
+              <div class="album-title">Rajat & Simran</div>
+              <div class="album-photographer"><i class="fa-solid fa-camera"></i> PK Clicks Team</div>
+            </div>
+          </div>
+        </div>
+        <div class="album-item">
+          <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&h=300&fit=crop&q=75" alt="Album 2" />
+          <div class="album-overlay">
+            <div class="album-info">
+              <div class="album-title">Aryan & Nisha</div>
+              <div class="album-photographer"><i class="fa-solid fa-camera"></i> PK Clicks Team</div>
+            </div>
+          </div>
+        </div>
+        <div class="album-item">
+          <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=600&fit=crop&q=75" alt="Album 3" />
+          <div class="album-overlay">
+            <div class="album-info">
+              <div class="album-title">Dev & Anjali</div>
+              <div class="album-photographer"><i class="fa-solid fa-camera"></i> PK Clicks Team</div>
+            </div>
+          </div>
+        </div>
+        <div class="album-item">
+          <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&h=400&fit=crop&q=75" alt="Album 4" />
+          <div class="album-overlay">
+            <div class="album-info">
+              <div class="album-title">Vivek & Pooja</div>
+              <div class="album-photographer"><i class="fa-solid fa-camera"></i> PK Clicks Team</div>
+            </div>
+          </div>
+        </div>
+        <div class="album-item">
+          <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=280&fit=crop&q=75" alt="Album 5" />
+          <div class="album-overlay">
+            <div class="album-info">
+              <div class="album-title">Rohit & Shilpa</div>
+              <div class="album-photographer"><i class="fa-solid fa-camera"></i> PK Clicks Team</div>
+            </div>
+          </div>
+        </div>
+        <div class="album-item">
+          <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=400&h=500&fit=crop&q=75" alt="Album 6" />
+          <div class="album-overlay">
+            <div class="album-info">
+              <div class="album-title">Abhishek & Nandini</div>
+              <div class="album-photographer"><i class="fa-solid fa-camera"></i> PK Clicks Team</div>
+            </div>
+          </div>
+        </div>
+        <div class="album-item">
+          <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=400&h=350&fit=crop&q=75" alt="Album 7" />
+          <div class="album-overlay">
+            <div class="album-info">
+              <div class="album-title">Harsh & Preethi</div>
+              <div class="album-photographer"><i class="fa-solid fa-camera"></i> PK Clicks Team</div>
+            </div>
+          </div>
+        </div>
+        <div class="album-item">
+          <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=400&h=450&fit=crop&q=75" alt="Album 8" />
+          <div class="album-overlay">
+            <div class="album-info">
+              <div class="album-title">Siddharth & Isha</div>
+              <div class="album-photographer"><i class="fa-solid fa-camera"></i> PK Clicks Team</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       VIDEO SHOWCASE
+       ============================================================ -->
+  <section class="video-section">
+    <div class="container">
+      <div class="text-center animate-on-scroll" style="margin-bottom:48px;">
+        <span class="section-tag">Cinematic Stories</span>
+        <h2 class="section-title" style="color:white;">Watch Real Wedding Films</h2>
+        <p class="section-subtitle" style="color:rgba(255,255,255,0.65);margin:0 auto;">Beautifully crafted cinematic wedding films that capture the emotion, culture, and love of your special day.</p>
+      </div>
+
+      <div class="video-showcase">
+        <div class="video-main" onclick="showToast('Opening cinematic player…', 'info')">
+          <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&q=75" alt="Featured film" class="video-main-thumb" />
+          <div class="video-play-btn">
+            <div class="play-circle"><i class="fa-solid fa-play"></i></div>
+          </div>
+          <div style="position:absolute;bottom:20px;left:20px;right:20px;">
+            <div style="color:white;font-family:var(--font-heading);font-size:1.3rem;margin-bottom:4px;">Rohan & Priya – A Love Story</div>
+            <div style="color:rgba(255,255,255,0.7);font-size:0.8rem;display:flex;gap:16px;">
+              <span><i class="fa-regular fa-clock"></i> 8:42</span>
+              <span><i class="fa-solid fa-location-dot"></i> Udaipur, Rajasthan</span>
+              <span><i class="fa-regular fa-eye"></i> 42K views</span>
+            </div>
+          </div>
+        </div>
+        <div class="video-side">
+          <div class="video-thumb" onclick="showToast('Opening film…', 'info')">
+            <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&q=75" alt="Film 2" />
+            <div class="video-thumb-overlay"><div class="play-sm"><i class="fa-solid fa-play"></i></div></div>
+            <div class="video-info">
+              <div class="video-title">Aarav & Diya – Beach Wedding</div>
+              <div class="video-meta"><i class="fa-regular fa-clock"></i> 6:15 · Goa</div>
+            </div>
+          </div>
+          <div class="video-thumb" onclick="showToast('Opening film…', 'info')">
+            <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&q=75" alt="Film 3" />
+            <div class="video-thumb-overlay"><div class="play-sm"><i class="fa-solid fa-play"></i></div></div>
+            <div class="video-info">
+              <div class="video-title">Nikhil & Kavya – Fort Wedding</div>
+              <div class="video-meta"><i class="fa-regular fa-clock"></i> 9:05 · Jaipur</div>
+            </div>
+          </div>
+          <div class="video-thumb" onclick="showToast('Opening film…', 'info')">
+            <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=600&q=75" alt="Film 4" />
+            <div class="video-thumb-overlay"><div class="play-sm"><i class="fa-solid fa-play"></i></div></div>
+            <div class="video-info">
+              <div class="video-title">Kunal & Deepa – Temple Ceremony</div>
+              <div class="video-meta"><i class="fa-regular fa-clock"></i> 7:30 · Varanasi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       HOW IT WORKS
+       ============================================================ -->
+  <section class="how-it-works section">
+    <div class="container">
+      <div class="text-center animate-on-scroll" style="margin-bottom:56px;">
+        <span class="section-tag">Simple Process</span>
+        <h2 class="section-title">How to Work With Us</h2>
+        <p class="section-subtitle">A simple, personal process from first conversation to final delivery.</p>
+      </div>
+
+      <div class="steps-grid stagger-children">
+        <div class="step-item">
+          <div class="step-icon">
+            <i class="fa-solid fa-envelope-open-text"></i>
+            <span class="step-number">1</span>
+          </div>
+          <div class="step-title">Get in Touch</div>
+          <div class="step-desc">Share your wedding date, venue, and vision. We'll check our availability and get back within 24 hours.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon">
+            <i class="fa-solid fa-mug-hot"></i>
+            <span class="step-number">2</span>
+          </div>
+          <div class="step-title">Meet the Team</div>
+          <div class="step-desc">A friendly call or coffee meeting to understand your story, style, and every detail that matters to you.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon">
+            <i class="fa-solid fa-file-signature"></i>
+            <span class="step-number">3</span>
+          </div>
+          <div class="step-title">Reserve Your Date</div>
+          <div class="step-desc">Choose your package, sign the agreement, and secure your date with a small advance payment.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon">
+            <i class="fa-solid fa-photo-film"></i>
+            <span class="step-number">4</span>
+          </div>
+          <div class="step-title">Relive Every Moment</div>
+          <div class="step-desc">We deliver your beautifully edited gallery and cinematic film — memories to treasure forever.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CINEMATIC QUOTE BANNER
+       ============================================================ -->
+  <section class="quote-banner animate-on-scroll">
+    <div class="quote-bg" id="quoteBg"></div>
+    <div class="quote-overlay-grad"></div>
+    <div class="quote-content">
+      <span class="quote-mark">"</span>
+      <p class="quote-text">Photography is the story I fail to put into words.<br>Every frame we capture is a sentence in the love story only you two understand.</p>
+      <div class="quote-deco-line"></div>
+      <span class="quote-author">— Rajesh Kumar &nbsp;·&nbsp; Founder &amp; Lead Photographer, PK Clicks</span>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MEET THE TEAM
+       ============================================================ -->
+  <section class="team-section section" id="team">
+    <div class="container">
+      <div class="text-center animate-on-scroll" style="margin-bottom:56px;">
+        <span class="section-tag">The People Behind the Lens</span>
+        <h2 class="section-title">Meet Our Team</h2>
+        <p class="section-subtitle">A close-knit family of creatives passionate about documenting love stories.</p>
+      </div>
+
+      <div class="team-grid stagger-children">
+        <div class="team-card">
+          <div class="team-photo">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=530&fit=crop&q=80" alt="Rajesh Kumar" />
+            <div class="team-photo-overlay">
+              <button class="team-social-btn" onclick="showToast('Instagram — @rajesh.lens', 'info')"><i class="fa-brands fa-instagram"></i></button>
+              <button class="team-social-btn" onclick="showToast('Opening portfolio…', 'info')"><i class="fa-solid fa-camera"></i></button>
+            </div>
+          </div>
+          <div class="team-name">Rajesh Kumar</div>
+          <div class="team-role">Lead Photographer & Founder</div>
+          <div class="team-bio">12 years capturing weddings across India. Known for cinematic candid frames and golden-hour portraits.</div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-photo">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=530&fit=crop&q=80" alt="Priya Sharma" />
+            <div class="team-photo-overlay">
+              <button class="team-social-btn" onclick="showToast('Instagram — @priya.frames', 'info')"><i class="fa-brands fa-instagram"></i></button>
+              <button class="team-social-btn" onclick="showToast('Opening portfolio…', 'info')"><i class="fa-solid fa-camera"></i></button>
+            </div>
+          </div>
+          <div class="team-name">Priya Sharma</div>
+          <div class="team-role">Senior Photographer</div>
+          <div class="team-bio">Specialist in bridal portraits and intimate pre-wedding stories. Award winner at WPA 2024.</div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-photo">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=530&fit=crop&q=80" alt="Arjun Mehta" />
+            <div class="team-photo-overlay">
+              <button class="team-social-btn" onclick="showToast('Instagram — @arjun.films', 'info')"><i class="fa-brands fa-instagram"></i></button>
+              <button class="team-social-btn" onclick="showToast('Opening portfolio…', 'info')"><i class="fa-solid fa-video"></i></button>
+            </div>
+          </div>
+          <div class="team-name">Arjun Mehta</div>
+          <div class="team-role">Cinematographer</div>
+          <div class="team-bio">Creates cinematic wedding films with aerial drone footage and emotional storytelling that moves hearts.</div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-photo">
+            <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=530&fit=crop&q=80" alt="Ananya Iyer" />
+            <div class="team-photo-overlay">
+              <button class="team-social-btn" onclick="showToast('Instagram — @ananya.captures', 'info')"><i class="fa-brands fa-instagram"></i></button>
+              <button class="team-social-btn" onclick="showToast('Opening portfolio…', 'info')"><i class="fa-solid fa-camera"></i></button>
+            </div>
+          </div>
+          <div class="team-name">Ananya Iyer</div>
+          <div class="team-role">Portrait & Maternity Specialist</div>
+          <div class="team-bio">Gentle storyteller with a gift for maternity, newborn, and family portraits — soft light, real emotion.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       INSTAGRAM FEED
+       ============================================================ -->
+  <section class="instagram-section section">
+    <div class="container">
+      <div class="text-center animate-on-scroll" style="margin-bottom:40px;">
+        <span class="section-tag">@pkclicks</span>
+        <h2 class="section-title">Behind the Scenes & Highlights</h2>
+        <p class="section-subtitle" style="color:rgba(255,255,255,0.6);margin:0 auto;">Follow our journey — candid moments, behind-the-scenes and fresh work from our latest weddings.</p>
+      </div>
+
+      <div class="instagram-grid">
+        <div class="insta-item"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=300&h=300&fit=crop&q=70" alt="insta 1" /><div class="insta-overlay"><i class="fa-brands fa-instagram"></i></div></div>
+        <div class="insta-item"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=300&h=300&fit=crop&q=70" alt="insta 2" /><div class="insta-overlay"><i class="fa-brands fa-instagram"></i></div></div>
+        <div class="insta-item"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=300&h=300&fit=crop&q=70" alt="insta 3" /><div class="insta-overlay"><i class="fa-brands fa-instagram"></i></div></div>
+        <div class="insta-item"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=300&h=300&fit=crop&q=70" alt="insta 4" /><div class="insta-overlay"><i class="fa-brands fa-instagram"></i></div></div>
+        <div class="insta-item"><img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=300&h=300&fit=crop&q=70" alt="insta 5" /><div class="insta-overlay"><i class="fa-brands fa-instagram"></i></div></div>
+        <div class="insta-item"><img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=300&h=300&fit=crop&q=70" alt="insta 6" /><div class="insta-overlay"><i class="fa-brands fa-instagram"></i></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TESTIMONIALS
+       ============================================================ -->
+  <section class="testimonials-section section">
+    <div class="container">
+      <div class="text-center animate-on-scroll" style="margin-bottom:48px;">
+        <span class="section-tag">Love Stories</span>
+        <h2 class="section-title">Happy Couples, Beautiful Memories</h2>
+      </div>
+
+      <div class="testimonials-grid stagger-children">
+        <div class="testimonial-card">
+          <div class="testimonial-rating">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <p class="testimonial-text">"The PK Clicks Team exceeded every expectation. Rajesh has an incredible eye — every frame feels like a painting. Our wedding album is something we'll pass down for generations."</p>
+          <div class="testimonial-author">
+            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=70" alt="Couple" />
+            <div>
+              <div class="author-name">Riya & Karan Malhotra</div>
+              <div class="author-event">Wedding in Mumbai · March 2026</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-rating">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <p class="testimonial-text">"Priya made us forget there was even a camera. She captured us completely naturally — laughing, dancing, crying with joy. The pre-wedding film by Arjun had us in tears!"</p>
+          <div class="testimonial-author">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=70" alt="Couple" />
+            <div>
+              <div class="author-name">Arjun & Swati Verma</div>
+              <div class="author-event">Pre-Wedding in Udaipur · Jan 2026</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-rating">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star-half-stroke"></i>
+          </div>
+          <p class="testimonial-text">"Ananya has such a warm, calming presence. She made me feel so comfortable and the maternity photos are absolutely ethereal. I cried when I saw the final gallery."</p>
+          <div class="testimonial-author">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&q=70" alt="Couple" />
+            <div>
+              <div class="author-name">Neha Gupta</div>
+              <div class="author-event">Maternity Shoot in Delhi · Feb 2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       BLOG / REAL WEDDING STORIES
+       ============================================================ -->
+  <section class="blog-section section" id="stories">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div>
+          <span class="section-tag">Real Weddings & Tips</span>
+          <h2 class="section-title">Wedding Stories & Inspiration</h2>
+        </div>
+        <button class="btn btn-outline">Read All Stories <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+
+      <div class="blog-grid stagger-children">
+        <div class="blog-card featured">
+          <div class="blog-media">
+            <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&q=75" alt="Featured story" />
+            <span class="blog-category">Real Wedding</span>
+          </div>
+          <div class="blog-body">
+            <h3 class="blog-title">Ananya & Rohan's Dreamy Rajasthan Destination Wedding</h3>
+            <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.7;margin:10px 0 16px;">A 3-day extravaganza set against the golden hues of Jaipur's finest palaces, captured by award-winning photographer Arjun Mehta…</p>
+            <div class="blog-meta">
+              <span>By Editorial Team</span>
+              <span class="dot"></span>
+              <span>12 min read</span>
+              <span class="dot"></span>
+              <span>May 2026</span>
+            </div>
+          </div>
+        </div>
+        <div class="blog-card">
+          <div class="blog-media">
+            <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&q=75" alt="Blog 2" />
+            <span class="blog-category">Tips</span>
+          </div>
+          <div class="blog-body">
+            <h3 class="blog-title">10 Questions to Ask Your Wedding Photographer Before Booking</h3>
+            <div class="blog-meta"><span>May 2026</span><span class="dot"></span><span>5 min read</span></div>
+          </div>
+        </div>
+        <div class="blog-card">
+          <div class="blog-media">
+            <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=400&q=75" alt="Blog 3" />
+            <span class="blog-category">Inspiration</span>
+          </div>
+          <div class="blog-body">
+            <h3 class="blog-title">Best Pre-Wedding Shoot Locations in India 2026</h3>
+            <div class="blog-meta"><span>April 2026</span><span class="dot"></span><span>7 min read</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       NEWSLETTER
+       ============================================================ -->
+  <section class="newsletter-section">
+    <div class="container">
+      <div class="newsletter-content">
+        <div class="newsletter-text">
+          <span class="section-tag" style="color:rgba(255,255,255,0.8);">Stay Inspired</span>
+          <h2 class="section-title">Stay Inspired With Our Stories</h2>
+          <p class="section-subtitle">New wedding films, behind-the-scenes reels, and love stories delivered to your inbox every week.</p>
+        </div>
+        <form class="newsletter-form-main" onsubmit="subscribeNewsletter(event)">
+          <input type="email" placeholder="Enter your email address" required />
+          <button type="submit" class="btn btn-dark">Subscribe <i class="fa-solid fa-arrow-right"></i></button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MEMORY TIMELINE PROMO SECTION
+       ============================================================ -->
+  <section style="background:linear-gradient(135deg,#0a0a0a 0%,#1a1108 50%,#0a0a0a 100%);padding:100px 0;overflow:hidden;position:relative;">
+    <!-- Animated orbs -->
+    <div style="position:absolute;top:-80px;left:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,0.08) 0%,transparent 70%);pointer-events:none;"></div>
+    <div style="position:absolute;bottom:-100px;right:-60px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(183,110,121,0.07) 0%,transparent 70%);pointer-events:none;"></div>
+    <!-- Thin gold grid lines -->
+    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;"></div>
+
+    <div class="container" style="position:relative;z-index:1;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;">
+
+        <!-- Left: text -->
+        <div class="animate-on-scroll">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Poppins',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;">
+            <span style="width:28px;height:1px;background:var(--gold);display:inline-block;"></span>
+            New Feature
+            <span style="width:28px;height:1px;background:var(--gold);display:inline-block;"></span>
+          </span>
+          <h2 style="font-family:'Cinzel',serif;font-size:clamp(2rem,4vw,3.2rem);color:#fff;line-height:1.15;margin-bottom:20px;">
+            Introducing<br>
+            <span style="background:linear-gradient(90deg,#C9A84C,#e8c96e,#C9A84C);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Memory Timeline</span>
+          </h2>
+          <p style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:rgba(255,255,255,0.65);line-height:1.8;margin-bottom:16px;">
+            AI-powered cinematic storytelling that transforms your wedding moments into an immersive digital legacy — a living, breathing memory vault that tells your love story forever.
+          </p>
+          <ul style="list-style:none;padding:0;margin:0 0 36px;display:flex;flex-direction:column;gap:12px;">
+            <li style="display:flex;align-items:center;gap:12px;font-family:'Poppins',sans-serif;font-size:0.88rem;color:rgba(255,255,255,0.75);">
+              <span style="width:28px;height:28px;border-radius:50%;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--gold);font-size:0.7rem;"></i></span>
+              AI-generated cinematic reels &amp; highlight videos
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;font-family:'Poppins',sans-serif;font-size:0.88rem;color:rgba(255,255,255,0.75);">
+              <span style="width:28px;height:28px;border-radius:50%;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-globe" style="color:var(--gold);font-size:0.7rem;"></i></span>
+              Personal couple website &amp; QR live gallery
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;font-family:'Poppins',sans-serif;font-size:0.88rem;color:rgba(255,255,255,0.75);">
+              <span style="width:28px;height:28px;border-radius:50%;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--gold);font-size:0.7rem;"></i></span>
+              Time Capsule — unlock memories on anniversaries
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;font-family:'Poppins',sans-serif;font-size:0.88rem;color:rgba(255,255,255,0.75);">
+              <span style="width:28px;height:28px;border-radius:50%;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-vr-cardboard" style="color:var(--gold);font-size:0.7rem;"></i></span>
+              360° Virtual Memory Room experience
+            </li>
+          </ul>
+          <a href="memory-timeline.html" style="display:inline-flex;align-items:center;gap:12px;background:linear-gradient(135deg,#C9A84C,#b8963e);color:#0a0a0a;font-family:'Poppins',sans-serif;font-size:0.88rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:16px 36px;border-radius:2px;text-decoration:none;transition:all 0.3s ease;box-shadow:0 8px 32px rgba(201,168,76,0.3);"
+            onmouseenter="this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(201,168,76,0.45)'"
+            onmouseleave="this.style.transform='translateY(0)';this.style.boxShadow='0 8px 32px rgba(201,168,76,0.3)'">
+            Explore Memory Timeline
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <!-- Right: visual mockup cards -->
+        <div class="animate-on-scroll" style="position:relative;height:420px;">
+          <!-- Main card -->
+          <div style="position:absolute;top:0;left:0;right:0;border-radius:12px;overflow:hidden;background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);border:1px solid rgba(201,168,76,0.2);box-shadow:0 24px 64px rgba(0,0,0,0.5);">
+            <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=700&q=80" alt="Cinematic wedding memory" style="width:100%;height:240px;object-fit:cover;display:block;opacity:0.85;" />
+            <!-- overlay gradient -->
+            <div style="position:absolute;top:0;left:0;right:0;height:240px;background:linear-gradient(to top,rgba(10,10,10,0.7) 0%,transparent 60%);"></div>
+            <!-- play button -->
+            <div style="position:absolute;top:100px;left:50%;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:rgba(201,168,76,0.9);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 12px rgba(201,168,76,0.15);">
+              <i class="fa-solid fa-play" style="color:#0a0a0a;font-size:1.2rem;margin-left:3px;"></i>
+            </div>
+            <!-- Timeline label -->
+            <div style="position:absolute;top:200px;left:20px;right:20px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--gold) 40%,rgba(255,255,255,0.15) 40%);border-radius:2px;"></div>
+                <span style="font-family:'Poppins',sans-serif;font-size:0.6rem;color:rgba(255,255,255,0.5);white-space:nowrap;">2:47 / 6:30</span>
+              </div>
+            </div>
+            <div style="padding:20px 24px 24px;">
+              <p style="font-family:'Cinzel',serif;font-size:1rem;color:#fff;margin:0 0 4px;">Priya &amp; Arjun</p>
+              <p style="font-family:'Poppins',sans-serif;font-size:0.72rem;color:rgba(201,168,76,0.8);margin:0;letter-spacing:2px;text-transform:uppercase;">Cinematic Highlight Reel · 2025</p>
+            </div>
+          </div>
+          <!-- Floating stat card 1 -->
+          <div style="position:absolute;bottom:0;left:-20px;background:rgba(10,10,10,0.85);backdrop-filter:blur(16px);border:1px solid rgba(201,168,76,0.25);border-radius:10px;padding:14px 20px;box-shadow:0 16px 40px rgba(0,0,0,0.4);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:1.4rem;">✨</span>
+              <div>
+                <div style="font-family:'Poppins',sans-serif;font-size:0.65rem;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:2px;">AI Score</div>
+                <div style="font-family:'Cinzel',serif;font-size:1.2rem;color:var(--gold);">98.4%</div>
+              </div>
+            </div>
+          </div>
+          <!-- Floating stat card 2 -->
+          <div style="position:absolute;bottom:20px;right:-10px;background:rgba(10,10,10,0.85);backdrop-filter:blur(16px);border:1px solid rgba(183,110,121,0.3);border-radius:10px;padding:14px 20px;box-shadow:0 16px 40px rgba(0,0,0,0.4);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:1.4rem;">🎬</span>
+              <div>
+                <div style="font-family:'Poppins',sans-serif;font-size:0.65rem;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:2px;">Memories</div>
+                <div style="font-family:'Cinzel',serif;font-size:1.2rem;color:#B76E79;">247 Moments</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CTA SECTION
+       ============================================================ -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content animate-on-scroll">
+        <span class="section-tag" style="color:var(--gold-light);">Your Date is Waiting</span>
+        <h2 class="section-title" id="contact">Let's Tell Your Story Together</h2>
+        <p class="section-subtitle">We only take a limited number of weddings each year to give every couple our full dedication. Check our availability today.</p>
+        <div class="cta-actions">
+          <a href="booking.html" class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-calendar-check"></i> Book Your Date
+          </a>
+          <a href="index.html#portfolio" class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,0.4);color:white;">
+            <i class="fa-solid fa-images"></i> View Portfolio
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <svg class="pk-logo-svg" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+              <rect x="18" y="38" width="104" height="80" rx="10" fill="none" stroke="#C9A84C" stroke-width="2.5"/>
+              <rect x="50" y="26" width="28" height="14" rx="5" fill="none" stroke="#C9A84C" stroke-width="2"/>
+              <circle cx="70" cy="78" r="26" fill="none" stroke="#C9A84C" stroke-width="2"/>
+              <circle cx="70" cy="78" r="16" fill="none" stroke="#C9A84C" stroke-width="1.5"/>
+              <circle cx="70" cy="78" r="7"  fill="#C9A84C" opacity="0.6"/>
+              <circle cx="61" cy="69" r="4"  fill="white" opacity="0.15"/>
+              <circle cx="106" cy="48" r="4" fill="#C9A84C" opacity="0.7"/>
+              <text x="140" y="82"  font-family="Georgia,Times New Roman,serif" font-size="52" font-weight="700" fill="white" letter-spacing="3">PK</text>
+              <text x="140" y="108" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="white" letter-spacing="7">CLICKS</text>
+              <line x1="140" y1="124" x2="158" y2="124" stroke="#C9A84C" stroke-width="1.2"/>
+              <text x="163" y="128" font-family="Arial,Helvetica,sans-serif" font-size="9.5" fill="#C9A84C" letter-spacing="4">PHOTOGRAPHY</text>
+              <line x1="283" y1="124" x2="302" y2="124" stroke="#C9A84C" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <p>A passionate photography & films team dedicated to capturing your most precious moments with cinematic artistry. Based in Mumbai, shooting pan-India.</p>
+          <div class="footer-social">
+            <button class="social-btn"><i class="fa-brands fa-instagram"></i></button>
+            <button class="social-btn"><i class="fa-brands fa-facebook"></i></button>
+            <button class="social-btn"><i class="fa-brands fa-youtube"></i></button>
+            <button class="social-btn"><i class="fa-brands fa-pinterest"></i></button>
+            <button class="social-btn"><i class="fa-brands fa-x-twitter"></i></button>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <div class="footer-links">
+            <a href="index.html#portfolio"><i class="fa-solid fa-angle-right"></i> Portfolio</a>
+            <a href="index.html#team"><i class="fa-solid fa-angle-right"></i> Our Team</a>
+            <a href="index.html#stories"><i class="fa-solid fa-angle-right"></i> Real Wedding Stories</a>
+            <a href="booking.html"><i class="fa-solid fa-angle-right"></i> Book Your Date</a>
+            <a href="profile.html"><i class="fa-solid fa-angle-right"></i> Full Gallery</a>
+            <a href="index.html#contact"><i class="fa-solid fa-angle-right"></i> Contact Us</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Our Services</h4>
+          <div class="footer-links">
+            <a href="index.html#services"><i class="fa-solid fa-angle-right"></i> Wedding Photography</a>
+            <a href="index.html#services"><i class="fa-solid fa-angle-right"></i> Pre-Wedding Shoots</a>
+            <a href="index.html#services"><i class="fa-solid fa-angle-right"></i> Engagement Sessions</a>
+            <a href="index.html#services"><i class="fa-solid fa-angle-right"></i> Cinematic Films</a>
+            <a href="index.html#services"><i class="fa-solid fa-angle-right"></i> Maternity & Newborn</a>
+            <a href="index.html#services"><i class="fa-solid fa-angle-right"></i> Traditional Photography</a>
+          </div>
+        </div>
+
+        <div class="footer-newsletter">
+          <h4>Newsletter</h4>
+          <p>Behind-the-scenes, new work, and wedding inspiration from our team.</p>
+          <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+            <input type="email" placeholder="Your email" required />
+            <button type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+          </form>
+          <div style="margin-top:20px;">
+            <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:10px;">DOWNLOAD APP</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <div style="padding:8px 14px;background:rgba(255,255,255,0.06);border-radius:8px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <i class="fa-brands fa-apple" style="font-size:1.2rem;color:white;"></i>
+                <div><div style="font-size:0.6rem;color:rgba(255,255,255,0.5);">Download on</div><div style="font-size:0.8rem;color:white;font-weight:600;">App Store</div></div>
+              </div>
+              <div style="padding:8px 14px;background:rgba(255,255,255,0.06);border-radius:8px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <i class="fa-brands fa-google-play" style="font-size:1.1rem;color:white;"></i>
+                <div><div style="font-size:0.6rem;color:rgba(255,255,255,0.5);">Get it on</div><div style="font-size:0.8rem;color:white;font-weight:600;">Google Play</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 PK Clicks Photography. All rights reserved.</span>
+        <div style="display:flex;gap:20px;">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Cookie Policy</a>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.75rem;">
+          <img src="https://flagcdn.com/16x12/in.png" alt="India" style="border-radius:2px;" />
+          India · EN · ₹ INR
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i></button>
+    <button class="lightbox-prev" onclick="lightboxPrev()"><i class="fa-solid fa-chevron-left"></i></button>
+    <img src="" alt="" class="lightbox-img" id="lightboxImg" />
+    <button class="lightbox-next" onclick="lightboxNext()"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    /* ============================================================
+       CAMERA SHUTTER SOUND — triggered by user click (browser policy)
+       ============================================================ */
+    function playShutterSound() {
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        var ctx = new AudioCtx();
+        var sr  = ctx.sampleRate;
+
+        function burst(delay, dur, hpFreq, gain) {
+          var len = Math.floor(sr * dur);
+          var buf = ctx.createBuffer(1, len, sr);
+          var d   = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) {
+            d[i] = (Math.random() * 2 - 1) * Math.exp(-(i / sr) / (dur * 0.25));
+          }
+          var src = ctx.createBufferSource();
+          src.buffer = buf;
+          var hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = hpFreq;
+          var g = ctx.createGain();
+          g.gain.value = gain;
+          src.connect(hp); hp.connect(g); g.connect(ctx.destination);
+          src.start(ctx.currentTime + delay);
+        }
+
+        ctx.resume().then(function () {
+          burst(0,    0.03,  3800, 1.3);  // sharp click (shutter open)
+          burst(0.04, 0.055, 1000, 0.55); // mirror slap thud
+          burst(0.13, 0.03,  3200, 1.0);  // shutter close click
+        });
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       INTRO SPLASH — dismissed on "Tap to Enter" click
+       ============================================================ */
+    (function () {
+      var splash = document.getElementById('introSplash');
+      var btn    = document.getElementById('introEnterBtn');
+      if (!splash) return;
+
+      function dismissSplash() {
+        // 1. Play shutter sound (works because this runs inside a user gesture)
+        playShutterSound();
+
+        // 2. Camera flash — bright white burst
+        var flash = document.getElementById('cameraFlash');
+        if (flash) {
+          flash.classList.remove('flash-go');
+          void flash.offsetWidth; // force reflow to restart animation
+          flash.classList.add('flash-go');
+        }
+
+        // 3. Fade out splash after the flash peaks (slight delay for drama)
+        setTimeout(function () {
+          splash.classList.add('fade-out');
+          setTimeout(function () {
+            splash.remove();
+            var hc = document.querySelector('.hero-content');
+            if (hc) hc.classList.add('hero-animate');
+          }, 900);
+        }, 80);
+      }
+
+      // Click the button
+      if (btn) btn.addEventListener('click', dismissSplash);
+
+      // Also allow clicking anywhere on the splash after 1.5s
+      setTimeout(function () {
+        if (splash) splash.style.cursor = 'pointer';
+        if (splash) splash.addEventListener('click', function handler(e) {
+          if (e.target === btn || btn.contains(e.target)) return; // btn handles itself
+          dismissSplash();
+          splash.removeEventListener('click', handler);
+        });
+      }, 1500);
+
+      // Focus-lock animation after 1.5s — box turns green, status shows AF ✓
+      setTimeout(function () {
+        var fa = document.getElementById('vfFocusArea');
+        var fs = document.getElementById('vfFocusStatus');
+        if (fa) fa.classList.add('locked');
+        if (fs) {
+          fs.classList.remove('vf-dots-anim');
+          fs.textContent = 'AF ✓';
+          fs.style.color = '#4CAF50';
+        }
+      }, 1500);
+
+      // Auto-dismiss after 8s if user doesn't click
+      setTimeout(function () {
+        if (document.getElementById('introSplash')) dismissSplash();
+      }, 8000);
+    })();
+
+    /* ============================================================
+       HERO VIDEO — fade static slider out once video starts playing
+       ============================================================ */
+    (function () {
+      var vid  = document.getElementById('heroVideoTag');
+      var hero = document.getElementById('hero');
+      if (!vid || !hero) return;
+
+      // When video starts playing, fade out the static slider
+      vid.addEventListener('playing', function () {
+        hero.classList.add('video-ready');
+      });
+
+      // Also try to force-play (needed on some mobile browsers)
+      vid.play().catch(function () {
+        // Autoplay blocked — slider stays visible as fallback, no error shown
+      });
+    })();
+
+    /* ============================================================
+       SCROLL PROGRESS BAR
+       ============================================================ */
+    (function () {
+      const bar = document.getElementById('scrollProgress');
+      if (!bar) return;
+      window.addEventListener('scroll', function () {
+        const scrolled = window.scrollY;
+        const total = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.width = (total > 0 ? (scrolled / total) * 100 : 0) + '%';
+      }, { passive: true });
+    })();
+
+    /* ============================================================
+       CUSTOM CURSOR
+       ============================================================ */
+    (function () {
+      const ring = document.getElementById('cursorRing');
+      const dot  = document.getElementById('cursorDot');
+      if (!ring || !dot || window.innerWidth <= 768) return;
+
+      let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+      let rx = mx, ry = my;
+
+      document.addEventListener('mousemove', function (e) {
+        mx = e.clientX; my = e.clientY;
+        dot.style.left = mx + 'px';
+        dot.style.top  = my + 'px';
+      });
+
+      (function tickRing() {
+        rx += (mx - rx) * 0.13;
+        ry += (my - ry) * 0.13;
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+        requestAnimationFrame(tickRing);
+      })();
+
+      document.querySelectorAll('a, button, .ph-item, .album-item, .team-card, .strip-item, .video-main, .video-thumb')
+        .forEach(function (el) {
+          el.addEventListener('mouseenter', function () { ring.classList.add('hovered'); });
+          el.addEventListener('mouseleave', function () { ring.classList.remove('hovered'); });
+        });
+    })();
+
+    /* ============================================================
+       BOKEH PARTICLES
+       ============================================================ */
+    (function () {
+      const container = document.getElementById('bokehContainer');
+      if (!container) return;
+      var colors = [
+        'rgba(201,168,76,0.4)',
+        'rgba(183,110,121,0.35)',
+        'rgba(255,255,255,0.12)',
+        'rgba(201,168,76,0.2)',
+        'rgba(232,201,122,0.3)'
+      ];
+      for (var i = 0; i < 20; i++) {
+        var b = document.createElement('div');
+        b.className = 'bokeh';
+        var size    = Math.random() * 90 + 15;
+        var color   = colors[Math.floor(Math.random() * colors.length)];
+        var left    = Math.random() * 100;
+        var dur     = Math.random() * 14 + 9;
+        var delay   = Math.random() * -18;
+        var blur    = size > 55 ? 10 : size > 30 ? 5 : 2;
+        b.style.cssText =
+          'width:' + size + 'px;height:' + size + 'px;' +
+          'left:' + left + '%;' +
+          'background:radial-gradient(circle,' + color + ' 0%,transparent 70%);' +
+          'animation-duration:' + dur + 's;' +
+          'animation-delay:' + delay + 's;' +
+          'filter:blur(' + blur + 'px);';
+        container.appendChild(b);
+      }
+    })();
+
+    /* ============================================================
+       SPARKLE TRAIL
+       ============================================================ */
+    (function () {
+      if (window.innerWidth <= 768) return;
+      var tick = 0;
+      document.addEventListener('mousemove', function (e) {
+        tick++;
+        if (tick % 5 !== 0) return;
+        var s = document.createElement('div');
+        var size = Math.random() * 5 + 3;
+        s.style.cssText =
+          'position:fixed;pointer-events:none;z-index:9997;border-radius:50%;' +
+          'width:' + size + 'px;height:' + size + 'px;' +
+          'left:' + e.clientX + 'px;top:' + e.clientY + 'px;' +
+          'background:' + (tick % 10 === 0 ? 'var(--rose-gold)' : 'var(--gold)') + ';' +
+          'transform:translate(-50%,-50%) scale(1);opacity:0.9;' +
+          'transition:transform 0.65s ease,opacity 0.65s ease;';
+        document.body.appendChild(s);
+        var angle = Math.random() * Math.PI * 2;
+        var dist  = Math.random() * 35 + 8;
+        requestAnimationFrame(function () {
+          s.style.transform =
+            'translate(calc(-50% + ' + (Math.cos(angle) * dist) + 'px),' +
+            'calc(-50% + ' + (Math.sin(angle) * dist) + 'px)) scale(0)';
+          s.style.opacity = '0';
+        });
+        setTimeout(function () { s.remove(); }, 680);
+      });
+    })();
+
+    /* ============================================================
+       BEFORE / AFTER SLIDER
+       ============================================================ */
+    (function () {
+      var wrap    = document.getElementById('baWrap');
+      var before  = document.getElementById('baBefore');
+      var divider = document.getElementById('baDivider');
+      if (!wrap || !before || !divider) return;
+
+      function setPos(clientX) {
+        var rect = wrap.getBoundingClientRect();
+        var pct  = Math.min(Math.max((clientX - rect.left) / rect.width * 100, 2), 98);
+        before.style.width  = pct + '%';
+        divider.style.left  = pct + '%';
+      }
+
+      var dragging = false;
+      wrap.addEventListener('mousedown',   function (e) { dragging = true; setPos(e.clientX); });
+      window.addEventListener('mousemove', function (e) { if (dragging) setPos(e.clientX); });
+      window.addEventListener('mouseup',   function ()  { dragging = false; });
+      wrap.addEventListener('touchstart',  function (e) { setPos(e.touches[0].clientX); }, { passive: true });
+      wrap.addEventListener('touchmove',   function (e) { setPos(e.touches[0].clientX); }, { passive: true });
+    })();
+
+    /* ============================================================
+       PARALLAX QUOTE BACKGROUND
+       ============================================================ */
+    (function () {
+      var bg = document.getElementById('quoteBg');
+      if (!bg || window.innerWidth <= 768) return;
+      window.addEventListener('scroll', function () {
+        var rect = bg.parentElement.getBoundingClientRect();
+        var pct  = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+        bg.style.transform = 'translateY(' + ((pct * 80) - 40) + 'px)';
+      }, { passive: true });
+    })();
+  </script>
+
+  <!-- WhatsApp Floating Button -->
+  <a href="https://wa.me/919960327960?text=Hi%2C%20I%27m%20interested%20in%20PK%20Clicks%20Photography%20services.%20Can%20you%20share%20more%20details%3F"
+     target="_blank" rel="noopener noreferrer"
+     id="whatsappBtn"
+     aria-label="Chat on WhatsApp"
+     style="
+       position:fixed;
+       bottom:90px;
+       right:32px;
+       z-index:900;
+       width:52px;
+       height:52px;
+       border-radius:50%;
+       background:#25D366;
+       display:flex;
+       align-items:center;
+       justify-content:center;
+       box-shadow:0 4px 20px rgba(37,211,102,0.45);
+       text-decoration:none;
+       transition:transform 0.3s ease, box-shadow 0.3s ease;
+     "
+     onmouseenter="this.style.transform='translateY(-4px) scale(1.08)';this.style.boxShadow='0 8px 28px rgba(37,211,102,0.6)'"
+     onmouseleave="this.style.transform='translateY(0) scale(1)';this.style.boxShadow='0 4px 20px rgba(37,211,102,0.45)'">
+    <i class="fa-brands fa-whatsapp" style="color:#fff;font-size:1.6rem;line-height:1;"></i>
+    <span style="
+      position:absolute;
+      top:-6px;right:-6px;
+      background:#C9A84C;
+      color:#fff;
+      font-size:0.48rem;
+      font-weight:700;
+      letter-spacing:0.5px;
+      padding:3px 5px;
+      border-radius:8px;
+      text-transform:uppercase;
+      white-space:nowrap;
+      font-family:'Poppins',sans-serif;
+      box-shadow:0 2px 6px rgba(0,0,0,0.2);
+    ">Chat</span>
+  </a>
+</body>
+</html>
+

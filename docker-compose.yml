@@ -1,0 +1,104 @@
+version: '3.9'
+
+services:
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: studio_postgres
+    environment:
+      POSTGRES_DB:       photostudio_db
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-studio_secret}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d photostudio_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - studio_net
+    restart: unless-stopped
+
+  # Spring Boot Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/Dockerfile.backend
+    container_name: studio_backend
+    environment:
+      DB_USERNAME:          postgres
+      DB_PASSWORD:          ${DB_PASSWORD:-studio_secret}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/photostudio_db
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+      JWT_SECRET:           ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      JWT_EXPIRATION:       86400000
+      CORS_ORIGINS:         http://localhost:4200,http://localhost:80
+      LOCAL_STORAGE_PATH:   /app/uploads
+      STORAGE_TYPE:         local
+      MAIL_HOST:            ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_USERNAME:        ${MAIL_USERNAME:-}
+      MAIL_PASSWORD:        ${MAIL_PASSWORD:-}
+    volumes:
+      - uploads_data:/app/uploads
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - studio_net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Angular Frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    container_name: studio_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - studio_net
+    restart: unless-stopped
+
+  # pgAdmin (optional — dev only)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: studio_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL:    admin@studio.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - studio_net
+    profiles:
+      - dev
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  uploads_data:
+    driver: local
+
+networks:
+  studio_net:
+    driver: bridge

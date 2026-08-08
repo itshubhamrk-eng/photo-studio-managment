@@ -1,0 +1,763 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Photographer – PK Clicks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    body { padding-top: 64px; background: var(--cream); }
+
+    .booking-page { padding: 60px 0 100px; }
+
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) { .booking-layout { grid-template-columns: 1fr; } }
+
+    .booking-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .order-summary {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 90px;
+    }
+
+    .summary-photographer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--cream);
+      margin-bottom: 20px;
+    }
+
+    .summary-photographer img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--champagne);
+    }
+
+    .summary-name { font-family: var(--font-heading); font-size: 1rem; font-weight: 600; }
+    .summary-loc { font-size: 0.78rem; color: var(--text-muted); }
+    .summary-rating { display: flex; align-items: center; gap: 4px; color: var(--gold); font-size: 0.78rem; }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .summary-line .label { color: var(--text-muted); }
+    .summary-line .val { font-weight: 600; color: var(--charcoal); }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-top: 2px solid var(--champagne);
+      margin-top: 12px;
+    }
+
+    .summary-total .label { font-size: 0.95rem; font-weight: 700; }
+    .summary-total .val { font-family: var(--font-heading); font-size: 1.3rem; color: var(--gold-dark); font-weight: 700; }
+
+    .advance-note {
+      background: var(--blush);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      color: var(--rose-gold);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Package selection cards */
+    .package-option {
+      border: 2px solid #E8E0D8;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .package-option:hover { border-color: var(--gold-light); }
+    .package-option.selected { border-color: var(--gold); background: linear-gradient(135deg, var(--ivory), var(--champagne)); }
+
+    .package-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .package-option-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .package-option-name { font-weight: 700; color: var(--charcoal); font-size: 1rem; }
+    .package-option-price { font-family: var(--font-heading); font-size: 1.1rem; color: var(--gold-dark); font-weight: 700; }
+
+    .package-option-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .feat-pill {
+      padding: 3px 10px;
+      background: var(--cream);
+      border-radius: 20px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .package-option.selected .feat-pill { background: rgba(201,168,76,0.1); color: var(--gold-dark); }
+
+    /* Mini calendar */
+    .mini-calendar {
+      background: var(--cream);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    /* Progress bar */
+    .booking-progress {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin-bottom: 40px;
+    }
+
+    .booking-progress::before {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 5%;
+      right: 5%;
+      height: 2px;
+      background: var(--champagne);
+      z-index: 0;
+    }
+
+    .bp-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 1;
+    }
+
+    .bp-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: white;
+      border: 2px solid #E8E0D8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .bp-step.active .bp-circle, .bp-step.done .bp-circle {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: white;
+    }
+
+    .bp-label { font-size: 0.72rem; color: var(--text-muted); }
+    .bp-step.active .bp-label { color: var(--gold-dark); font-weight: 600; }
+
+    /* Confirmation screen */
+    .confirmation {
+      text-align: center;
+      padding: 40px 20px;
+      display: none;
+    }
+
+    .confirmation.show { display: block; }
+
+    .confirm-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #4CAF50, #81C784);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 2rem;
+      color: white;
+    }
+
+    .confirm-code {
+      background: var(--champagne);
+      border-radius: var(--radius-md);
+      padding: 16px 24px;
+      display: inline-block;
+      margin: 16px 0;
+    }
+
+    .confirm-code .code {
+      font-family: monospace;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+      letter-spacing: 3px;
+    }
+
+    /* Payment methods */
+    .payment-methods { display: flex; flex-direction: column; gap: 10px; }
+
+    .payment-method {
+      border: 2px solid #E8E0D8;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .payment-method:hover { border-color: var(--gold-light); }
+    .payment-method.selected { border-color: var(--gold); background: var(--ivory); }
+
+    .payment-method input[type="radio"] { accent-color: var(--gold); }
+
+    .payment-icon {
+      width: 40px;
+      height: 28px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .payment-method-label { font-weight: 600; font-size: 0.88rem; }
+    .payment-method-sub { font-size: 0.75rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon" style="background:linear-gradient(135deg,var(--gold),var(--rose-gold));width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;"><i class="fa-solid fa-camera"></i></div>
+        <div class="logo-text">
+          <span class="logo-name" style="color:var(--charcoal);">PK Clicks</span>
+          <span class="logo-tagline">Photography Marketplace</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="photographers.html">Photographers</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="profile.html" class="btn btn-outline btn-sm" style="border-color:var(--gold);color:var(--gold);">
+          <i class="fa-solid fa-arrow-left"></i> Back to Profile
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Hero -->
+  <div style="background:linear-gradient(135deg,var(--charcoal),#3D2B1F);padding:50px 0 30px;position:relative;overflow:hidden;">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html" style="color:rgba(255,255,255,0.6);">Home</a>
+        <span class="sep" style="color:rgba(255,255,255,0.3);"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem;"></i></span>
+        <a href="photographers.html" style="color:rgba(255,255,255,0.6);">Photographers</a>
+        <span class="sep" style="color:rgba(255,255,255,0.3);"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem;"></i></span>
+        <a href="profile.html" style="color:rgba(255,255,255,0.6);">Rajesh Kumar</a>
+        <span class="sep" style="color:rgba(255,255,255,0.3);"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem;"></i></span>
+        <span style="color:var(--gold);">Book Now</span>
+      </div>
+      <h1 style="font-family:var(--font-heading);font-size:2rem;color:white;margin-top:8px;">Book Your Photographer</h1>
+      <p style="color:rgba(255,255,255,0.65);font-size:0.9rem;margin-top:4px;">Secure your date with a 25% advance payment</p>
+    </div>
+  </div>
+
+  <!-- Booking Page -->
+  <main class="booking-page">
+    <div class="container">
+      <div class="booking-layout">
+
+        <!-- Left: Form -->
+        <div>
+          <!-- Progress -->
+          <div class="booking-progress">
+            <div class="bp-step active" id="step1">
+              <div class="bp-circle">1</div>
+              <div class="bp-label">Details</div>
+            </div>
+            <div class="bp-step" id="step2">
+              <div class="bp-circle">2</div>
+              <div class="bp-label">Package</div>
+            </div>
+            <div class="bp-step" id="step3">
+              <div class="bp-circle">3</div>
+              <div class="bp-label">Date</div>
+            </div>
+            <div class="bp-step" id="step4">
+              <div class="bp-circle">4</div>
+              <div class="bp-label">Payment</div>
+            </div>
+            <div class="bp-step" id="step5">
+              <div class="bp-circle"><i class="fa-solid fa-check"></i></div>
+              <div class="bp-label">Confirm</div>
+            </div>
+          </div>
+
+          <!-- Panel 1: Details -->
+          <div class="booking-card" id="panel1">
+            <h3 style="font-family:var(--font-heading);font-size:1.3rem;margin-bottom:6px;">Event Details</h3>
+            <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:28px;">Tell us about your event so we can prepare the perfect experience.</p>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Your Full Name *</label>
+                <input class="form-input" type="text" placeholder="e.g. Riya Malhotra" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Partner's Name</label>
+                <input class="form-input" type="text" placeholder="e.g. Karan Malhotra" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number *</label>
+                <input class="form-input" type="tel" placeholder="+91 98765 43210" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address *</label>
+                <input class="form-input" type="email" placeholder="your@email.com" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Event Type *</label>
+                <select class="form-select">
+                  <option value="">Select Event</option>
+                  <option>Wedding</option>
+                  <option>Pre-Wedding Shoot</option>
+                  <option>Engagement</option>
+                  <option>Maternity</option>
+                  <option>Birthday</option>
+                  <option>Reception</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Event City *</label>
+                <select class="form-select">
+                  <option value="">Select City</option>
+                  <option>Mumbai</option><option>Delhi</option><option>Bangalore</option>
+                  <option>Chennai</option><option>Jaipur</option><option>Goa</option>
+                  <option>Udaipur</option><option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Venue / Location</label>
+                <input class="form-input" type="text" placeholder="Hotel / Venue name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Expected Guests</label>
+                <select class="form-select">
+                  <option>Under 50</option>
+                  <option>50–100</option>
+                  <option>100–300</option>
+                  <option>300–500</option>
+                  <option>500+</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label class="form-label">Special Requests / Notes</label>
+                <textarea class="form-textarea" placeholder="Describe your vision, style preferences, must-have shots…" style="min-height:100px;"></textarea>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:24px;">
+              <button class="btn btn-primary btn-lg" onclick="nextStep(1)">
+                Continue <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel 2: Package -->
+          <div class="booking-card" id="panel2" style="display:none;">
+            <h3 style="font-family:var(--font-heading);font-size:1.3rem;margin-bottom:6px;">Choose Package</h3>
+            <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:28px;">Select the photography package that suits your event.</p>
+
+            <div class="package-option" onclick="selectPackage(this, 'Silver', 45000)" id="pkg-silver">
+              <input type="radio" name="package" value="silver" />
+              <div class="package-option-header">
+                <div class="package-option-name">Silver Package</div>
+                <div class="package-option-price">₹45,000</div>
+              </div>
+              <div class="package-option-features">
+                <span class="feat-pill">8 hrs</span>
+                <span class="feat-pill">1 Photographer</span>
+                <span class="feat-pill">300+ Photos</span>
+                <span class="feat-pill">Online Gallery</span>
+              </div>
+            </div>
+
+            <div class="package-option selected" onclick="selectPackage(this, 'Gold', 75000)" id="pkg-gold">
+              <input type="radio" name="package" value="gold" checked />
+              <div style="position:absolute;top:-1px;right:16px;">
+                <span class="badge badge-gold" style="border-radius:0 0 6px 6px;"><i class="fa-solid fa-star"></i> Most Popular</span>
+              </div>
+              <div class="package-option-header">
+                <div class="package-option-name">Gold Package</div>
+                <div class="package-option-price">₹75,000</div>
+              </div>
+              <div class="package-option-features">
+                <span class="feat-pill">Full Day</span>
+                <span class="feat-pill">2 Photographers</span>
+                <span class="feat-pill">600+ Photos</span>
+                <span class="feat-pill">Highlight Reel</span>
+                <span class="feat-pill">1 Album</span>
+              </div>
+            </div>
+
+            <div class="package-option" onclick="selectPackage(this, 'Platinum', 150000)" id="pkg-platinum">
+              <input type="radio" name="package" value="platinum" />
+              <div class="package-option-header">
+                <div class="package-option-name">Platinum Package</div>
+                <div class="package-option-price">₹1,50,000</div>
+              </div>
+              <div class="package-option-features">
+                <span class="feat-pill">2 Days</span>
+                <span class="feat-pill">3 Photographers</span>
+                <span class="feat-pill">1000+ Photos</span>
+                <span class="feat-pill">Full Film</span>
+                <span class="feat-pill">Drone</span>
+                <span class="feat-pill">Pre-Wedding Included</span>
+              </div>
+            </div>
+
+            <div class="package-option" onclick="selectPackage(this, 'Custom', 0)" id="pkg-custom">
+              <input type="radio" name="package" value="custom" />
+              <div class="package-option-header">
+                <div class="package-option-name">Custom Quote</div>
+                <div class="package-option-price" style="color:var(--text-muted);">On Request</div>
+              </div>
+              <div class="package-option-features">
+                <span class="feat-pill">Tailored to your needs</span>
+                <span class="feat-pill">Any duration</span>
+                <span class="feat-pill">Flexible add-ons</span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;justify-content:space-between;margin-top:24px;">
+              <button class="btn btn-outline" onclick="prevStep(2)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+              <button class="btn btn-primary btn-lg" onclick="nextStep(2)">Continue <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+          </div>
+
+          <!-- Panel 3: Date -->
+          <div class="booking-card" id="panel3" style="display:none;">
+            <h3 style="font-family:var(--font-heading);font-size:1.3rem;margin-bottom:6px;">Select Date</h3>
+            <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:28px;">Pick your event date. Greyed dates are already booked.</p>
+            <div class="date-picker-grid">
+              <div>
+                <div class="mini-calendar">
+                  <div class="calendar-header">
+                    <button class="calendar-nav" onclick="prevMonth()"><i class="fa-solid fa-chevron-left"></i></button>
+                    <div class="calendar-month" id="calendarMonth">June 2026</div>
+                    <button class="calendar-nav" onclick="nextMonth()"><i class="fa-solid fa-chevron-right"></i></button>
+                  </div>
+                  <div class="calendar-grid" id="calendarGrid">
+                    <!-- Days rendered by JS -->
+                  </div>
+                </div>
+                <div style="display:flex;gap:16px;margin-top:12px;font-size:0.75rem;color:var(--text-muted);">
+                  <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;background:var(--gold);border-radius:50%;display:inline-block;"></span> Selected</span>
+                  <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;background:var(--blush);border-radius:50%;display:inline-block;"></span> Today</span>
+                  <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;background:#EEE;border-radius:50%;display:inline-block;"></span> Booked</span>
+                </div>
+              </div>
+              <div>
+                <div style="background:white;border:1.5px solid #E8E0D8;border-radius:var(--radius-md);padding:20px;margin-bottom:16px;">
+                  <h4 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">Event Duration</h4>
+                  <select class="form-select" style="margin-bottom:10px;">
+                    <option>Single Day</option>
+                    <option>2 Days (Wedding + Reception)</option>
+                    <option>3 Days (Full Wedding Celebration)</option>
+                  </select>
+                  <h4 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;margin-top:16px;">Event Time</h4>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div>
+                      <label class="form-label">Start Time</label>
+                      <input class="form-input" type="time" value="08:00" />
+                    </div>
+                    <div>
+                      <label class="form-label">End Time</label>
+                      <input class="form-input" type="time" value="20:00" />
+                    </div>
+                  </div>
+                </div>
+                <div style="background:var(--champagne);border-radius:var(--radius-md);padding:16px;font-size:0.82rem;color:var(--gold-dark);">
+                  <i class="fa-solid fa-circle-info"></i> <strong>Peak Season Dates:</strong> Nov–Feb attract higher demand. Book at least 6 months in advance for winter weddings.
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;justify-content:space-between;margin-top:24px;">
+              <button class="btn btn-outline" onclick="prevStep(3)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+              <button class="btn btn-primary btn-lg" onclick="nextStep(3)">Continue <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+          </div>
+
+          <!-- Panel 4: Payment -->
+          <div class="booking-card" id="panel4" style="display:none;">
+            <h3 style="font-family:var(--font-heading);font-size:1.3rem;margin-bottom:6px;">Advance Payment</h3>
+            <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:28px;">Pay 25% advance to secure your booking. Balance due on event day.</p>
+
+            <div style="background:var(--cream);border-radius:var(--radius-md);padding:20px;margin-bottom:24px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:8px;">
+                <span>Package:</span><strong>Gold Package</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:8px;">
+                <span>Total Amount:</span><strong>₹75,000</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:8px;">
+                <span>Advance (25%):</span><strong style="color:var(--gold-dark);">₹18,750</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+                <span>Balance on event day:</span><span>₹56,250</span>
+              </div>
+            </div>
+
+            <h4 style="font-size:0.9rem;font-weight:700;margin-bottom:14px;">Select Payment Method</h4>
+            <div class="payment-methods">
+              <div class="payment-method selected" onclick="selectPayment(this)">
+                <input type="radio" name="payment" checked />
+                <div class="payment-icon" style="background:#5C2D91;color:white;font-size:0.7rem;font-weight:700;padding:0 6px;">UPI</div>
+                <div><div class="payment-method-label">UPI Payment</div><div class="payment-method-sub">PhonePe, GPay, Paytm, BHIM</div></div>
+              </div>
+              <div class="payment-method" onclick="selectPayment(this)">
+                <input type="radio" name="payment" />
+                <div class="payment-icon" style="background:linear-gradient(135deg,#FF5722,#FF9800);color:white;"><i class="fa-solid fa-credit-card"></i></div>
+                <div><div class="payment-method-label">Credit / Debit Card</div><div class="payment-method-sub">Visa, Mastercard, RuPay</div></div>
+              </div>
+              <div class="payment-method" onclick="selectPayment(this)">
+                <input type="radio" name="payment" />
+                <div class="payment-icon" style="background:#003087;color:white;font-size:0.7rem;font-weight:700;">PP</div>
+                <div><div class="payment-method-label">Net Banking</div><div class="payment-method-sub">All major Indian banks</div></div>
+              </div>
+              <div class="payment-method" onclick="selectPayment(this)">
+                <input type="radio" name="payment" />
+                <div class="payment-icon" style="background:#00a2ee;color:white;font-size:0.7rem;font-weight:700;">EMI</div>
+                <div><div class="payment-method-label">EMI / No Cost EMI</div><div class="payment-method-sub">3–12 months, zero interest</div></div>
+              </div>
+            </div>
+
+            <div style="background:var(--cream);border-radius:var(--radius-sm);padding:14px;margin-top:16px;display:flex;gap:8px;align-items:center;font-size:0.78rem;color:var(--text-muted);">
+              <i class="fa-solid fa-lock" style="color:var(--gold);"></i>
+              Your payment is 100% secured with 256-bit SSL encryption via Razorpay.
+            </div>
+
+            <div style="display:flex;gap:12px;justify-content:space-between;margin-top:24px;">
+              <button class="btn btn-outline" onclick="prevStep(4)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+              <button class="btn btn-primary btn-lg" onclick="completeBooking()">
+                <i class="fa-solid fa-lock"></i> Pay ₹18,750 Securely
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel 5: Confirmation -->
+          <div class="booking-card confirmation" id="panel5">
+            <div class="confirm-icon"><i class="fa-solid fa-check"></i></div>
+            <h2 style="font-family:var(--font-heading);font-size:1.8rem;color:var(--charcoal);margin-bottom:8px;">Booking Confirmed!</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:16px;">Your advance payment was successful. Rajesh Kumar has been notified.</p>
+            <div class="confirm-code">
+              <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;">BOOKING ID</div>
+              <div class="code">WL-2026-84721</div>
+            </div>
+            <p style="font-size:0.83rem;color:var(--text-muted);max-width:400px;margin:16px auto 28px;">A confirmation email and WhatsApp message has been sent to your registered details. Rajesh will contact you within 24 hours.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+              <a href="index.html" class="btn btn-outline">Back to Home</a>
+              <button class="btn btn-primary" onclick="showToast('Opening WhatsApp…', 'info')">
+                <i class="fa-brands fa-whatsapp"></i> Message Photographer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Order Summary -->
+        <div class="order-summary">
+          <h4 style="font-size:0.9rem;font-weight:700;margin-bottom:16px;color:var(--charcoal);">Order Summary</h4>
+
+          <div class="summary-photographer">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80" alt="Rajesh Kumar" />
+            <div>
+              <div class="summary-name">Rajesh Kumar</div>
+              <div class="summary-loc"><i class="fa-solid fa-location-dot" style="color:var(--gold);"></i> Mumbai, Maharashtra</div>
+              <div class="summary-rating">
+                <i class="fa-solid fa-star"></i> 5.0 (312 reviews)
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-line">
+            <span class="label">Package</span>
+            <span class="val" id="summaryPackage">Gold Package</span>
+          </div>
+          <div class="summary-line">
+            <span class="label">Date</span>
+            <span class="val" id="summaryDate">Not selected</span>
+          </div>
+          <div class="summary-line">
+            <span class="label">Duration</span>
+            <span class="val">Full Day (12 hrs)</span>
+          </div>
+          <div class="summary-line">
+            <span class="label">Photographers</span>
+            <span class="val">2</span>
+          </div>
+
+          <div class="summary-total">
+            <span class="label">Package Total</span>
+            <span class="val" id="summaryTotal">₹75,000</span>
+          </div>
+
+          <div class="summary-line" style="background:var(--cream);padding:12px;border-radius:var(--radius-sm);">
+            <span class="label"><strong>Advance Due (25%)</strong></span>
+            <span class="val" style="color:var(--gold-dark);" id="summaryAdvance"><strong>₹18,750</strong></span>
+          </div>
+
+          <div class="advance-note">
+            <i class="fa-solid fa-circle-info"></i>
+            Balance of <strong>₹56,250</strong> is payable on the event day.
+          </div>
+
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--cream);">
+            <div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">
+              <i class="fa-solid fa-shield-halved" style="color:#4CAF50;"></i> Free cancellation up to 30 days before event
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-muted);">
+              <i class="fa-solid fa-headset" style="color:var(--gold);"></i> 24/7 customer support available
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/main.js"></script>
+  <script>
+    let currentStep = 1;
+    let selectedPkg = 'Gold';
+    let selectedPrice = 75000;
+
+    function nextStep(step) {
+      document.getElementById('panel' + step).style.display = 'none';
+      const next = step + 1;
+      document.getElementById('panel' + next).style.display = 'block';
+      document.getElementById('step' + step).classList.add('done');
+      document.getElementById('step' + step).classList.remove('active');
+      document.getElementById('step' + next).classList.add('active');
+      currentStep = next;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStep(step) {
+      document.getElementById('panel' + step).style.display = 'none';
+      const prev = step - 1;
+      document.getElementById('panel' + prev).style.display = 'block';
+      document.getElementById('step' + step).classList.remove('active');
+      document.getElementById('step' + prev).classList.add('active');
+      document.getElementById('step' + prev).classList.remove('done');
+      currentStep = prev;
+    }
+
+    function selectPackage(el, name, price) {
+      document.querySelectorAll('.package-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedPkg = name;
+      selectedPrice = price;
+      const advance = Math.round(price * 0.25);
+      document.getElementById('summaryPackage').textContent = name + ' Package';
+      document.getElementById('summaryTotal').textContent = price ? '₹' + price.toLocaleString('en-IN') : 'Custom';
+      document.getElementById('summaryAdvance').innerHTML = '<strong>' + (price ? '₹' + advance.toLocaleString('en-IN') : 'TBD') + '</strong>';
+    }
+
+    function selectPayment(el) {
+      document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function completeBooking() {
+      document.getElementById('panel4').style.display = 'none';
+      const conf = document.getElementById('panel5');
+      conf.classList.add('show');
+      document.getElementById('step4').classList.add('done');
+      document.getElementById('step4').classList.remove('active');
+      document.getElementById('step5').classList.add('active');
+      showToast('Booking confirmed! 🎉', 'success');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Render calendar
+    function renderCalendar() {
+      const booked = [3, 10, 15, 22, 28];
+      const grid = document.getElementById('calendarGrid');
+      if (!grid) return;
+      const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+      grid.innerHTML = days.map(d => `<div class="calendar-day-label">${d}</div>`).join('');
+      for (let i = 0; i < 3; i++) grid.innerHTML += '<div></div>';
+      for (let d = 1; d <= 30; d++) {
+        const isBooked = booked.includes(d);
+        const isToday = d === 1;
+        let cls = 'calendar-day';
+        if (isBooked) cls += ' disabled';
+        else if (isToday) cls += ' today';
+        grid.innerHTML += `<div class="${cls}" ${!isBooked ? `onclick="selectDate(${d})"` : ''}>${d}</div>`;
+      }
+    }
+
+    function selectDate(d) {
+      document.querySelectorAll('.calendar-day.selected').forEach(el => el.classList.remove('selected'));
+      event.target.classList.add('selected');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      document.getElementById('summaryDate').textContent = d + ' Jun 2026';
+    }
+
+    function prevMonth() { showToast('Previous month', 'info'); }
+    function nextMonth() { showToast('Next month', 'info'); }
+
+    document.addEventListener('DOMContentLoaded', renderCalendar);
+  </script>
+</body>
+</html>
+

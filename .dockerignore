@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/.angular
+backend/target
+.git
+docs
+website
+*.md

@@ -1,0 +1,555 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Wedding Photographers – PK Clicks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    /* AI Recommendation Panel */
+    .ai-panel {
+      background: linear-gradient(135deg, #1A1A2E, #16213E);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .ai-panel-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--gold), var(--rose-gold));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      color: white;
+      flex-shrink: 0;
+    }
+    .ai-panel-text { flex: 1; min-width: 200px; }
+    .ai-panel-text h3 { font-size: 1rem; font-weight: 700; color: white; margin-bottom: 4px; }
+    .ai-panel-text p { font-size: 0.82rem; color: rgba(255,255,255,0.65); }
+
+    /* Load More button */
+    .load-more-wrap { text-align: center; margin-top: 40px; }
+
+    /* Map toggle */
+    .map-view {
+      display: none;
+      height: 500px;
+      background: linear-gradient(135deg, var(--cream), var(--champagne));
+      border-radius: var(--radius-lg);
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--text-muted);
+      flex-direction: column;
+      gap: 16px;
+    }
+    .map-view.show { display: flex; }
+    .map-view i { font-size: 3rem; color: var(--gold); }
+
+    /* Active filters */
+    .active-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+    }
+    .filter-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--champagne);
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--gold-dark);
+    }
+    .filter-chip button {
+      background: none;
+      border: none;
+      color: var(--gold-dark);
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 0;
+    }
+    .clear-all {
+      font-size: 0.78rem;
+      color: var(--rose-gold);
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    /* Price slider */
+    .price-track {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .price-track input { accent-color: var(--gold); }
+    .price-val { font-size: 0.8rem; font-weight: 600; color: var(--gold-dark); min-width: 60px; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar (scrolled by default on inner page) -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon" style="background:linear-gradient(135deg,var(--gold),var(--rose-gold));width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;"><i class="fa-solid fa-camera"></i></div>
+        <div class="logo-text">
+          <span class="logo-name" style="color:var(--charcoal);">PK Clicks</span>
+          <span class="logo-tagline">Photography Marketplace</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="photographers.html" class="active">Photographers</a></li>
+        <li><a href="index.html#albums">Albums</a></li>
+        <li><a href="index.html#stories">Stories</a></li>
+        <li><a href="admin/index.html">Admin</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="#" class="nav-wishlist" style="background:var(--cream);color:var(--charcoal);">
+          <i class="fa-regular fa-heart"></i>
+          <span class="badge-count">3</span>
+        </a>
+        <a href="booking.html" class="btn btn-primary btn-sm">Book Now</a>
+        <button class="hamburger" id="hamburger" style="display:none;"><span style="background:var(--charcoal);"></span><span style="background:var(--charcoal);"></span><span style="background:var(--charcoal);"></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Hero -->
+  <div class="page-hero">
+    <div class="container page-hero-content">
+      <div class="breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="sep"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem;"></i></span>
+        <span class="current">Photographers</span>
+      </div>
+      <span class="section-tag">Discover & Book</span>
+      <h1 class="section-title">Find Your Perfect Photographer</h1>
+      <p class="section-subtitle">Browse 2,400+ verified wedding photographers across India. Filter by city, style, and budget.</p>
+    </div>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="container">
+      <div class="filters-container">
+        <div class="filters-left">
+          <select class="filter-select" id="filterCity" onchange="applyFilters()">
+            <option value="">All Cities</option>
+            <option>Mumbai</option><option>Delhi</option><option>Bangalore</option>
+            <option>Chennai</option><option>Kolkata</option><option>Hyderabad</option>
+            <option>Pune</option><option>Jaipur</option><option>Ahmedabad</option>
+          </select>
+          <select class="filter-select" id="filterService" onchange="applyFilters()">
+            <option value="">All Services</option>
+            <option>Wedding Photography</option>
+            <option>Pre-Wedding Shoot</option>
+            <option>Engagement Photography</option>
+            <option>Maternity Shoot</option>
+            <option>Birthday Events</option>
+            <option>Cinematic Videography</option>
+          </select>
+          <select class="filter-select" id="filterRating" onchange="applyFilters()">
+            <option value="">Any Rating</option>
+            <option value="5">5 Stars</option>
+            <option value="4">4+ Stars</option>
+            <option value="3">3+ Stars</option>
+          </select>
+          <div class="filter-range">
+            <i class="fa-solid fa-indian-rupee-sign" style="color:var(--gold);font-size:0.85rem;"></i>
+            <div class="price-track">
+              <input type="range" min="5000" max="300000" step="5000" value="300000" id="priceRange" oninput="updatePrice(this)" />
+              <span class="price-val" id="priceVal">Any</span>
+            </div>
+          </div>
+          <select class="filter-select" id="filterStyle" onchange="applyFilters()">
+            <option value="">Any Style</option>
+            <option>Candid</option>
+            <option>Traditional</option>
+            <option>Editorial</option>
+            <option>Documentary</option>
+            <option>Fine Art</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span class="results-count"><strong id="resultsCount">24</strong> photographers found</span>
+          <div class="sort-group">
+            <span class="sort-label">Sort:</span>
+            <select class="filter-select" id="sortSelect" onchange="applySorting()">
+              <option value="popular">Most Popular</option>
+              <option value="rating">Highest Rated</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
+          <div class="view-toggle">
+            <button class="view-btn active" id="gridViewBtn" onclick="switchView('grid')"><i class="fa-solid fa-grip"></i></button>
+            <button class="view-btn" id="listViewBtn" onclick="switchView('list')"><i class="fa-solid fa-list"></i></button>
+            <button class="view-btn" id="mapViewBtn" onclick="switchView('map')"><i class="fa-solid fa-map-location-dot"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active filters -->
+      <div class="active-filters" id="activeFilters" style="display:none;">
+        <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">Active filters:</span>
+        <div id="filterChips"></div>
+        <span class="clear-all" onclick="clearAllFilters()">Clear all</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <section class="section" style="padding:40px 0 80px;">
+    <div class="container">
+
+      <!-- AI Recommendation Panel -->
+      <div class="ai-panel animate-on-scroll">
+        <div class="ai-panel-icon"><i class="fa-solid fa-robot"></i></div>
+        <div class="ai-panel-text">
+          <h3>AI-Powered Recommendation</h3>
+          <p>Tell us about your wedding date, location, and style preference and our AI will suggest the best-matched photographers for you.</p>
+        </div>
+        <button class="btn btn-primary" onclick="showAIPanel()">
+          <i class="fa-solid fa-sparkles"></i> Get AI Recommendations
+        </button>
+      </div>
+
+      <!-- Grid / List / Map Views -->
+      <div id="gridView">
+        <div class="photographers-grid stagger-children" id="photographersGrid">
+
+          <!-- Photographer cards (12 total) -->
+          <div class="photographer-card" onclick="window.location='profile.html'">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&q=75" alt="" />
+              <div class="card-overlay"></div>
+              <div class="card-overlay-actions">
+                <a href="profile.html" class="btn btn-white btn-sm" onclick="event.stopPropagation()">Portfolio</a>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+              <div class="card-badge-top">
+                <span class="badge badge-gold"><i class="fa-solid fa-crown"></i> Top Rated</span>
+              </div>
+              <button class="card-wishlist" onclick="toggleWishlist(this, event)"><i class="fa-regular fa-heart"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="card-profile">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=70" alt="" class="card-avatar" />
+                <div><div class="card-name">Rajesh Kumar</div><div class="card-location"><i class="fa-solid fa-location-dot"></i> Mumbai</div></div>
+              </div>
+              <div class="card-rating">
+                <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <span style="font-weight:700;font-size:0.88rem;">5.0</span><span class="rating-count">(312)</span>
+              </div>
+              <div class="card-tags"><span class="card-tag">Wedding</span><span class="card-tag">Cinematic</span></div>
+              <div class="card-footer">
+                <div class="card-price"><span class="price-label">From</span><span class="price-value">₹45,000</span></div>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="photographer-card" onclick="window.location='profile.html'">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&q=75" alt="" />
+              <div class="card-overlay"></div>
+              <div class="card-overlay-actions">
+                <a href="profile.html" class="btn btn-white btn-sm" onclick="event.stopPropagation()">Portfolio</a>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+              <div class="card-badge-top"><span class="badge badge-green"><i class="fa-solid fa-check-circle"></i> Verified</span></div>
+              <button class="card-wishlist" onclick="toggleWishlist(this, event)"><i class="fa-regular fa-heart"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="card-profile">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=70" alt="" class="card-avatar" />
+                <div><div class="card-name">Priya Sharma</div><div class="card-location"><i class="fa-solid fa-location-dot"></i> Delhi</div></div>
+              </div>
+              <div class="card-rating">
+                <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+                <span style="font-weight:700;font-size:0.88rem;">4.8</span><span class="rating-count">(274)</span>
+              </div>
+              <div class="card-tags"><span class="card-tag">Candid</span><span class="card-tag">Editorial</span></div>
+              <div class="card-footer">
+                <div class="card-price"><span class="price-label">From</span><span class="price-value">₹38,000</span></div>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="photographer-card" onclick="window.location='profile.html'">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&q=75" alt="" />
+              <div class="card-overlay"></div>
+              <div class="card-overlay-actions">
+                <a href="profile.html" class="btn btn-white btn-sm" onclick="event.stopPropagation()">Portfolio</a>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+              <div class="card-badge-top"><span class="badge badge-rose"><i class="fa-solid fa-award"></i> Award Winner</span></div>
+              <button class="card-wishlist" onclick="toggleWishlist(this, event)"><i class="fa-regular fa-heart"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="card-profile">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=70" alt="" class="card-avatar" />
+                <div><div class="card-name">Arjun Mehta</div><div class="card-location"><i class="fa-solid fa-location-dot"></i> Bangalore</div></div>
+              </div>
+              <div class="card-rating">
+                <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <span style="font-weight:700;font-size:0.88rem;">4.9</span><span class="rating-count">(198)</span>
+              </div>
+              <div class="card-tags"><span class="card-tag">Traditional</span><span class="card-tag">Drone</span></div>
+              <div class="card-footer">
+                <div class="card-price"><span class="price-label">From</span><span class="price-value">₹60,000</span></div>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="photographer-card" onclick="window.location='profile.html'">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&q=75" alt="" />
+              <div class="card-overlay"></div>
+              <div class="card-overlay-actions">
+                <a href="profile.html" class="btn btn-white btn-sm" onclick="event.stopPropagation()">Portfolio</a>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+              <div class="card-badge-top"><span class="badge badge-green"><i class="fa-solid fa-check-circle"></i> Verified</span></div>
+              <button class="card-wishlist" onclick="toggleWishlist(this, event)"><i class="fa-regular fa-heart"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="card-profile">
+                <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=70" alt="" class="card-avatar" />
+                <div><div class="card-name">Ananya Iyer</div><div class="card-location"><i class="fa-solid fa-location-dot"></i> Chennai</div></div>
+              </div>
+              <div class="card-rating">
+                <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+                <span style="font-weight:700;font-size:0.88rem;">4.7</span><span class="rating-count">(156)</span>
+              </div>
+              <div class="card-tags"><span class="card-tag">Maternity</span><span class="card-tag">Family</span></div>
+              <div class="card-footer">
+                <div class="card-price"><span class="price-label">From</span><span class="price-value">₹22,000</span></div>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="photographer-card" onclick="window.location='profile.html'">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&q=75" alt="" />
+              <div class="card-overlay"></div>
+              <div class="card-overlay-actions">
+                <a href="profile.html" class="btn btn-white btn-sm" onclick="event.stopPropagation()">Portfolio</a>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+              <div class="card-badge-top"><span class="badge badge-gold"><i class="fa-solid fa-fire"></i> Trending</span></div>
+              <button class="card-wishlist" onclick="toggleWishlist(this, event)"><i class="fa-regular fa-heart"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="card-profile">
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=70" alt="" class="card-avatar" />
+                <div><div class="card-name">Vikram Singh</div><div class="card-location"><i class="fa-solid fa-location-dot"></i> Mumbai</div></div>
+              </div>
+              <div class="card-rating">
+                <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <span style="font-weight:700;font-size:0.88rem;">5.0</span><span class="rating-count">(421)</span>
+              </div>
+              <div class="card-tags"><span class="card-tag">Luxury</span><span class="card-tag">Destination</span></div>
+              <div class="card-footer">
+                <div class="card-price"><span class="price-label">From</span><span class="price-value">₹75,000</span></div>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="photographer-card" onclick="window.location='profile.html'">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=600&q=75" alt="" />
+              <div class="card-overlay"></div>
+              <div class="card-overlay-actions">
+                <a href="profile.html" class="btn btn-white btn-sm" onclick="event.stopPropagation()">Portfolio</a>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+              <div class="card-badge-top"><span class="badge badge-green"><i class="fa-solid fa-check-circle"></i> Verified</span></div>
+              <button class="card-wishlist" onclick="toggleWishlist(this, event)"><i class="fa-regular fa-heart"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="card-profile">
+                <img src="https://images.unsplash.com/photo-1488161628813-04466f872be2?w=100&q=70" alt="" class="card-avatar" />
+                <div><div class="card-name">Sonal Kapoor</div><div class="card-location"><i class="fa-solid fa-location-dot"></i> Mumbai</div></div>
+              </div>
+              <div class="card-rating">
+                <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+                <span style="font-weight:700;font-size:0.88rem;">4.8</span><span class="rating-count">(187)</span>
+              </div>
+              <div class="card-tags"><span class="card-tag">Pre-Wedding</span><span class="card-tag">Lifestyle</span></div>
+              <div class="card-footer">
+                <div class="card-price"><span class="price-label">From</span><span class="price-value">₹30,000</span></div>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="photographer-card" onclick="window.location='profile.html'">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=600&q=75" alt="" />
+              <div class="card-overlay"></div>
+              <div class="card-overlay-actions">
+                <a href="profile.html" class="btn btn-white btn-sm" onclick="event.stopPropagation()">Portfolio</a>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+              <div class="card-badge-top"><span class="badge badge-blue"><i class="fa-solid fa-medal"></i> Premium</span></div>
+              <button class="card-wishlist" onclick="toggleWishlist(this, event)"><i class="fa-regular fa-heart"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="card-profile">
+                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&q=70" alt="" class="card-avatar" />
+                <div><div class="card-name">Deepak Joshi</div><div class="card-location"><i class="fa-solid fa-location-dot"></i> Mumbai</div></div>
+              </div>
+              <div class="card-rating">
+                <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></div>
+                <span style="font-weight:700;font-size:0.88rem;">4.6</span><span class="rating-count">(93)</span>
+              </div>
+              <div class="card-tags"><span class="card-tag">Cinematic</span><span class="card-tag">Drone</span></div>
+              <div class="card-footer">
+                <div class="card-price"><span class="price-label">From</span><span class="price-value">₹55,000</span></div>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="photographer-card" onclick="window.location='profile.html'">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1550005809-91ad75fb315f?w=600&q=75" alt="" />
+              <div class="card-overlay"></div>
+              <div class="card-overlay-actions">
+                <a href="profile.html" class="btn btn-white btn-sm" onclick="event.stopPropagation()">Portfolio</a>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+              <div class="card-badge-top"><span class="badge badge-green"><i class="fa-solid fa-check-circle"></i> Verified</span></div>
+              <button class="card-wishlist" onclick="toggleWishlist(this, event)"><i class="fa-regular fa-heart"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="card-profile">
+                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&q=70" alt="" class="card-avatar" />
+                <div><div class="card-name">Meera Patel</div><div class="card-location"><i class="fa-solid fa-location-dot"></i> Ahmedabad</div></div>
+              </div>
+              <div class="card-rating">
+                <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+                <span style="font-weight:700;font-size:0.88rem;">4.7</span><span class="rating-count">(142)</span>
+              </div>
+              <div class="card-tags"><span class="card-tag">Gujarati</span><span class="card-tag">Traditional</span></div>
+              <div class="card-footer">
+                <div class="card-price"><span class="price-label">From</span><span class="price-value">₹28,000</span></div>
+                <a href="booking.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="load-more-wrap">
+          <button class="btn btn-outline btn-lg" onclick="loadMore()">
+            <i class="fa-solid fa-spinner" id="loadIcon"></i> Load More Photographers
+          </button>
+        </div>
+      </div>
+
+      <!-- Map View -->
+      <div class="map-view" id="mapView">
+        <i class="fa-solid fa-map-location-dot"></i>
+        <h3 style="color:var(--charcoal);font-family:var(--font-heading);">Interactive Map View</h3>
+        <p style="color:var(--text-muted);font-size:0.88rem;">Map integration (Google Maps / Mapbox) would display photographer pins here.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/main.js"></script>
+  <script>
+    function switchView(type) {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(type + 'ViewBtn').classList.add('active');
+      if (type === 'map') {
+        document.getElementById('gridView').style.display = 'none';
+        document.getElementById('mapView').classList.add('show');
+      } else {
+        document.getElementById('gridView').style.display = 'block';
+        document.getElementById('mapView').classList.remove('show');
+      }
+    }
+
+    function updatePrice(el) {
+      const val = parseInt(el.value);
+      document.getElementById('priceVal').textContent = val >= 300000 ? 'Any' : '₹' + (val/1000).toFixed(0) + 'K';
+    }
+
+    function applyFilters() {
+      const city = document.getElementById('filterCity').value;
+      const service = document.getElementById('filterService').value;
+      const chips = document.getElementById('filterChips');
+      const activeBar = document.getElementById('activeFilters');
+      chips.innerHTML = '';
+      const filters = [city, service].filter(Boolean);
+      if (filters.length) {
+        activeBar.style.display = 'flex';
+        filters.forEach(f => {
+          chips.innerHTML += `<div class="filter-chip">${f} <button onclick="removeChip(this)">×</button></div>`;
+        });
+      } else {
+        activeBar.style.display = 'none';
+      }
+      const count = Math.floor(Math.random() * 10) + 15;
+      document.getElementById('resultsCount').textContent = count;
+      showToast(`Showing ${count} photographers`, 'info');
+    }
+
+    function clearAllFilters() {
+      ['filterCity','filterService','filterRating','filterStyle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('activeFilters').style.display = 'none';
+      document.getElementById('resultsCount').textContent = '24';
+    }
+
+    function removeChip(btn) { btn.parentElement.remove(); }
+
+    function applySorting() { showToast('Results sorted!', 'info'); }
+
+    function loadMore() {
+      const icon = document.getElementById('loadIcon');
+      icon.classList.add('fa-spin');
+      setTimeout(() => {
+        icon.classList.remove('fa-spin');
+        showToast('Loaded more photographers!', 'success');
+      }, 1200);
+    }
+
+    function showAIPanel() {
+      showToast('AI recommendations feature coming soon!', 'info');
+    }
+  </script>
+</body>
+</html>
+
