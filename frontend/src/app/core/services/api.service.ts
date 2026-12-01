@@ -18,6 +18,7 @@ import {
 import { DriveConnectionStatus, DrivePushResponse } from '../../shared/models/drive.models';
 import { Invoice, GenerateInvoiceRequest } from '../../shared/models/invoice.models';
 import { VideoClip, MusicTrack, HighlightReel } from '../../shared/models/video.models';
+import { SelectedPhoto, SelectionSession, SelectionSettings } from '../../shared/models/photo-selection.models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -215,12 +216,50 @@ export class ApiService {
       .pipe(map(r => r.data));
   }
 
-  uploadPhotos(orderId: number, type: string, files: File[]): Observable<any> {
+  uploadPhotos(orderId: number, type: string, files: File[], folder?: string | null): Observable<any> {
     const form = new FormData();
     files.forEach(f => form.append('files', f));
+    let params = new HttpParams().set('type', type);
+    if (folder && folder.trim()) params = params.set('folder', folder.trim());
     return this.http.post<ApiResponse<any>>(
-      `${this.base}/photos/upload/${orderId}?type=${type}`, form
+      `${this.base}/photos/upload/${orderId}`, form, { params }
     ).pipe(map(r => r.data));
+  }
+
+  // --- Client photo selection (studio side) ---
+  getSelectionSession(orderId: number): Observable<SelectionSession | null> {
+    return this.http.get<ApiResponse<SelectionSession | null>>(`${this.base}/photo-selection/order/${orderId}`)
+      .pipe(map(r => r.data ?? null));
+  }
+
+  createSelectionSession(orderId: number, settings: SelectionSettings): Observable<SelectionSession> {
+    return this.http.post<ApiResponse<SelectionSession>>(`${this.base}/photo-selection/order/${orderId}`, settings)
+      .pipe(map(r => r.data));
+  }
+
+  updateSelectionSettings(orderId: number, settings: SelectionSettings): Observable<SelectionSession> {
+    return this.http.put<ApiResponse<SelectionSession>>(`${this.base}/photo-selection/order/${orderId}`, settings)
+      .pipe(map(r => r.data));
+  }
+
+  regenerateSelectionPin(orderId: number): Observable<SelectionSession> {
+    return this.http.post<ApiResponse<SelectionSession>>(`${this.base}/photo-selection/order/${orderId}/regenerate-pin`, {})
+      .pipe(map(r => r.data));
+  }
+
+  unlockSelection(orderId: number): Observable<SelectionSession> {
+    return this.http.post<ApiResponse<SelectionSession>>(`${this.base}/photo-selection/order/${orderId}/unlock`, {})
+      .pipe(map(r => r.data));
+  }
+
+  getSelectedPhotos(orderId: number): Observable<SelectedPhoto[]> {
+    return this.http.get<ApiResponse<SelectedPhoto[]>>(`${this.base}/photo-selection/order/${orderId}/selected`)
+      .pipe(map(r => r.data));
+  }
+
+  getSelectionDownloadLink(orderId: number): Observable<string> {
+    return this.http.post<ApiResponse<{ url: string }>>(`${this.base}/photo-selection/order/${orderId}/download-link`, {})
+      .pipe(map(r => r.data.url));
   }
 
   selectPhotos(orderId: number, selectedIds: number[], albumIds: number[]): Observable<void> {

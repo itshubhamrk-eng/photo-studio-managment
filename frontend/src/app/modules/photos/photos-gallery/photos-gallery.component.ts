@@ -12,6 +12,7 @@ import * as QRCode from 'qrcode';
 import { ApiService } from '../../../core/services/api.service';
 import { Photo, PhotoType, OrderSummary } from '../../../shared/models/order.models';
 import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
+import { SelectionPanelComponent } from './selection-panel.component';
 
 const IMPORTABLE_EXTENSIONS = new Set([
   'jpg', 'jpeg', 'png', 'heic', 'heif', 'tif', 'tiff', 'webp',
@@ -23,7 +24,8 @@ const BATCH_SIZE = 15;
   selector: 'app-photos-gallery',
   standalone: true,
   imports: [CommonModule, RouterLink, ReactiveFormsModule, MatIconModule,
-    MatSelectModule, MatFormFieldModule, MatProgressBarModule, MatTooltipModule, HumanizePipe],
+    MatSelectModule, MatFormFieldModule, MatProgressBarModule, MatTooltipModule, HumanizePipe,
+    SelectionPanelComponent],
   template: `
     <div class="page-wrapper">
 
@@ -94,6 +96,14 @@ const BATCH_SIZE = 15;
               </mat-select>
             </mat-form-field>
 
+            <div class="folder-field" matTooltip="Optional. Groups photos into tabs on the client's selection page, e.g. Haldi, Mehendi, Wedding">
+              <input id="upload-folder" list="upload-folder-options" [formControl]="uploadFolderCtrl"
+                placeholder="Folder (e.g. Haldi)" aria-label="Folder for uploaded photos" maxlength="100">
+              <datalist id="upload-folder-options">
+                @for (f of folderNames; track f) { <option [value]="f"></option> }
+              </datalist>
+            </div>
+
             <button class="btn-primary" (click)="fileInput.click()" [disabled]="uploading">
               <mat-icon>{{ uploading ? 'hourglass_empty' : 'cloud_upload' }}</mat-icon>
               {{ uploading ? 'Uploading…' : 'Upload' }}
@@ -108,6 +118,11 @@ const BATCH_SIZE = 15;
               matTooltip="Re-run AI duplicate/blur detection on photos not yet analyzed">
               <mat-icon>{{ reanalyzing ? 'hourglass_empty' : 'auto_awesome' }}</mat-icon>
               {{ reanalyzing ? 'Scanning…' : 'Re-scan' }}
+            </button>
+
+            <button class="btn-primary" (click)="selectionPanelOpen = true"
+              matTooltip="Send the client a private link + code to pick their favourite photos">
+              <mat-icon>favorite</mat-icon> Client Selection
             </button>
 
             <button class="btn-secondary" (click)="openShareModal()"
@@ -343,6 +358,7 @@ const BATCH_SIZE = 15;
                   <div class="list-name">{{ photo.fileName }}</div>
                   <div class="list-meta">
                     <span class="badge badge-gray">{{ photo.photoType | titlecase }}</span>
+                    @if (photo.folder) { <span class="badge badge-purple">{{ photo.folder }}</span> }
                     @if (photo.blurry) { <span class="badge badge-amber">Blurry</span> }
                     @if (photo.duplicateGroupId) { <span class="badge badge-blue">Duplicate</span> }
                     @if (photo.fileSize) { <span>{{ (photo.fileSize / 1024 / 1024) | number:'1.1-1' }} MB</span> }
@@ -476,6 +492,11 @@ const BATCH_SIZE = 15;
           </div>
         }
 
+        @if (selectionPanelOpen && orderId) {
+          <app-selection-panel [orderId]="orderId" (close)="selectionPanelOpen = false"
+            (changed)="loadPhotos(); loadStats()" />
+        }
+
         <!-- Share gallery modal -->
         @if (shareModalOpen) {
           <div class="ai-review-backdrop" (click)="closeShareModal()">
@@ -527,6 +548,11 @@ const BATCH_SIZE = 15;
     </div>
   `,
   styles: [`
+    /* Upload folder field */
+    .folder-field { display: flex; }
+    .folder-field input { width: 160px; height: 40px; padding: 0 12px; border: 1px solid var(--c-border); border-radius: 10px;
+      background: var(--c-surface); color: var(--c-text); font-size: 14px; }
+    .folder-field input:focus { outline: none; border-color: var(--brand); }
     /* Order picker grid */
     .order-picker-grid {
       display: grid;
@@ -899,6 +925,13 @@ export class PhotosGalleryComponent implements OnInit {
   reanalyzing = false;
 
   shareModalOpen = false;
+  selectionPanelOpen = false;
+  uploadFolderCtrl = new FormControl<string>('');
+
+  /** Folder names already used in this order, offered as suggestions when uploading. */
+  get folderNames(): string[] {
+    return [...new Set(this.photos.map(p => p.folder).filter((f): f is string => !!f))];
+  }
   shareLink = '';
   shareQrDataUrl = '';
 
@@ -1105,6 +1138,7 @@ export class PhotosGalleryComponent implements OnInit {
     this.uploading = true;
 
     const type = this.uploadTypeCtrl.value ?? 'PREVIEW';
+    const folder = this.uploadFolderCtrl.value;
     const batches: File[][] = [];
     for (let i = 0; i < files.length; i += BATCH_SIZE) {
       batches.push(files.slice(i, i + BATCH_SIZE));
@@ -1120,7 +1154,7 @@ export class PhotosGalleryComponent implements OnInit {
         return;
       }
       const batch = batches[index];
-      this.api.uploadPhotos(this.orderId!, type, batch).subscribe({
+      this.api.uploadPhotos(this.orderId!, type, batch, folder).subscribe({
         next: res => {
           uploaded += res.uploaded;
           failed += res.failed;

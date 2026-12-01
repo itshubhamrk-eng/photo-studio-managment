@@ -13,6 +13,7 @@ public class PhotoDto {
         private Long id;
         private Long orderId;
         private String fileName;
+        private String folder;
         private String filePath;
         private String previewUrl;
         private String watermarkedUrl;

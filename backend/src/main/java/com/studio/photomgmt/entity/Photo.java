@@ -72,6 +72,10 @@ public class Photo {
     @Column(columnDefinition = "TEXT")
     private String clientComment;
 
+    /** Optional event-part grouping shown to the client as tabs (e.g. "Haldi", "Wedding"). */
+    @Column(length = 100)
+    private String folder;
+
     @Column(length = 50)
     private String uploadedBy;
 

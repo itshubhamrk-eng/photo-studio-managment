@@ -45,7 +45,8 @@ public class PhotoService {
     private boolean watermarkEnabled;
 
     public PhotoDto.UploadResponse uploadPhotos(Long orderId, Photo.PhotoType type,
-                                                 List<MultipartFile> files) {
+                                                 List<MultipartFile> files, String folder) {
+        String cleanFolder = normalizeFolder(folder);
         Order order = requireOrder(orderId);
 
         int uploaded = 0, failed = 0;
@@ -54,7 +55,7 @@ public class PhotoService {
 
         for (MultipartFile file : files) {
             try {
-                photos.add(savePhoto(order, type, file));
+                photos.add(savePhoto(order, type, file, cleanFolder));
                 uploaded++;
             } catch (Exception e) {
                 log.error("Failed to upload {}: {}", file.getOriginalFilename(), e.getMessage());
@@ -75,7 +76,7 @@ public class PhotoService {
         return result;
     }
 
-    private PhotoDto.Response savePhoto(Order order, Photo.PhotoType type, MultipartFile file) throws IOException {
+    private PhotoDto.Response savePhoto(Order order, Photo.PhotoType type, MultipartFile file, String folder) throws IOException {
         String originalName = StringUtils.cleanPath(
             Objects.requireNonNull(file.getOriginalFilename()));
         String ext        = originalName.substring(originalName.lastIndexOf('.'));
@@ -107,6 +108,7 @@ public class PhotoService {
             .filePath(storedFilePath)
             .previewPath(previewPath)
             .photoType(type)
+            .folder(folder)
             .fileSize(file.getSize())
             .uploadedBy(tenant.currentUsername())
             .build();
@@ -272,6 +274,14 @@ public class PhotoService {
         }
     }
 
+    /** Trims and caps a client-facing folder label; blank means "no folder". */
+    static String normalizeFolder(String folder) {
+        if (folder == null) return null;
+        String f = folder.trim().replaceAll("\\s+", " ");
+        if (f.isEmpty()) return null;
+        return f.length() > 100 ? f.substring(0, 100) : f;
+    }
+
     private String buildFolderPath(Order order, Photo.PhotoType type) {
         int year       = order.getEventDate().getYear();
         String clientEvent = order.getClient().getName().replaceAll("\\s+", "_")
@@ -284,6 +294,7 @@ public class PhotoService {
         r.setId(p.getId());
         r.setOrderId(p.getOrder().getId());
         r.setFileName(p.getFileName());
+        r.setFolder(p.getFolder());
         r.setFilePath(p.getFilePath());
         String preview = p.getPreviewPath() != null ? p.getPreviewPath() : p.getFilePath();
         r.setPreviewUrl("/api/files/" + preview);

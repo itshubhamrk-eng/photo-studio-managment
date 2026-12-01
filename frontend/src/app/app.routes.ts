@@ -178,6 +178,13 @@ export const routes: Routes = [
     loadChildren: () => import('./modules/client-portal/client-portal.routes').then(m => m.clientPortalRoutes)
   },
 
+  /* ── Client Photo Selection (public; link key + 6-digit code) ── */
+  {
+    path: 'select/:key',
+    loadComponent: () => import('./modules/photo-selection/client-selection.component').then(m => m.ClientSelectionComponent),
+    title: 'Select your photos'
+  },
+
   /* ── Public Studio Website (no auth) ─────────────────────── */
   {
     path: 'studio/:slug',

@@ -120,12 +120,13 @@ The two modes are separate deployment paths — do not mix them without also cha
 | **Order** | `orders` | `orderNumber` (unique), `eventType` (WEDDING/ENGAGEMENT/PRE_WEDDING/BIRTHDAY/MATERNITY/CORPORATE/PORTRAIT/OTHER), `eventDate`, `location`, `venue`, `packageName`, `totalAmount`/`advanceAmount`/`pendingAmount`; status: INQUIRY→CONFIRMED→SHOOT_COMPLETED→SELECTION_PENDING→EDITING→ALBUM_DESIGNING→PRINTING→DELIVERED/CANCELLED; `photographers` (M2M User); links: `payments`, `expenses`, `workflowStatus` (1-1), `album` (1-1) |
 | **Payment** | `payments` | `amount`, `paymentDate`, `dueDate`; mode: CASH/UPI/BANK_TRANSFER/CARD/CHEQUE/ONLINE; status: PENDING/PAID/OVERDUE/PARTIAL/CANCELLED; `transactionId`, `receiptNumber` |
 | **Expense** | `expenses` | `category` (TRAVEL/FOOD/PRINTING/EDITING/EQUIPMENT/SALARY/MARKETING/FUEL/STUDIO_RENT/UTILITIES/SOFTWARE/OTHER), `amount`, `expenseDate`, `receiptPath`; `order` nullable (studio-level expenses have no order) |
-| **Photo** | `photos` | `fileName`, `filePath`, `previewPath`, `watermarkedPath`; type: RAW/PREVIEW/SELECTED/EDITED/ALBUM/THUMBNAIL; `fileSize`, `width`, `height`; `selectedByClient`, `markedForAlbum`, `selectionOrder`, `clientComment` |
+| **Photo** | `photos` | `fileName`, `filePath`, `previewPath`, `watermarkedPath`, `folder` (optional event-part label, e.g. Haldi — client-selection tabs); type: RAW/PREVIEW/SELECTED/EDITED/ALBUM/THUMBNAIL; `fileSize`, `width`, `height`; `selectedByClient`, `markedForAlbum`, `selectionOrder`, `clientComment` |
 | **Album** | `albums` | 1-1 with Order; `albumSize`, `totalSheets`, `totalPhotos`, `printingCost`, `vendorName/Contact`, `trackingNumber`, `albumType`; status: PENDING/DESIGNING/SENT_FOR_PRINTING/PRINTING/READY/DELIVERED |
 | **WorkflowStatus** | `workflow_statuses` | 1-1 with Order; `currentStage` (10 steps, see below); per-stage timestamps; `shootNotes`, `editingNotes`, `albumNotes`, `deliveryNotes`; `assignedEditor` (User FK) |
 | **WorkflowNote** | `workflow_notes` | Notes thread on a WorkflowStatus |
 | **Notification** | `notifications` | Studio/user-scoped notifications |
 | **Attendance** | `attendance` | Per-employee daily attendance; `employee` FK, `date`, status: PRESENT/ABSENT/HALF_DAY/LEAVE/HOLIDAY; `checkInTime`/`checkOutTime`, `notes`, `markedBy`; unique per `(employee_id, attendance_date)` |
+| **PhotoSelectionSession** | `photo_selection_sessions` | Client photo selection for one Order (`order_id` unique FK); `accessKey` (random 32-char, in share link), `pin` (6-digit, readable so studio can re-share), `maxSelection` (null = unlimited), `active`, status: OPEN/SUBMITTED, `submittedAt`, `tokenVersion` (bumped on new PIN → old client tokens die), `failedAttempts`/`lockedUntil` (5 wrong PINs → 15-min lock) |
 | **Invoice** | `invoices` | GST tax invoice, one per Order (`order_id` unique FK); `invoiceNumber` (`INV-{studioId}-{year}-{seq}`, unique), `invoiceDate`, `gstPercent`, `taxableAmount` (= `Order.totalAmount`), `cgstAmount`/`sgstAmount` (same-state as studio) or `igstAmount` (different state), `totalAmount` |
 
 ### Workflow Stages (10 steps in order)
@@ -186,6 +187,8 @@ The two modes are separate deployment paths — do not mix them without also cha
 | SystemAdminController | `/system-admin` | Platform-level stats, impersonation |
 | ImpersonationController | *(part of system-admin)* | Start/exit impersonation |
 | IntegrationController | `/integrations/google-drive` | Per-studio Google Drive OAuth connect/status/disconnect; `GET /callback` is the only public route in the app (Google's redirect) |
+| PhotoSelectionController | `/photo-selection/order/{orderId}` | Studio side of client selection: GET (null when not set up), POST create (idempotent), PUT settings (limit/active), `/regenerate-pin`, `/unlock`, `/selected`, `/download-link` (5-min token URL for the ZIP); mutations gated SYSTEM_ADMIN/STUDIO_ADMIN/ADMIN/MANAGER/PHOTOGRAPHER/VIDEOGRAPHER/EDITOR |
+| PublicPhotoSelectionController | `/public/selection` | **Public.** `GET /{key}`, `POST /{key}/verify` (PIN → token), then with `X-Selection-Token` header: `GET /{key}/gallery`, `PUT /{key}/photos/{id}/select|comment`, `POST /{key}/submit`; `GET /download/{token}` streams the studio's selection ZIP |
 | InvoiceController | `/invoices` | GST tax invoice generate/fetch/PDF-download for an order; MANAGER+/ACCOUNTANT gated |
 
 ---
@@ -200,6 +203,7 @@ PUBLIC (no auth):
   /actuator/health
   GET /photos/preview/**      ← client photo preview link
   GET /integrations/google-drive/callback  ← Google's OAuth redirect (studio identity via signed `state`, not JWT)
+  /public/selection/**        ← client photo selection; access = link key + 6-digit PIN → scoped token in X-Selection-Token
 
 ROLE_SYSTEM_ADMIN only:
   /system-admin/**
@@ -218,7 +222,8 @@ Employee CRUD — role-gated per verb:
 Everything else → any authenticated user
 ```
 
-Session policy: **STATELESS** (no HTTP session, JWT only).  
+Session policy: **STATELESS** (no HTTP session, JWT only).
+**Purpose tokens**: JWTs carrying a `purpose` claim (`photo-selection`, `selection-download`, Drive `drive-connect` state) are single-purpose and are **ignored by `JwtAuthenticationFilter`** — they can never log anyone in. Client selection tokens travel in `X-Selection-Token`, never `Authorization`.  
 Password encoder: `BCryptPasswordEncoder`.
 
 ---
@@ -247,7 +252,8 @@ Password encoder: `BCryptPasswordEncoder`.
 | `/settings` | settings.component | authGuard |
 | `/subscription` | subscription.component | authGuard (no subscriptionGuard — always reachable) |
 | `/system-admin/*` | system-admin module | authGuard + roleGuard(SYSTEM_ADMIN) |
-| `/client-portal/*` | client-portal module | — (public) |
+| `/client-portal/*` | client-portal module | — (public; legacy, its API calls need a staff login so it doesn't work for real clients — kept by request) |
+| `/select/:key` | photo-selection/client-selection.component | — (public; code-protected client photo selection) |
 
 ---
 
@@ -420,6 +426,25 @@ docker-compose --profile dev up -d
 ---
 
 ## Session Log
+
+### 2026-12-01 — Client Photo Selection (code-protected, Photon-style)
+Studios share a private link + 6-digit code; the client (no account) hearts favourites from the order's **PREVIEW** photos on any device, each tap auto-saved, then submits (locks). Studio sees picks live and exports them. Scope agreed with user: selection limit, copy file names, folders per event, ZIP download; old `/client-portal` kept as-is.
+
+**Backend (new)**: `entity/PhotoSelectionSession.java`, `repository/PhotoSelectionSessionRepository.java`, `dto/PhotoSelectionDto.java`, `service/PhotoSelectionService.java` (studio methods tenant-checked via `TenantContext`; client methods authenticate only via the scoped token, bound to session id + `tokenVersion`, and only touch that session's order + PREVIEW photos), `controller/PhotoSelectionController.java`, `controller/PublicPhotoSelectionController.java` (ZIP streamed with `StreamingResponseBody`, no compression, entries `Folder/file.jpg`, names sanitised against zip-slip).
+
+**Backend (updated)**: `Photo.folder` + upload `?folder=` param (`PhotoService.normalizeFolder`); `PhotoRepository` (+selected-count/list/max-order queries); `JwtTokenProvider` (+photo-selection / selection-download tokens, `isPurposeToken`); `JwtAuthenticationFilter` skips purpose tokens (also closes the gap where a Drive `state` token — subject = numeric studio id — could authenticate a user with a numeric username); `SecurityConfig` +`/public/selection/**`.
+
+**Decisions / gotchas**:
+- `clientVerify` is `@Transactional(noRollbackFor = BusinessException.class)` — otherwise the wrong-PIN exception rolls back the failed-attempt counter and lockout never triggers.
+- Submit notification reuses `NotificationType.SELECTION_PENDING` rather than adding an enum value (Hibernate enum columns/check constraints aren't altered by `ddl-auto: update`, so a new value would fail on existing DBs).
+- Selection doesn't advance `Order.status`/workflow automatically — studio does that as before.
+- ZIP contains the selected PREVIEW files as uploaded; "Copy for Lightroom" (comma-separated base names) is how studios find the matching RAWs.
+
+**Frontend (new)**: `shared/models/photo-selection.models.ts`; `modules/photo-selection/client-selection.service.ts` (built on `HttpBackend` so staff interceptors/toasts never run on the client page) + `client-selection.component.ts` (code screen, folder tabs, Selected tab, optimistic heart toggles with rollback, lightbox with swipe/arrow keys + per-photo note, submit confirm, own light/dark tokens, classes prefixed `cs-` because global `.btn-primary`/`.card` leak in); `modules/photos/photos-gallery/selection-panel.component.ts` (drawer: set up, link/code/QR, WhatsApp share w/ +91 default, limit, close/re-open access, re-open for changes, new code, selected list w/ notes, Copy for Lightroom, Copy file list, Download ZIP).
+
+**Frontend (updated)**: `app.routes.ts` (+`/select/:key`), `api.service.ts` (+7 selection methods, `uploadPhotos(..., folder)`), `photos-gallery.component.ts` (+"Client Selection" button, Folder input with datalist of existing folders, folder badge in list view), `order.models.ts` (`Photo.folder`).
+
+**Verified** (backend on PostgreSQL 16, `ng serve`, Playwright on desktop + iPhone 13): `mvn -o compile`/package clean; `ng build` clean. API: wrong PIN rejected; no/foreign token → 403; client token as staff `Authorization` → 403; limit enforced server-side; photo from another order → 404; submit locks + notifies studio admins; unlock re-opens; new PIN revokes old token; 5 wrong PINs → lock even with right PIN; closed access blocks verify; ZIP has `Haldi/…`/`Wedding/…` entries. UI: folder tabs/counts, limit toast, note saved, picks persist across reload, submitted banner + hearts disabled, no horizontal overflow on phone; studio panel copy-for-Lightroom/list clipboard output, ZIP download, re-open.
 
 ### 2026-12-01 — Fix `npm ci` peer-dependency failure (Angular 18 + Tailwind 4)
 **Problem**: a clean `npm ci` in `frontend/` failed with `ERESOLVE`. `@angular-devkit/build-angular@18` declares `tailwindcss` as an *optional* peer with range `^2 || ^3`, but the project uses Tailwind 4 (`tailwindcss@^4.3.0` + `@tailwindcss/postcss`, wired through `postcss.config.json`, which Angular 18 honours). The conflict is metadata-only — the build never loads Tailwind through that peer path.
