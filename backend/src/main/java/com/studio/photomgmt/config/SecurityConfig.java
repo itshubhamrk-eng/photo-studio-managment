@@ -36,6 +36,7 @@ public class SecurityConfig {
         "/swagger-ui.html",
         "/actuator/health",
         "/public/website/**",
+        "/public/selection/**",
         "/integrations/google-drive/callback"
     };
 

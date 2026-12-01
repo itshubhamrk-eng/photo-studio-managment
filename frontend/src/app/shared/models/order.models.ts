@@ -95,6 +95,7 @@ export interface Photo {
   id: number;
   orderId: number;
   fileName: string;
+  folder?: string | null;
   filePath: string;
   previewUrl?: string;
   watermarkedUrl?: string;

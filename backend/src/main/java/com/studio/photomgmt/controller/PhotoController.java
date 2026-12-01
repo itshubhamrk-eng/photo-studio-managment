@@ -31,9 +31,10 @@ public class PhotoController {
     public ResponseEntity<ApiResponse<PhotoDto.UploadResponse>> upload(
             @PathVariable Long orderId,
             @RequestParam Photo.PhotoType type,
-            @RequestParam("files") List<MultipartFile> files) {
+            @RequestParam("files") List<MultipartFile> files,
+            @RequestParam(required = false) String folder) {
         return ResponseEntity.ok(ApiResponse.success(
-            photoService.uploadPhotos(orderId, type, files)));
+            photoService.uploadPhotos(orderId, type, files, folder)));
     }
 
     @GetMapping("/order/{orderId}")
