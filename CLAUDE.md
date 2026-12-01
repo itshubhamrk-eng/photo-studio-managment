@@ -421,6 +421,15 @@ docker-compose --profile dev up -d
 
 ## Session Log
 
+### 2026-12-01 — Fix `npm ci` peer-dependency failure (Angular 18 + Tailwind 4)
+**Problem**: a clean `npm ci` in `frontend/` failed with `ERESOLVE`. `@angular-devkit/build-angular@18` declares `tailwindcss` as an *optional* peer with range `^2 || ^3`, but the project uses Tailwind 4 (`tailwindcss@^4.3.0` + `@tailwindcss/postcss`, wired through `postcss.config.json`, which Angular 18 honours). The conflict is metadata-only — the build never loads Tailwind through that peer path.
+
+**Fix**: added a targeted npm `overrides` entry to `frontend/package.json` — `"@angular-devkit/build-angular": { "tailwindcss": "$tailwindcss" }` — telling npm to satisfy that one peer with the root Tailwind version. Chosen over a global `.npmrc` `legacy-peer-deps=true` so npm keeps flagging any *other* peer conflicts. Regenerated `package-lock.json` (only tree layout changed; Angular 18.2.14, build-angular 18.2.21, tailwindcss 4.3.0, TypeScript 5.4.5 unchanged).
+
+**Remove this override when** upgrading to Angular 19+, whose build package accepts Tailwind 4 as a peer.
+
+**Verified**: plain `npm ci` (no flags) succeeds from a clean `node_modules`; `ng build --configuration production` succeeds (only the pre-existing initial-bundle budget warning: 817 kB vs 512 kB budget); `ng serve` + login as `admin` → dashboard renders with Tailwind styling intact.
+
 ### 2026-08-09 — GST Invoice Generation for Clients
 Studio-branded GST tax invoice (PDF) generated per Order, downloadable from Order Detail. No invoice/tax concept existed anywhere before this.
 

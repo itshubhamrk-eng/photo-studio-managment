@@ -57,5 +57,10 @@
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.0",
     "typescript": "~5.4.0"
+  },
+  "overrides": {
+    "@angular-devkit/build-angular": {
+      "tailwindcss": "$tailwindcss"
+    }
   }
 }
