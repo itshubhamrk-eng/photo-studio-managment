@@ -252,7 +252,7 @@ Password encoder: `BCryptPasswordEncoder`.
 | `/settings` | settings.component | authGuard |
 | `/subscription` | subscription.component | authGuard (no subscriptionGuard — always reachable) |
 | `/system-admin/*` | system-admin module | authGuard + roleGuard(SYSTEM_ADMIN) |
-| `/client-portal/*` | client-portal module | — (public; legacy, its API calls need a staff login so it doesn't work for real clients — kept by request) |
+| `/client-portal/*` | client-portal module | — (public; legacy, its API calls need a staff login so it doesn't work for real clients — kept by request; nothing in the app links to it any more) |
 | `/select/:key` | photo-selection/client-selection.component | — (public; code-protected client photo selection) |
 
 ---
@@ -426,6 +426,11 @@ docker-compose --profile dev up -d
 ---
 
 ## Session Log
+
+### 2026-12-01 — Removed the old "Share Gallery" button
+The Photo Gallery's **Share Gallery** button opened a modal with a link/QR to `/client-portal?orderId=…`, which doesn't work for real clients (its API calls need a staff login) and was superseded by **Client Selection**. Removed the button, the modal, its `share*` fields/methods/styles and the now-unused `qrcode` import from `photos-gallery.component.ts` (the selection panel imports `qrcode` itself). The `/client-portal` route and component are untouched.
+
+**Verified**: `ng build` clean; in the browser the gallery header shows no Share Gallery button, fits on one row, and Client Selection still opens; no page errors. Also confirmed the client-selection feature on **MySQL 8.0** (upgrade from a pre-feature database: `photos.folder` + `photo_selection_sessions` created by `ddl-auto: update`; full API + browser suites pass; Hindi/emoji notes round-trip).
 
 ### 2026-12-01 — Client Photo Selection (code-protected, Photon-style)
 Studios share a private link + 6-digit code; the client (no account) hearts favourites from the order's **PREVIEW** photos on any device, each tap auto-saved, then submits (locks). Studio sees picks live and exports them. Scope agreed with user: selection limit, copy file names, folders per event, ZIP download; old `/client-portal` kept as-is.
