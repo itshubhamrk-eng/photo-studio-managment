@@ -8,7 +8,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ToastrService } from 'ngx-toastr';
-import * as QRCode from 'qrcode';
 import { ApiService } from '../../../core/services/api.service';
 import { Photo, PhotoType, OrderSummary } from '../../../shared/models/order.models';
 import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
@@ -123,11 +122,6 @@ const BATCH_SIZE = 15;
             <button class="btn-primary" (click)="selectionPanelOpen = true"
               matTooltip="Send the client a private link + code to pick their favourite photos">
               <mat-icon>favorite</mat-icon> Client Selection
-            </button>
-
-            <button class="btn-secondary" (click)="openShareModal()"
-              matTooltip="Share gallery link / QR code with client">
-              <mat-icon>qr_code_2</mat-icon> Share Gallery
             </button>
 
             <input #fileInput type="file" multiple accept="image/*,.cr2,.cr3,.nef,.arw,.dng,.raf,.orf,.rw2,.heic,.tif,.tiff"
@@ -497,34 +491,6 @@ const BATCH_SIZE = 15;
             (changed)="loadPhotos(); loadStats()" />
         }
 
-        <!-- Share gallery modal -->
-        @if (shareModalOpen) {
-          <div class="ai-review-backdrop" (click)="closeShareModal()">
-            <div class="share-panel" (click)="$event.stopPropagation()">
-              <div class="arp-header">
-                <div>
-                  <h3>Share Gallery</h3>
-                  <p class="muted text-sm">Client scans the code or opens the link to view &amp; select photos</p>
-                </div>
-                <button class="lb-icon-btn" (click)="closeShareModal()" matTooltip="Close">
-                  <mat-icon>close</mat-icon>
-                </button>
-              </div>
-              <div class="share-body">
-                @if (shareQrDataUrl) {
-                  <img class="share-qr" [src]="shareQrDataUrl" alt="Gallery QR code">
-                }
-                <div class="share-link-row">
-                  <input class="share-link-input" readonly [value]="shareLink" (click)="$any($event.target).select()">
-                  <button class="btn-primary" (click)="copyShareLink()">
-                    <mat-icon>content_copy</mat-icon> Copy
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        }
-
         @if (photos.length > 0) {
           <!-- Selection bar -->
           @if (selectedCount > 0) {
@@ -691,28 +657,6 @@ const BATCH_SIZE = 15;
     .arp-footer {
       display: flex; justify-content: flex-end; gap: 10px;
       padding: 14px 20px; border-top: 1px solid var(--c-border); flex-shrink: 0;
-    }
-
-    /* Share gallery modal */
-    .share-panel {
-      width: 100%; max-width: 380px;
-      background: var(--c-surface); border-radius: var(--r-xl);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-      display: flex; flex-direction: column; overflow: hidden;
-    }
-    .share-body {
-      display: flex; flex-direction: column; align-items: center; gap: 16px;
-      padding: 20px;
-    }
-    .share-qr {
-      width: 220px; height: 220px; border-radius: var(--r-lg);
-      border: 1px solid var(--c-border); background: white; padding: 8px;
-    }
-    .share-link-row { display: flex; gap: 8px; width: 100%; }
-    .share-link-input {
-      flex: 1; min-width: 0; padding: 8px 12px; border-radius: var(--r-md);
-      border: 1px solid var(--c-border); background: var(--c-bg);
-      color: var(--c-text); font-size: 12px;
     }
 
     /* List view */
@@ -924,7 +868,6 @@ export class PhotosGalleryComponent implements OnInit {
   selectedForRemoval = new Set<number>();
   reanalyzing = false;
 
-  shareModalOpen = false;
   selectionPanelOpen = false;
   uploadFolderCtrl = new FormControl<string>('');
 
@@ -932,8 +875,6 @@ export class PhotosGalleryComponent implements OnInit {
   get folderNames(): string[] {
     return [...new Set(this.photos.map(p => p.folder).filter((f): f is string => !!f))];
   }
-  shareLink = '';
-  shareQrDataUrl = '';
 
   get aiFlaggedGroups(): { key: string; photos: Photo[] }[] {
     const byGroup = new Map<string, Photo[]>();
@@ -971,25 +912,6 @@ export class PhotosGalleryComponent implements OnInit {
       this.toastr.success(`${ids.length} photo(s) deleted`);
       this.aiReviewOpen = false;
     });
-  }
-
-  openShareModal(): void {
-    if (!this.orderId) return;
-    this.shareLink = `${window.location.origin}/client-portal?orderId=${this.orderId}`;
-    this.shareQrDataUrl = '';
-    this.shareModalOpen = true;
-    QRCode.toDataURL(this.shareLink, { width: 300, margin: 1 })
-      .then(url => this.shareQrDataUrl = url)
-      .catch(() => this.toastr.error('Failed to generate QR code'));
-  }
-
-  closeShareModal(): void { this.shareModalOpen = false; }
-
-  copyShareLink(): void {
-    navigator.clipboard.writeText(this.shareLink).then(
-      () => this.toastr.success('Link copied to clipboard'),
-      () => this.toastr.error('Could not copy link')
-    );
   }
 
   reanalyzePhotos(): void {
