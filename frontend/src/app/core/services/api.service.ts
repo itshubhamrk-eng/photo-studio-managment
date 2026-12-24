@@ -6,7 +6,7 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse, PageResponse, PageParams } from '../../shared/models/api.models';
 import {
   Client, Order, OrderSummary, Payment, Expense, Photo,
-  WorkflowStatus, Album, AlbumStats, DashboardStats, RevenueChart
+  WorkflowStatus, WorkflowStage, WorkflowTaskList, TeamMember, Album, AlbumStats, DashboardStats, RevenueChart
 } from '../../shared/models/order.models';
 import {
   Asset, AssetAssignment, AssetMaintenance, AssetDashboardStats
@@ -360,10 +360,44 @@ export class ApiService {
       .pipe(map(r => r.data));
   }
 
-  advanceWorkflow(orderId: number, stage: string, note?: string): Observable<WorkflowStatus> {
+  /** Open work: whole studio for managers unless mine is set, own work for other staff. */
+  getWorkflowTasks(mine = false): Observable<WorkflowTaskList> {
+    return this.http.get<ApiResponse<WorkflowTaskList>>(`${this.base}/workflow/tasks`, { params: { mine } })
+      .pipe(map(r => r.data));
+  }
+
+  getWorkflowTeam(): Observable<TeamMember[]> {
+    return this.http.get<ApiResponse<TeamMember[]>>(`${this.base}/workflow/team`).pipe(map(r => r.data));
+  }
+
+  advanceWorkflow(orderId: number, body: {
+    stage: WorkflowStage; note?: string; backupConfirmed?: boolean; override?: boolean;
+  }): Observable<WorkflowStatus> {
+    return this.http.patch<ApiResponse<WorkflowStatus>>(`${this.base}/workflow/order/${orderId}/advance`, body)
+      .pipe(map(r => r.data));
+  }
+
+  moveWorkflowBack(orderId: number, stage: WorkflowStage, note: string): Observable<WorkflowStatus> {
     return this.http.patch<ApiResponse<WorkflowStatus>>(
-      `${this.base}/workflow/order/${orderId}/advance`, { stage, note }
+      `${this.base}/workflow/order/${orderId}/move-back`, { stage, note }
     ).pipe(map(r => r.data));
+  }
+
+  confirmBooking(orderId: number, body: { note?: string; override?: boolean }): Observable<WorkflowStatus> {
+    return this.http.post<ApiResponse<WorkflowStatus>>(`${this.base}/workflow/order/${orderId}/confirm`, body)
+      .pipe(map(r => r.data));
+  }
+
+  confirmBackup(orderId: number): Observable<WorkflowStatus> {
+    return this.http.post<ApiResponse<WorkflowStatus>>(`${this.base}/workflow/order/${orderId}/backup`, {})
+      .pipe(map(r => r.data));
+  }
+
+  updateWorkflowPlan(orderId: number, body: {
+    ownerId?: number; dueDate?: string; albumIncluded?: boolean;
+  }): Observable<WorkflowStatus> {
+    return this.http.patch<ApiResponse<WorkflowStatus>>(`${this.base}/workflow/order/${orderId}/plan`, body)
+      .pipe(map(r => r.data));
   }
 
   // --- Studios (SYSTEM_ADMIN) ---

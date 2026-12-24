@@ -26,6 +26,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT u FROM User u JOIN u.roles r WHERE r.name = :roleName")
     List<User> findByRoleName(com.studio.photomgmt.entity.Role.RoleName roleName);
 
+    List<User> findByStudio_IdAndEnabledTrueOrderByFullName(Long studioId);
+
     Optional<User> findFirstByStudio_IdAndIsStudioAdminTrue(Long studioId);
 
     @Query("SELECT u FROM User u JOIN u.roles r WHERE u.studio.id = :studioId " +

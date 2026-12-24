@@ -21,6 +21,7 @@ public class AlbumService {
 
     private final AlbumRepository albumRepository;
     private final TenantContext tenant;
+    private final WorkflowService workflowService;
 
     @Transactional(readOnly = true)
     public PageResponse<AlbumDto.Response> getAll(int page, int size, Album.AlbumStatus status) {
@@ -72,6 +73,9 @@ public class AlbumService {
             }
             if (request.getStatus() == Album.AlbumStatus.DELIVERED && album.getActualDeliveryDate() == null) {
                 album.setActualDeliveryDate(LocalDate.now());
+            }
+            if (request.getStatus().compareTo(Album.AlbumStatus.SENT_FOR_PRINTING) >= 0) {
+                workflowService.onAlbumSentForPrinting(album.getOrder().getId());
             }
         }
         if (request.getSentForPrintingDate() != null) album.setSentForPrintingDate(request.getSentForPrintingDate());

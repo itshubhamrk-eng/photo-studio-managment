@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 
 /** Runs without a surrounding test transaction so each tap commits on its own, as in production. */
 @DataJpaTest(properties = "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect")
-@Import(PhotoSelectionService.class)
+@Import({PhotoSelectionService.class, WorkflowService.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class PhotoSelectionLimitTest {
 

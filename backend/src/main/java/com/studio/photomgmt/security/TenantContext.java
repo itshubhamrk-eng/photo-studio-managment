@@ -9,6 +9,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import java.util.Set;
+
 /**
  * Resolves the current authenticated user's studio context.
  * All services inject this to obtain (and enforce) the studioId
@@ -55,6 +57,15 @@ public class TenantContext {
                         || a.getAuthority().equals(Role.RoleName.ROLE_ADMIN.name()));
     }
 
+    /** True when the caller may see the studio's money figures. */
+    public boolean canSeeFinance() {
+        Set<String> finance = Set.of("ROLE_SYSTEM_ADMIN", "ROLE_STUDIO_ADMIN", "ROLE_ADMIN",
+            "ROLE_MANAGER", "ROLE_ACCOUNTANT");
+        return SecurityContextHolder.getContext().getAuthentication()
+            .getAuthorities().stream()
+            .anyMatch(a -> finance.contains(a.getAuthority()));
+    }
+
     /**
      * Returns the effective studioId for a query.
      * If studioIdParam is non-null AND caller is SYSTEM_ADMIN, use it (cross-studio).
@@ -67,5 +78,18 @@ public class TenantContext {
             throw new SecurityException("User has no associated studio");
         }
         return own;
+    }
+
+    /** True when the caller is a customer using the client portal, not studio staff. */
+    public boolean isClient() {
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals(Role.RoleName.ROLE_CLIENT.name()));
+    }
+
+    /** True when the caller runs the studio's work: assigns tasks, moves bookings back, delivers. */
+    public boolean canManageWork() {
+        return isSystemAdmin() || isStudioAdmin()
+            || SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals(Role.RoleName.ROLE_MANAGER.name()));
     }
 }

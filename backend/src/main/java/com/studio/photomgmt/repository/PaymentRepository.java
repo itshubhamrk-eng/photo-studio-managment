@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -18,6 +19,10 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     @Query("SELECT SUM(p.amount) FROM Payment p WHERE p.order.id = :orderId AND p.status = 'PAID'")
     BigDecimal sumPaidAmountByOrder(Long orderId);
+
+    /** Rows of [orderId, paid total] for the given orders; orders without payments are absent. */
+    @Query("SELECT p.order.id, SUM(p.amount) FROM Payment p WHERE p.order.id IN :orderIds AND p.status = 'PAID' GROUP BY p.order.id")
+    List<Object[]> sumPaidByOrders(Collection<Long> orderIds);
 
     /* ── Tenant-scoped ─────────────────────────────────────── */
 

@@ -33,7 +33,7 @@ public class OrderService {
     private final StudioRepository         studioRepository;
     private final WorkflowStatusRepository workflowStatusRepository;
     private final PaymentRepository        paymentRepository;
-    private final AlbumRepository          albumRepository;
+    private final WorkflowService          workflowService;
     private final TenantContext            tenant;
 
     @Transactional(readOnly = true)
@@ -126,17 +126,7 @@ public class OrderService {
                 order.setPendingAmount(order.getTotalAmount().subtract(request.getAdvanceAmount()));
             }
         }
-        if (request.getStatus() != null) {
-            order.setStatus(request.getStatus());
-            if (request.getStatus() == Order.OrderStatus.ALBUM_DESIGNING
-                    && albumRepository.findByOrderId(order.getId()).isEmpty()) {
-                albumRepository.save(Album.builder()
-                    .order(order)
-                    .status(Album.AlbumStatus.PENDING)
-                    .createdBy(tenant.currentUsername())
-                    .build());
-            }
-        }
+        if (request.getStatus() != null) workflowService.changeOrderStatus(order, request.getStatus());
         if (request.getNotes() != null) order.setNotes(request.getNotes());
         if (request.getPhotographerIds() != null) {
             order.setPhotographers(userRepository.findAllById(request.getPhotographerIds()));

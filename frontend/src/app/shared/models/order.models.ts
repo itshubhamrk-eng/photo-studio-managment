@@ -112,13 +112,42 @@ export interface Photo {
   suggestedRemoval?: boolean;
 }
 
-export interface WorkflowStatus {
-  id: number;
+/** The next piece of work on a booking: what, who, by when, and what needs attention. */
+export interface WorkflowTask {
   orderId: number;
   orderNumber: string;
+  orderStatus: OrderStatus;
+  clientName: string;
+  eventType: EventType;
+  eventDate: string;
   currentStage: WorkflowStage;
-  currentStep: number;
   currentStageLabel: string;
+  /** Missing once delivered. */
+  task?: string;
+  nextStage?: WorkflowStage;
+  ownerId?: number;
+  ownerName?: string;
+  dueDate?: string;
+  daysLate: number;
+  warnings: string[];
+  deliveredAt?: string;
+}
+
+export interface WorkflowTaskList {
+  wholeStudio: boolean;
+  open: WorkflowTask[];
+  delivered: WorkflowTask[];
+}
+
+export interface TeamMember {
+  id: number;
+  name: string;
+  role?: string;
+}
+
+export interface WorkflowStatus extends WorkflowTask {
+  id: number;
+  currentStep: number;
   shootCompletedAt?: string;
   photosCopiedAt?: string;
   uploadedForSelectionAt?: string;
@@ -127,8 +156,14 @@ export interface WorkflowStatus {
   editingCompletedAt?: string;
   albumDesigningAt?: string;
   printingAt?: string;
-  deliveredAt?: string;
   assignedEditorName?: string;
+  albumIncluded: boolean;
+  backupConfirmedAt?: string;
+  backupConfirmedBy?: string;
+  /** Money is only sent to roles that may see finance. */
+  totalAmount?: number;
+  paidAmount?: number;
+  balanceAmount?: number;
   notes?: WorkflowNote[];
 }
 

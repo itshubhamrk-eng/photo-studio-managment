@@ -287,7 +287,7 @@ export class NavbarComponent {
     settings:        { label: 'Settings',             icon: 'settings',            color: 'linear-gradient(135deg,#64748b,#94a3b8)' },
     employees:       { label: 'Employees',            icon: 'badge',               color: 'linear-gradient(135deg,#3b82f6,#10b981)' },
     vendors:         { label: 'Vendors',              icon: 'storefront',          color: 'linear-gradient(135deg,#06b6d4,#3b82f6)' },
-    tasks:           { label: 'My Tasks',             icon: 'task_alt',            color: 'linear-gradient(135deg,#f59e0b,#f97316)' },
+    tasks:           { label: 'Tasks',                icon: 'task_alt',            color: 'linear-gradient(135deg,#f59e0b,#f97316)' },
     // System Admin routes
     'system-admin':  { label: 'Platform Admin',       icon: 'admin_panel_settings',color: 'linear-gradient(135deg,#1e1b4b,#312e81)' },
     studios:         { label: 'Studios',              icon: 'business',            color: 'linear-gradient(135deg,#6366f1,#8b5cf6)' },

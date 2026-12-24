@@ -122,7 +122,7 @@ The two modes are separate deployment paths — do not mix them without also cha
 | **Expense** | `expenses` | `category` (TRAVEL/FOOD/PRINTING/EDITING/EQUIPMENT/SALARY/MARKETING/FUEL/STUDIO_RENT/UTILITIES/SOFTWARE/OTHER), `amount`, `expenseDate`, `receiptPath`; `order` nullable (studio-level expenses have no order) |
 | **Photo** | `photos` | `fileName`, `filePath`, `previewPath`, `watermarkedPath`, `folder` (optional event-part label, e.g. Haldi — client-selection tabs); type: RAW/PREVIEW/SELECTED/EDITED/ALBUM/THUMBNAIL; `fileSize`, `width`, `height`; `selectedByClient`, `markedForAlbum`, `selectionOrder`, `clientComment` |
 | **Album** | `albums` | 1-1 with Order; `albumSize`, `totalSheets`, `totalPhotos`, `printingCost`, `vendorName/Contact`, `trackingNumber`, `albumType`; status: PENDING/DESIGNING/SENT_FOR_PRINTING/PRINTING/READY/DELIVERED |
-| **WorkflowStatus** | `workflow_statuses` | 1-1 with Order; `currentStage` (10 steps, see below); per-stage timestamps; `shootNotes`, `editingNotes`, `albumNotes`, `deliveryNotes`; `assignedEditor` (User FK) |
+| **WorkflowStatus** | `workflow_statuses` | 1-1 with Order; `currentStage` (10 steps, see below); per-stage timestamps; `shootNotes`, `editingNotes`, `albumNotes`, `deliveryNotes`; `assignedEditor` (User FK); `stageOwner` (User FK) / `stageDueDate` = per-booking overrides for the current stage only (null = default, cleared on every move); `albumIncluded` (null = true); `backupConfirmedAt`/`backupConfirmedBy` |
 | **WorkflowNote** | `workflow_notes` | Notes thread on a WorkflowStatus |
 | **Notification** | `notifications` | Studio/user-scoped notifications |
 | **Attendance** | `attendance` | Per-employee daily attendance; `employee` FK, `date`, status: PRESENT/ABSENT/HALF_DAY/LEAVE/HOLIDAY; `checkInTime`/`checkOutTime`, `notes`, `markedBy`; unique per `(employee_id, attendance_date)` |
@@ -131,6 +131,8 @@ The two modes are separate deployment paths — do not mix them without also cha
 
 ### Workflow Stages (10 steps in order)
 `BOOKING_CONFIRMED(1)` → `SHOOT_COMPLETED(2)` → `PHOTOS_COPIED(3)` → `UPLOADED_FOR_SELECTION(4)` → `CLIENT_SELECTED_PHOTOS(5)` → `SENT_FOR_EDITING(6)` → `EDITING_COMPLETED(7)` → `ALBUM_DESIGNING(8)` → `PRINTING(9)` → `DELIVERED(10)`
+
+**`Order.status` and `WorkflowStatus.currentStage` change only through `WorkflowService`**, always together. Never set either one directly elsewhere. Task names, default due days, stage↔status mapping and expected payment percentages live in `service/WorkflowRules.java`.
 
 ### Asset Management
 
@@ -170,7 +172,7 @@ The two modes are separate deployment paths — do not mix them without also cha
 | PaymentController | `/payments` | CRUD + overdue query |
 | ExpenseController | `/expenses` | CRUD + category filter |
 | PhotoController | `/photos` | Upload, preview, select, delete; `/photos/preview/**` is public |
-| WorkflowController | `/workflow` | Stage advancement, notes, editor assignment |
+| WorkflowController | `/workflow` | `GET /tasks?mine=`, `GET /team`, `GET /order/{id}`, `PATCH /order/{id}/advance`, `PATCH /order/{id}/move-back`, `POST /order/{id}/confirm`, `POST /order/{id}/backup`, `PATCH /order/{id}/plan` |
 | AlbumController | `/albums` | List/stats/get/update; Album row auto-created by `OrderService` when order hits `ALBUM_DESIGNING` |
 | EmployeeController | `/employees` | CRUD; role-gated per HTTP verb |
 | DashboardController | `/dashboard` | KPI aggregates (role-aware) |
@@ -427,6 +429,16 @@ docker-compose --profile dev up -d
 
 ## Session Log
 
+### 2026-12-24 — Connected workflow, tasks and late work (parts 1 and 2 of the owner's plan)
+Design note: `docs/superpowers/specs/2026-12-24-connected-workflow-design.md`. Still to come: automatic customer reminders (part 3), album approval + final delivery link (part 4).
+
+- **Checks**: PHOTOS_COPIED needs "two copies" confirmed. DELIVERED needs the balance (`totalAmount` − PAID payments) cleared and a manager; an enquiry needs a PAID payment to be confirmed. Only the owner (STUDIO_ADMIN/ADMIN) can override a money check, with a reason that is kept as a note. No price set counts as "can't check", so it also needs the override.
+- **Defaults are computed on read** (owner, due date), so existing rows need no migration. `config/WorkflowRepair` aligns old mismatched bookings at startup, keeping whichever side is further along.
+- **Customer or album events never fail because of a check**: they move the booking, and an unconfirmed backup stays visible as a warning.
+- `GET /workflow/order/{id}` is also read by the client portal: for ROLE_CLIENT it strips notes, warnings, owner and due date. Money fields are only filled when `TenantContext.canSeeFinance()`.
+- **Frontend**: `/tasks` shows real work (late, today, coming up, delivered), `/workflow` is the tracker with next step, plan, payment and move back; shared `app-due-badge`.
+- **Tests**: `WorkflowServiceTest`.
+
 ### 2026-12-24 — Selection limit race + broken reminder jobs
 - **Selection limit**: simultaneous taps all passed the limit check before any was saved, so a client could exceed `maxSelection` and picks shared a `selectionOrder`. `requireEditableSession` now row-locks the session (`findByAccessKeyForUpdate`); it must stay the transaction's first query (MySQL REPEATABLE READ snapshot).
 - **Reminder jobs crashed** with `LazyInitializationException` (no transaction on the scheduler thread) — now `@Transactional`.
@@ -449,7 +461,7 @@ Studios share a private link + 6-digit code; the client (no account) hearts favo
 **Decisions / gotchas**:
 - `clientVerify` is `@Transactional(noRollbackFor = BusinessException.class)` — otherwise the wrong-PIN exception rolls back the failed-attempt counter and lockout never triggers.
 - Submit notification reuses `NotificationType.SELECTION_PENDING` rather than adding an enum value (Hibernate enum columns/check constraints aren't altered by `ddl-auto: update`, so a new value would fail on existing DBs).
-- Selection doesn't advance `Order.status`/workflow automatically — studio does that as before.
+- Creating the link (when previews exist), client submit and re-open move the booking's workflow (since 2026-12-24).
 - ZIP contains the selected PREVIEW files as uploaded; "Copy for Lightroom" (comma-separated base names) is how studios find the matching RAWs.
 
 **Frontend (new)**: `shared/models/photo-selection.models.ts`; `modules/photo-selection/client-selection.service.ts` (built on `HttpBackend` so staff interceptors/toasts never run on the client page) + `client-selection.component.ts` (code screen, folder tabs, Selected tab, optimistic heart toggles with rollback, lightbox with swipe/arrow keys + per-photo note, submit confirm, own light/dark tokens, classes prefixed `cs-` because global `.btn-primary`/`.card` leak in); `modules/photos/photos-gallery/selection-panel.component.ts` (drawer: set up, link/code/QR, WhatsApp share w/ +91 default, limit, close/re-open access, re-open for changes, new code, selected list w/ notes, Copy for Lightroom, Copy file list, Download ZIP).

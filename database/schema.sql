@@ -202,6 +202,11 @@ CREATE TABLE IF NOT EXISTS workflow_statuses (
     album_notes              TEXT,
     delivery_notes           TEXT,
     assigned_editor_id       BIGINT REFERENCES users(id),
+    stage_owner_id           BIGINT REFERENCES users(id),   -- null = default owner for the stage
+    stage_due_date           DATE,                          -- null = default due date for the stage
+    album_included           BOOLEAN,                       -- null = true
+    backup_confirmed_at      TIMESTAMP,
+    backup_confirmed_by      VARCHAR(50),
     created_at               TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at               TIMESTAMP NOT NULL DEFAULT NOW()
 );

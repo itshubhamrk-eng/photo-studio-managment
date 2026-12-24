@@ -272,6 +272,7 @@ export class SidebarComponent {
       {
         label: 'Studio Work',
         items: [
+          { icon: 'task_alt',       label: 'Tasks',       route: '/tasks',      color: 'linear-gradient(135deg,#f59e0b,#f97316)' },
           { icon: 'photo_library',  label: 'Gallery',     route: '/photos',     color: 'linear-gradient(135deg,#a855f7,#ec4899)' },
           { icon: 'photo_album',    label: 'Albums',      route: '/albums',     color: 'linear-gradient(135deg,#f43f5e,#ec4899)' },
           { icon: 'movie',          label: 'Highlight Reels', route: '/highlight-reels', color: 'linear-gradient(135deg,#ec4899,#f97316)' },

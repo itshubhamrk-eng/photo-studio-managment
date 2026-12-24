@@ -1,28 +1,31 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSelectModule } from '@angular/material/select';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ToastrService } from 'ngx-toastr';
+import { Observable, finalize } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
-import { WorkflowStatus, WorkflowStage, OrderSummary } from '../../shared/models/order.models';
+import { AuthService } from '../../core/services/auth.service';
+import { WorkflowStatus, WorkflowStage, WorkflowTask, OrderSummary, TeamMember } from '../../shared/models/order.models';
+import { DueBadgeComponent } from '../../shared/components/due-badge/due-badge.component';
 import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 
 @Component({
   selector: 'app-workflow-list',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterLink, ReactiveFormsModule, FormsModule,
-    MatIconModule, MatSelectModule, MatFormFieldModule, MatTooltipModule, HumanizePipe],
+  imports: [CommonModule, DatePipe, CurrencyPipe, RouterLink, FormsModule, MatIconModule, MatTooltipModule, HumanizePipe, DueBadgeComponent],
   template: `
     <div class="page-wrapper">
       <div class="page-header">
         <div>
           <h1 class="page-title">Workflow</h1>
-          <p class="page-subtitle">Photo production pipeline tracker</p>
+          <p class="page-subtitle">From booking to delivery: what is next, who does it, and by when</p>
         </div>
+        @if (orderId) {
+          <button class="btn-secondary btn-sm" (click)="backToList()"><mat-icon>arrow_back</mat-icon> All bookings</button>
+        }
       </div>
 
       <!-- Order picker -->
@@ -31,22 +34,29 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
           <div class="picker-head">
             <mat-icon>assignment</mat-icon>
             <div>
-              <div class="heading-sm">Select an Order</div>
-              <div class="muted text-sm mt-1">Track the production pipeline</div>
+              <div class="heading-sm">Select a booking</div>
+              <div class="muted text-sm mt-1">See and update its next step</div>
             </div>
           </div>
           <div class="picker-list">
             @for (o of orders; track o.id) {
-              <div class="pick-row" (click)="selectOrder(o.id)">
+              <button type="button" class="pick-row" (click)="selectOrder(o.id)">
                 <div class="pick-icon" [class]="'et-' + o.eventType.toLowerCase()">
                   <mat-icon>{{ eventIcon(o.eventType) }}</mat-icon>
                 </div>
                 <div class="pick-info">
                   <div class="pick-order">{{ o.orderNumber }} — {{ o.clientName }}</div>
-                  <div class="pick-meta">{{ o.eventType | humanize }} · {{ o.eventDate }}</div>
+                  <div class="pick-meta">{{ o.eventType | humanize }} · {{ o.eventDate | date:'d MMM yyyy' }}</div>
+                  @if (tasks.get(o.id); as t) {
+                    <div class="pick-next">Next: {{ t.task }} <app-due-badge [dueDate]="t.dueDate" [daysLate]="t.daysLate" /></div>
+                  }
                 </div>
                 <span class="badge" [class]="'status-' + o.status.toLowerCase()">{{ o.status | humanize }}</span>
                 <mat-icon class="pick-arrow">chevron_right</mat-icon>
+              </button>
+            } @empty {
+              <div class="empty-state">
+                <h3>{{ ordersLoaded ? 'No bookings yet' : 'Loading bookings…' }}</h3>
               </div>
             }
           </div>
@@ -63,8 +73,10 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
             <!-- Header -->
             <div class="wf-header">
               <div class="wf-order-info">
-                <div class="heading-sm">Production Pipeline</div>
-                <div class="muted text-sm mt-1">{{ orderLabel }}</div>
+                <div class="heading-sm">{{ workflow?.clientName || 'Booking' }}</div>
+                <div class="muted text-sm mt-1">
+                  @if (workflow; as w) { {{ w.orderNumber }} · {{ w.eventType | humanize }}, {{ w.eventDate | date:'d MMM yyyy' }} }
+                </div>
               </div>
               <a [routerLink]="['/orders', orderId]" class="btn-icon" matTooltip="View order">
                 <mat-icon>open_in_new</mat-icon>
@@ -84,7 +96,7 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 
             <!-- Timeline steps -->
             <div class="timeline-v" style="margin-top:8px">
-              @for (stage of allStages; track stage.value; let i = $index; let last = $last) {
+              @for (stage of visibleStages; track stage.value; let i = $index; let last = $last) {
                 <div class="tl-item">
                   <div class="tl-marker">
                     <div class="tl-dot"
@@ -96,7 +108,7 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
                       } @else if (stage.step === currentStep) {
                         <div class="tl-pulse"></div>
                       } @else {
-                        <span style="font-size:11px;font-weight:700">{{ stage.step }}</span>
+                        <span style="font-size:11px;font-weight:700">{{ i + 1 }}</span>
                       }
                     </div>
                     @if (!last) {
@@ -123,44 +135,114 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
           <!-- Advance panel -->
           <div class="wf-right animate-fade-up">
 
-            <!-- Advance stage -->
-            <div class="card advance-card">
-              <div class="heading-sm" style="margin-bottom:16px">Advance Stage</div>
-
-              @if (nextStages.length > 0) {
-                <mat-form-field appearance="outline" style="width:100%">
-                  <mat-label>Move to stage</mat-label>
-                  <mat-select [formControl]="stageCtrl">
-                    @for (s of nextStages; track s.value) {
-                      <mat-option [value]="s.value">{{ s.label }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-
-                <textarea class="textarea-premium" [(ngModel)]="noteText"
-                  placeholder="Add a note for this stage (optional)…" rows="3"
-                  style="margin-top:4px"></textarea>
-
-                <button class="btn-primary w-full" style="margin-top:12px"
-                  [disabled]="!stageCtrl.value" (click)="advance()">
-                  <mat-icon>arrow_forward</mat-icon>
-                  Advance to {{ getNextLabel() || 'next stage' }}
-                </button>
-              } @else {
-                <div class="done-state">
-                  <div class="done-icon"><mat-icon>check_circle</mat-icon></div>
-                  <div class="done-text-block">
-                    <div class="heading-xs" style="color:var(--success)">All stages complete!</div>
-                    <div class="muted text-sm mt-1">This order has been delivered.</div>
+            @if (workflow; as w) {
+              <!-- Next step -->
+              <div class="card side-card">
+                @if (w.orderStatus === 'CANCELLED') {
+                  <div class="heading-sm">This booking is cancelled</div>
+                } @else if (!w.task) {
+                  <div class="done-state">
+                    <div class="done-icon"><mat-icon>check_circle</mat-icon></div>
+                    <div>
+                      <div class="heading-xs">All steps complete</div>
+                      <div class="muted text-sm mt-1">Delivered {{ w.deliveredAt | date:'d MMM yyyy' }}</div>
+                    </div>
                   </div>
+                } @else {
+                  <div class="label">Next step</div>
+                  <div class="next-task">{{ w.task }}</div>
+                  <div class="next-meta">
+                    <app-due-badge [dueDate]="w.dueDate" [daysLate]="w.daysLate" />
+                    <span class="next-owner"><mat-icon>person</mat-icon>{{ w.ownerName || 'Nobody assigned' }}</span>
+                  </div>
+
+                  @if (canAct) {
+                    @if (w.nextStage === 'PHOTOS_COPIED') {
+                      <label class="check"><input type="checkbox" [(ngModel)]="backupConfirmed">
+                        <span>Photos are in two separate places and the photo count matches. Cards must not be formatted before this.</span></label>
+                    }
+                    @if (blocker) {
+                      <div class="blocker"><mat-icon>lock</mat-icon>
+                        <div>{{ blocker }} <a routerLink="/payments">Open Payments</a></div>
+                      </div>
+                      @if (isOwner) {
+                        <label class="check"><input type="checkbox" [(ngModel)]="override">
+                          <span>Allow anyway. Write the reason below.</span></label>
+                      }
+                    }
+                    <label class="field-label" for="wf-note">Note{{ override ? '' : ' (optional)' }}</label>
+                    <textarea id="wf-note" class="textarea-premium" [(ngModel)]="noteText" rows="2"></textarea>
+                    <button class="btn-primary w-full" [disabled]="busy || !canSubmit" (click)="advance()">
+                      <mat-icon>check</mat-icon> {{ actionLabel }}
+                    </button>
+                  } @else if (w.nextStage === 'DELIVERED') {
+                    <p class="muted text-sm">The owner or a manager marks this delivered.</p>
+                  }
+                }
+              </div>
+
+              @if (w.warnings.length) {
+                <div class="card side-card">
+                  <div class="label">Needs attention</div>
+                  @for (warning of w.warnings; track warning) {
+                    <div class="warn"><mat-icon>warning_amber</mat-icon>{{ warning }}</div>
+                  }
+                  @if (canWork && w.currentStep >= 3 && !w.backupConfirmedAt) {
+                    <button class="btn-secondary btn-sm" [disabled]="busy" (click)="confirmBackup()">Two copies exist</button>
+                  }
                 </div>
               }
-            </div>
+
+              <!-- Money (finance roles only) -->
+              @if (w.paidAmount !== undefined && w.paidAmount !== null) {
+                <div class="card side-card">
+                  <div class="label">Payment</div>
+                  <div class="money"><span>Total</span><strong>{{ w.totalAmount ? (w.totalAmount | currency:'INR':'symbol':'1.0-2') : 'Not set' }}</strong></div>
+                  <div class="money"><span>Paid</span><strong>{{ w.paidAmount | currency:'INR':'symbol':'1.0-2' }}</strong></div>
+                  @if (w.totalAmount) {
+                    <div class="money total"><span>Balance</span><strong>{{ w.balanceAmount | currency:'INR':'symbol':'1.0-2' }}</strong></div>
+                  }
+                </div>
+              }
+
+              <!-- Plan and corrections -->
+              @if (canManage && w.orderStatus !== 'CANCELLED') {
+                @if (w.task) {
+                  <div class="card side-card">
+                    <div class="label">Plan this step</div>
+                    <label class="field-label" for="wf-owner">Who does it</label>
+                    <select id="wf-owner" class="input-premium" [(ngModel)]="planOwnerId">
+                      @for (m of team; track m.id) {
+                        <option [ngValue]="m.id">{{ m.name }}{{ m.role ? ' (' + (m.role | humanize) + ')' : '' }}</option>
+                      }
+                    </select>
+                    <label class="field-label" for="wf-due">Due date</label>
+                    <input id="wf-due" type="date" class="input-premium" [(ngModel)]="planDueDate">
+                    @if (w.currentStep < 8) {
+                      <label class="check"><input type="checkbox" [(ngModel)]="planAlbum"><span>This booking includes an album</span></label>
+                    }
+                    <button class="btn-secondary w-full" [disabled]="busy || !planChanged" (click)="savePlan()">Save plan</button>
+                  </div>
+                }
+                @if (w.currentStep > 1) {
+                  <details class="card side-card">
+                    <summary class="label">Move back to an earlier step</summary>
+                    <label class="field-label" for="wf-back">Step</label>
+                    <select id="wf-back" class="input-premium" [(ngModel)]="backStage">
+                      @for (st of earlierStages; track st.value) { <option [ngValue]="st.value">{{ st.label }}</option> }
+                    </select>
+                    <label class="field-label" for="wf-why">Reason</label>
+                    <textarea id="wf-why" class="textarea-premium" [(ngModel)]="backReason" rows="2"></textarea>
+                    <button class="btn-secondary w-full" [disabled]="busy || !backStage || !backReason.trim()" (click)="moveBack()">Move back</button>
+                  </details>
+                }
+              }
+            }
 
             <!-- Stage notes -->
             @if (workflow?.notes?.length) {
               <div class="card notes-card">
-                <div class="label" style="margin-bottom:14px">Stage Notes</div>
+                <div class="label" style="margin-bottom:14px">History and notes</div>
                 @for (n of workflow!.notes; track n.id) {
                   <div class="note-item">
                     <div class="note-stage-tag">{{ formatStage(n.stage) }}</div>
@@ -178,13 +260,14 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
   `,
   styles: [`
     /* Picker */
-    .picker-card { padding: 24px; max-width: 600px; }
+    .picker-card { padding: 24px; max-width: 760px; }
     .picker-head {
       display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
       mat-icon { font-size: 28px; width: 28px; height: 28px; color: var(--brand); flex-shrink: 0; }
     }
     .picker-list { display: flex; flex-direction: column; gap: 4px; }
     .pick-row {
+      width: 100%; background: none; font: inherit; color: inherit; text-align: left;
       display: flex; align-items: center; gap: 12px; padding: 12px;
       border-radius: var(--r-lg); cursor: pointer; transition: all var(--t-fast);
       border: 1px solid transparent;
@@ -205,6 +288,7 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
     .pick-info  { flex: 1; min-width: 0; }
     .pick-order { font-size: 14px; font-weight: 700; color: var(--c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pick-meta  { font-size: 12px; color: var(--c-text-2); margin-top: 2px; }
+    .pick-next  { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--c-text); margin-top: 5px; }
     .pick-arrow { color: var(--c-text-3); font-size: 20px; flex-shrink: 0; }
 
     /* Workflow layout */
@@ -241,10 +325,27 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
     .tl-date { font-size: 11px; color: var(--c-text-3); margin-top: 3px; font-weight: 500; }
 
     /* Right panel */
-    .wf-right { display: flex; flex-direction: column; gap: 14px; }
+    .wf-right { display: flex; flex-direction: column; gap: 14px; @media (max-width: 900px) { order: -1; } }
 
-    /* Advance card */
-    .advance-card { padding: 22px; }
+    /* Side cards */
+    .side-card { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    details.side-card { display: block; }
+    details.side-card[open] > * { margin-top: 10px; }
+    details.side-card > summary { cursor: pointer; margin-top: 0; }
+    .next-task { font-size: 18px; font-weight: 800; color: var(--c-text); line-height: 1.3; }
+    .next-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .next-owner { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--c-text-2); mat-icon { font-size: 16px; width: 16px; height: 16px; } }
+    .side-card .textarea-premium { min-height: 64px; }
+    .field-label { font-size: 13px; font-weight: 600; color: var(--c-text); display: block; }
+    .check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: var(--c-text); cursor: pointer; }
+    .check input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--brand); flex-shrink: 0; }
+    .blocker { display: flex; gap: 10px; padding: 12px; border-radius: var(--r-md); background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); font-size: 13px; line-height: 1.5; color: var(--c-text);
+      mat-icon { font-size: 18px; width: 18px; height: 18px; color: #dc2626; flex-shrink: 0; }
+      a { color: var(--brand); font-weight: 700; } }
+    .warn { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #b45309; mat-icon { font-size: 17px; width: 17px; height: 17px; flex-shrink: 0; } }
+    :host-context(.dark-theme) .warn { color: #fbbf24; }
+    .money { display: flex; justify-content: space-between; font-size: 13px; color: var(--c-text-2); strong { color: var(--c-text); } }
+    .money.total { border-top: 1px solid var(--c-border); padding-top: 10px; }
     .done-state { display: flex; align-items: center; gap: 14px; padding: 16px; background: rgba(16,185,129,0.06); border-radius: var(--r-lg); border: 1px solid rgba(16,185,129,0.2); }
     .done-icon { mat-icon { font-size: 32px; width: 32px; height: 32px; color: var(--success); } }
 
@@ -258,11 +359,26 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 })
 export class WorkflowListComponent implements OnInit {
   orderId?: number;
-  orderLabel = '';
   workflow?: WorkflowStatus;
   orders: OrderSummary[] = [];
-  stageCtrl = new FormControl<WorkflowStage | null>(null);
+  ordersLoaded = false;
+  tasks = new Map<number, WorkflowTask>();
+  team: TeamMember[] = [];
+  busy = false;
+
   noteText = '';
+  backupConfirmed = false;
+  override = false;
+  planOwnerId?: number;
+  planDueDate?: string;
+  planAlbum = true;
+  backStage: WorkflowStage | null = null;
+  backReason = '';
+
+  readonly isOwner = this.auth.isSystemAdmin() || this.auth.isStudioAdmin();
+  readonly canManage = this.isOwner || this.auth.isManager();
+  readonly canWork = this.canManage || this.auth.hasAnyRole(
+    ['ROLE_PHOTOGRAPHER', 'ROLE_VIDEOGRAPHER', 'ROLE_EDITOR', 'ROLE_ALBUM_DESIGNER', 'ROLE_FREELANCER']);
 
   allStages = [
     { value: 'BOOKING_CONFIRMED'      as WorkflowStage, label: 'Booking Confirmed',      step: 1  },
@@ -277,51 +393,131 @@ export class WorkflowListComponent implements OnInit {
     { value: 'DELIVERED'              as WorkflowStage, label: 'Delivered',               step: 10 }
   ];
 
-  get nextStages()       { if (!this.workflow) return this.allStages.slice(1); return this.allStages.filter(s => s.step === this.workflow!.currentStep + 1); }
-  get currentStep()      { return this.workflow?.currentStep || 1; }
-  get progressPct()      { return ((this.currentStep - 1) / (this.allStages.length - 1)) * 100; }
-  get currentStageLabel(){ return this.allStages.find(s => s.step === this.currentStep)?.label || ''; }
+  /** What the button says for reaching each stage. */
+  private readonly actions: Record<WorkflowStage, string> = {
+    BOOKING_CONFIRMED:      'Confirm booking',
+    SHOOT_COMPLETED:        'Shoot is done',
+    PHOTOS_COPIED:          'Photos are backed up',
+    UPLOADED_FOR_SELECTION: 'Previews are uploaded',
+    CLIENT_SELECTED_PHOTOS: 'Customer has selected',
+    SENT_FOR_EDITING:       'Sent for editing',
+    EDITING_COMPLETED:      'Editing is done and checked',
+    ALBUM_DESIGNING:        'Start album design',
+    PRINTING:               'Design approved, send to print',
+    DELIVERED:              'Mark delivered'
+  };
 
-  constructor(private api: ApiService, private route: ActivatedRoute, private router: Router, private toastr: ToastrService) {}
+  constructor(private api: ApiService, private auth: AuthService, private route: ActivatedRoute,
+              private router: Router, private toastr: ToastrService) {}
+
+  get isEnquiry()         { return this.workflow?.orderStatus === 'INQUIRY'; }
+  get currentStep()       { return this.workflow ? (this.isEnquiry ? 0 : this.workflow.currentStep) : 0; }
+  get currentStageLabel() { return this.workflow?.currentStageLabel || ''; }
+  get visibleStages()     { return this.workflow?.albumIncluded === false ? this.allStages.filter(s => s.value !== 'ALBUM_DESIGNING' && s.value !== 'PRINTING') : this.allStages; }
+  get earlierStages()     { return this.visibleStages.filter(s => s.step < this.currentStep); }
+  get progressPct() {
+    const i = this.visibleStages.findIndex(s => s.step === this.currentStep);
+    return i <= 0 ? 0 : (i / (this.visibleStages.length - 1)) * 100;
+  }
+
+  get canAct(): boolean {
+    const next = this.workflow?.nextStage;
+    return next === 'DELIVERED' || this.isEnquiry ? this.canManage : this.canWork;
+  }
+  get actionLabel(): string { return this.workflow?.nextStage ? this.actions[this.workflow.nextStage] : ''; }
+
+  /** Why this step can't be finished yet because of money; empty when it can. */
+  get blocker(): string {
+    const w = this.workflow;
+    if (!w) return '';
+    if (this.isEnquiry) return (w.paidAmount ?? 0) > 0 ? '' : 'No advance payment is recorded for this booking.';
+    if (w.nextStage !== 'DELIVERED') return '';
+    if (!w.totalAmount) return 'No price is set for this booking, so the balance can’t be checked.';
+    return (w.balanceAmount ?? 0) > 0 ? `₹${w.balanceAmount!.toLocaleString('en-US')} is still to be paid.` : '';
+  }
+  get canSubmit(): boolean {
+    if (this.workflow?.nextStage === 'PHOTOS_COPIED' && !this.backupConfirmed) return false;
+    return !this.blocker || (this.override && !!this.noteText.trim());
+  }
+  get planChanged(): boolean {
+    const w = this.workflow;
+    return !!w && (this.planOwnerId !== w.ownerId || (!!this.planDueDate && this.planDueDate !== w.dueDate) || this.planAlbum !== w.albumIncluded);
+  }
 
   ngOnInit() {
-    const qp = this.route.snapshot.queryParams;
-    if (qp['orderId']) {
-      this.orderId = +qp['orderId'];
-      this.orderLabel = qp['orderLabel'] || `#${this.orderId}`;
-      this.loadWorkflow();
-    } else {
-      this.api.getOrders({ page: 0, size: 50 }).subscribe(r => this.orders = r.content);
-    }
+    // Follows the address, so browser back and links from other pages work.
+    this.route.queryParams.subscribe(qp => {
+      const id = qp['orderId'] ? +qp['orderId'] : undefined;
+      this.orderId = id;
+      this.workflow = undefined;
+      if (id) this.loadWorkflow(id); else this.loadOrders();
+    });
+    if (this.canManage) this.api.getWorkflowTeam().subscribe(t => this.team = t);
   }
 
   selectOrder(id: number) {
-    const o = this.orders.find(x => x.id === id);
-    this.orderId = id;
-    this.orderLabel = o ? `${o.orderNumber} — ${o.clientName}` : `#${id}`;
-    this.router.navigate([], { relativeTo: this.route, queryParams: { orderId: id, orderLabel: this.orderLabel } });
-    this.loadWorkflow();
+    this.router.navigate([], { relativeTo: this.route, queryParams: { orderId: id } });
   }
 
-  loadWorkflow() {
-    if (!this.orderId) return;
-    this.api.getWorkflow(this.orderId).subscribe(w => this.workflow = w);
+  backToList() {
+    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
   }
 
-  advance() {
-    const stage = this.stageCtrl.value;
-    if (!this.orderId || !stage) return;
-    this.api.advanceWorkflow(this.orderId, stage, this.noteText || undefined).subscribe(w => {
-      this.workflow = w;
-      this.stageCtrl.setValue(null);
-      this.noteText = '';
-      this.toastr.success(`Advanced to: ${this.allStages.find(s => s.value === stage)?.label}`);
+  private loadOrders() {
+    this.api.getOrders({ page: 0, size: 50 }).subscribe(r => { this.orders = r.content; this.ordersLoaded = true; });
+    this.api.getWorkflowTasks().subscribe(l => this.tasks = new Map(l.open.map(t => [t.orderId, t])));
+  }
+
+  private loadWorkflow(id: number) {
+    this.api.getWorkflow(id).subscribe(w => { if (this.orderId === id) this.show(w); });
+  }
+
+  private show(w: WorkflowStatus) {
+    this.workflow = w;
+    this.noteText = '';
+    this.backupConfirmed = false;
+    this.override = false;
+    this.planOwnerId = w.ownerId;
+    this.planDueDate = w.dueDate;
+    this.planAlbum = w.albumIncluded;
+    this.backStage = null;
+    this.backReason = '';
+  }
+
+  private run(request: Observable<WorkflowStatus>, message: string) {
+    this.busy = true;
+    request.pipe(finalize(() => this.busy = false)).subscribe({
+      next: w => { this.show(w); this.toastr.success(message); },
+      error: () => { /* the interceptor shows the reason */ }
     });
   }
 
-  getNextLabel() {
-    const s = this.stageCtrl.value;
-    return s ? this.allStages.find(x => x.value === s)?.label : '';
+  advance() {
+    const w = this.workflow;
+    if (!w?.nextStage) return;
+    const note = this.noteText.trim() || undefined;
+    const label = this.allStages.find(s => s.value === w.nextStage)!.label;
+    this.run(this.isEnquiry
+      ? this.api.confirmBooking(w.orderId, { note, override: this.override })
+      : this.api.advanceWorkflow(w.orderId, { stage: w.nextStage, note, backupConfirmed: this.backupConfirmed, override: this.override }),
+      `Moved to: ${label}`);
+  }
+
+  confirmBackup() {
+    this.run(this.api.confirmBackup(this.workflow!.orderId), 'Backup confirmed');
+  }
+
+  savePlan() {
+    const w = this.workflow!;
+    this.run(this.api.updateWorkflowPlan(w.orderId, {
+      ownerId: this.planOwnerId !== w.ownerId ? this.planOwnerId : undefined,
+      dueDate: this.planDueDate && this.planDueDate !== w.dueDate ? this.planDueDate : undefined,
+      albumIncluded: this.planAlbum !== w.albumIncluded ? this.planAlbum : undefined
+    }), 'Plan saved');
+  }
+
+  moveBack() {
+    this.run(this.api.moveWorkflowBack(this.workflow!.orderId, this.backStage!, this.backReason.trim()), 'Moved back');
   }
 
   getStageDate(stage: WorkflowStage): string | null {

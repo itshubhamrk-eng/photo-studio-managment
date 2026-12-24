@@ -51,6 +51,7 @@ public class PhotoSelectionService {
     private final NotificationRepository notificationRepository;
     private final TenantContext tenant;
     private final JwtTokenProvider jwtTokenProvider;
+    private final WorkflowService workflowService;
 
     @Value("${storage.local.base-path:./uploads}")
     private String basePath;
@@ -77,7 +78,11 @@ public class PhotoSelectionService {
             .maxSelection(req != null ? normalizeLimit(req.getMaxSelection()) : null)
             .createdBy(tenant.currentUsername())
             .build();
-        return toSessionResponse(sessionRepository.save(session));
+        session = sessionRepository.save(session);
+        if (photoRepository.countByOrderIdAndPhotoType(orderId, Photo.PhotoType.PREVIEW) > 0) {
+            workflowService.onSelectionLinkCreated(orderId);
+        }
+        return toSessionResponse(session);
     }
 
     public PhotoSelectionDto.SessionResponse updateSettings(Long orderId, PhotoSelectionDto.SettingsRequest req) {
@@ -102,6 +107,7 @@ public class PhotoSelectionService {
         PhotoSelectionSession session = requireSession(orderId);
         session.setStatus(PhotoSelectionSession.Status.OPEN);
         session.setSubmittedAt(null);
+        workflowService.onSelectionReopened(orderId);
         return toSessionResponse(session);
     }
 
@@ -268,6 +274,7 @@ public class PhotoSelectionService {
 
         session.setStatus(PhotoSelectionSession.Status.SUBMITTED);
         session.setSubmittedAt(LocalDateTime.now());
+        workflowService.onSelectionSubmitted(order.getId(), count);
         notifyStudio(order, count);
         return clientGallery(accessKey, token);
     }
