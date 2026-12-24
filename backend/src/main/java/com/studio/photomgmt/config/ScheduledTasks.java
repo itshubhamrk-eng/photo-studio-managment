@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -24,12 +25,16 @@ public class ScheduledTasks {
     private final EmailService emailService;
     private final StudioSubscriptionService subscriptionService;
 
-    @Scheduled(cron = "0 9 * * * *")
+    /** Runs at 09:00 daily — reminds clients whose event is tomorrow. */
+    @Scheduled(cron = "0 0 9 * * *")
+    @Transactional(readOnly = true)
     public void sendEventReminders() {
         List<Order> tomorrow = orderRepository.findByEventDateBetween(
             LocalDate.now().plusDays(1), LocalDate.now().plusDays(1));
 
+        int sent = 0;
         for (Order order : tomorrow) {
+            if (order.getStatus() == Order.OrderStatus.CANCELLED) continue;
             String email = order.getClient().getEmail();
             if (email != null) {
                 emailService.sendEventReminder(
@@ -37,15 +42,19 @@ public class ScheduledTasks {
                     order.getClient().getName(),
                     order.getEventType().name(),
                     order.getEventDate().toString(),
-                    order.getLocation());
+                    order.getLocation() != null ? order.getLocation() : "To be confirmed");
+                sent++;
             }
         }
-        log.info("Sent {} event reminders", tomorrow.size());
+        log.info("Queued {} event reminders", sent);
     }
 
-    @Scheduled(cron = "0 10 * * * *")
+    /** Runs at 10:00 daily — marks due payments OVERDUE and emails each client once per payment. */
+    @Scheduled(cron = "0 0 10 * * *")
+    @Transactional
     public void sendPaymentReminders() {
-        List<Payment> overdue = paymentRepository.findOverduePayments(LocalDate.now());
+        List<Payment> overdue = paymentRepository.findByStatusAndDueDateBefore(
+            Payment.PaymentStatus.PENDING, LocalDate.now().plusDays(1));
 
         for (Payment payment : overdue) {
             String email = payment.getOrder().getClient().getEmail();
@@ -56,8 +65,8 @@ public class ScheduledTasks {
                     payment.getOrder().getOrderNumber(),
                     payment.getAmount().toString(),
                     payment.getDueDate().toString());
-                payment.setStatus(Payment.PaymentStatus.OVERDUE);
             }
+            payment.setStatus(Payment.PaymentStatus.OVERDUE);
         }
         log.info("Processed {} overdue payments", overdue.size());
     }

@@ -294,7 +294,10 @@ public class PhotoSelectionService {
     }
 
     private PhotoSelectionSession requireClientSession(String accessKey, String token) {
-        PhotoSelectionSession session = requireByKey(accessKey);
+        return checkClientAccess(requireByKey(accessKey), token);
+    }
+
+    private PhotoSelectionSession checkClientAccess(PhotoSelectionSession session, String token) {
         long[] parsed = token == null ? null : jwtTokenProvider.parsePhotoSelectionToken(token);
         if (parsed == null || parsed[0] != session.getId() || parsed[1] != session.getTokenVersion()) {
             throw new SecurityException("Please enter your access code again");
@@ -303,8 +306,11 @@ public class PhotoSelectionService {
         return session;
     }
 
+    /** Locks the session row: without it, simultaneous taps all pass the limit check before any is saved. */
     private PhotoSelectionSession requireEditableSession(String accessKey, String token) {
-        PhotoSelectionSession session = requireClientSession(accessKey, token);
+        PhotoSelectionSession session = checkClientAccess(
+            sessionRepository.findByAccessKeyForUpdate(accessKey == null ? "" : accessKey)
+                .orElseThrow(() -> new ResourceNotFoundException("This selection link is not valid")), token);
         if (session.getStatus() == PhotoSelectionSession.Status.SUBMITTED) {
             throw new BusinessException("Your selection has been submitted. Contact the studio to make changes.");
         }
