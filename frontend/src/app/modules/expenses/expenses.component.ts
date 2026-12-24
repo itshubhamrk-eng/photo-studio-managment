@@ -11,6 +11,8 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../../core/services/api.service';
 import { Expense, ExpenseCategory } from '../../shared/models/order.models';
+import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
+import { FieldErrorComponent } from '../../shared/components/field-error/field-error.component';
 
 const CATEGORY_META: Record<string, { icon: string; color: string }> = {
   TRAVEL:      { icon: 'directions_car',  color: 'linear-gradient(135deg,#06b6d4,#3b82f6)' },
@@ -30,7 +32,7 @@ const CATEGORY_META: Record<string, { icon: string; color: string }> = {
 @Component({
   selector: 'app-expenses',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, DatePipe, ReactiveFormsModule,
+  imports: [FieldErrorComponent, HumanizePipe, CommonModule, CurrencyPipe, DatePipe, ReactiveFormsModule,
     MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatDatepickerModule, MatNativeDateModule],
   template: `
@@ -52,7 +54,7 @@ const CATEGORY_META: Record<string, { icon: string; color: string }> = {
       @if (showForm) {
         <div class="card add-form-card animate-fade-down">
           <div class="heading-sm" style="margin-bottom:20px">
-            <mat-icon style="vertical-align:middle;margin-right:6px;color:var(--brand)">add_circle</mat-icon>
+            <mat-icon style="vertical-align:middle;margin-right:6px;color:var(--brand-text)">add_circle</mat-icon>
             New Expense
           </div>
           <form [formGroup]="form" (ngSubmit)="submit()">
@@ -60,9 +62,9 @@ const CATEGORY_META: Record<string, { icon: string; color: string }> = {
               <div class="field-group">
                 <label class="field-label">Category *</label>
                 <mat-form-field appearance="outline" style="width:100%">
-                  <mat-select formControlName="category" placeholder="Select category">
+                  <mat-select aria-label="Category" formControlName="category" placeholder="Select category">
                     @for (c of categories; track c) {
-                      <mat-option [value]="c">{{ c | titlecase }}</mat-option>
+                      <mat-option [value]="c">{{ c | humanize }}</mat-option>
                     }
                   </mat-select>
                 </mat-form-field>
@@ -72,15 +74,16 @@ const CATEGORY_META: Record<string, { icon: string; color: string }> = {
                 <label class="field-label">Amount (₹) *</label>
                 <div class="amt-wrap">
                   <span class="amt-prefix">₹</span>
-                  <input class="input-premium" style="padding-left:32px"
+                  <input aria-label="Amount" class="input-premium" style="padding-left:32px"
                     formControlName="amount" type="number" min="0" placeholder="0">
                 </div>
+                <app-field-error [field]="form.get('amount')" label="Amount" />
               </div>
 
               <div class="field-group">
                 <label class="field-label">Date *</label>
                 <mat-form-field appearance="outline" style="width:100%">
-                  <input matInput [matDatepicker]="picker" formControlName="expenseDate">
+                  <input matInput aria-label="Date" [matDatepicker]="picker" formControlName="expenseDate">
                   <mat-datepicker-toggle matSuffix [for]="picker" />
                   <mat-datepicker #picker />
                 </mat-form-field>
@@ -88,8 +91,8 @@ const CATEGORY_META: Record<string, { icon: string; color: string }> = {
             </div>
 
             <div class="field-group" style="margin-top:4px">
-              <label class="field-label">Notes</label>
-              <input class="input-premium" formControlName="notes" placeholder="Optional notes…">
+              <label class="field-label" for="expenses-notes">Notes</label>
+              <input id="expenses-notes" class="input-premium" formControlName="notes" placeholder="Optional notes…">
             </div>
 
             <div class="form-actions">
@@ -149,7 +152,7 @@ const CATEGORY_META: Record<string, { icon: string; color: string }> = {
                 <div class="ec-category">{{ formatCategory(e.category) }}</div>
                 <div class="ec-meta">
                   <mat-icon>calendar_today</mat-icon>
-                  {{ e.expenseDate | date:'d MMM yyyy' }}
+                  {{ e.expenseDate | date:'d MMM y' }}
                   @if (e.orderNumber) {
                     <span class="ec-order">· {{ e.orderNumber }}</span>
                   }
@@ -160,7 +163,7 @@ const CATEGORY_META: Record<string, { icon: string; color: string }> = {
               </div>
               <div class="ec-right">
                 <div class="ec-amount">{{ e.amount | currency:'INR':'₹':'1.0-0' }}</div>
-                <button class="ec-del" (click)="delete(e)" title="Delete">
+                <button class="ec-del" (click)="delete(e)" title="Delete" aria-label="Delete">
                   <mat-icon>delete_outline</mat-icon>
                 </button>
               </div>
@@ -170,13 +173,13 @@ const CATEGORY_META: Record<string, { icon: string; color: string }> = {
 
         @if (totalPages > 1) {
           <div class="pagination">
-            <button class="pg-btn" (click)="onPage(page-1)" [disabled]="page===0">
+            <button class="pg-btn" (click)="onPage(page-1)" [disabled]="page===0" aria-label="Previous">
               <mat-icon>chevron_left</mat-icon>
             </button>
             @for (p of pageRange; track p) {
               <button class="pg-btn" [class.active]="p===page" (click)="onPage(p)">{{ p+1 }}</button>
             }
-            <button class="pg-btn" (click)="onPage(page+1)" [disabled]="page===totalPages-1">
+            <button class="pg-btn" (click)="onPage(page+1)" [disabled]="page===totalPages-1" aria-label="Next">
               <mat-icon>chevron_right</mat-icon>
             </button>
           </div>
@@ -224,11 +227,12 @@ const CATEGORY_META: Record<string, { icon: string; color: string }> = {
     .ec-info { flex: 1; min-width: 0; }
     .ec-category { font-size: 14px; font-weight: 700; color: var(--c-text); }
     .ec-meta {
+      flex-wrap: wrap;
       display: flex; align-items: center; gap: 4px;
       font-size: 12px; color: var(--c-text-2); margin-top: 3px;
       mat-icon { font-size: 12px; width: 12px; height: 12px; }
     }
-    .ec-order { color: var(--brand); font-weight: 500; }
+    .ec-order { white-space: nowrap; color: var(--brand-text); font-weight: 500; }
     .ec-notes { font-size: 12px; color: var(--c-text-3); margin-top: 2px; }
     .ec-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
     .ec-amount { font-size: 16px; font-weight: 800; color: var(--c-text); letter-spacing: -0.3px; }
@@ -240,7 +244,7 @@ const CATEGORY_META: Record<string, { icon: string; color: string }> = {
       mat-icon { font-size: 18px; width: 18px; height: 18px; }
     }
     .expense-card:hover .ec-del { opacity: 1; }
-    .ec-del:hover { background: rgba(239,68,68,0.1); color: var(--danger); }
+    .ec-del:hover { background: rgba(239,68,68,0.1); color: var(--danger-text); }
   `]
 })
 export class ExpensesComponent implements OnInit {
@@ -263,7 +267,7 @@ export class ExpensesComponent implements OnInit {
     this.form = this.fb.group({
       category:    ['', Validators.required],
       amount:      [null, [Validators.required, Validators.min(1)]],
-      expenseDate: [null, Validators.required],
+      expenseDate: [new Date(), Validators.required],
       notes:       ['']
     });
     this.load();
@@ -285,7 +289,7 @@ export class ExpensesComponent implements OnInit {
     const payload = { ...this.form.value, expenseDate: this.formatDate(this.form.value.expenseDate) };
     this.api.createExpense(payload).subscribe(() => {
       this.toastr.success('Expense added');
-      this.form.reset(); this.showForm = false; this.load();
+      this.form.reset({ expenseDate: new Date() }); this.showForm = false; this.load();
     });
   }
 

@@ -27,6 +27,7 @@ public class ExpenseController {
     private final ExpenseService expenseService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'MANAGER', 'ACCOUNTANT')")
     @Operation(summary = "Get all expenses")
     public ResponseEntity<ApiResponse<PageResponse<ExpenseDto.Response>>> getAll(
             @RequestParam(defaultValue = "0") int page,
@@ -42,6 +43,7 @@ public class ExpenseController {
     }
 
     @GetMapping("/category-breakdown")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'MANAGER', 'ACCOUNTANT')")
     @Operation(summary = "Get expense breakdown by category")
     public ResponseEntity<ApiResponse<List<ExpenseDto.CategorySummary>>> getCategoryBreakdown(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
@@ -50,7 +52,7 @@ public class ExpenseController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'PHOTOGRAPHER', 'VIDEOGRAPHER')")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'MANAGER', 'ACCOUNTANT', 'PHOTOGRAPHER', 'VIDEOGRAPHER')")
     @Operation(summary = "Add expense")
     public ResponseEntity<ApiResponse<ExpenseDto.Response>> create(
             @Valid @RequestBody ExpenseDto.CreateRequest request) {

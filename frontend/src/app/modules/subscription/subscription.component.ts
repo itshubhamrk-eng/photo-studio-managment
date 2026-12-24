@@ -1,3 +1,4 @@
+import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -15,7 +16,7 @@ import {
 @Component({
   selector: 'app-subscription',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterLink, MatIconModule],
+  imports: [HumanizePipe, CommonModule, DatePipe, RouterLink, MatIconModule],
   template: `
     <div class="page-wrapper">
 
@@ -41,7 +42,7 @@ import {
             </strong>
             <p>Only this page, billing history and plan upgrade are accessible.</p>
           </div>
-          <a routerLink="/support" class="btn-secondary btn-sm"><mat-icon>headset_mic</mat-icon> Contact Support</a>
+          <a routerLink="/support-center" class="btn-secondary btn-sm"><mat-icon>headset_mic</mat-icon> Contact Support</a>
         </div>
       }
 
@@ -49,7 +50,7 @@ import {
       @if (statusInfo?.showTrialBanner && !statusInfo?.accessBlocked) {
         <div class="trial-banner animate-fade-up">
           <mat-icon>science</mat-icon>
-          <span>Your <strong>Free Trial</strong> expires in <strong>{{ statusInfo?.daysRemaining }} day(s)</strong>. Upgrade now to keep your data.</span>
+          <span>Your <strong>Free Trial</strong> {{ expiryText }}. Upgrade to keep using every feature.</span>
           <button class="btn-primary btn-sm" (click)="activeTab = 'Upgrade'">
             <mat-icon>upgrade</mat-icon> Upgrade Plan
           </button>
@@ -60,7 +61,7 @@ import {
       @if (statusInfo?.showExpiryWarning && !statusInfo?.showTrialBanner && !statusInfo?.accessBlocked) {
         <div class="warn-banner animate-fade-up">
           <mat-icon>schedule</mat-icon>
-          <span>Your <strong>{{ statusInfo?.planName }}</strong> plan expires in <strong>{{ statusInfo?.daysRemaining }} day(s)</strong> on {{ statusInfo?.expiryDate | date:'mediumDate' }}.</span>
+          <span>Your <strong>{{ statusInfo?.planName }}</strong> plan {{ expiryText }}.</span>
           <button class="btn-primary btn-sm" (click)="activeTab = 'Upgrade'">
             <mat-icon>refresh</mat-icon> Renew Now
           </button>
@@ -95,8 +96,8 @@ import {
               <div class="cp-name">{{ statusInfo?.planName ?? 'No active plan' }}</div>
               @if (statusInfo?.expiryDate) {
                 <div class="cp-expiry">
-                  Expires {{ statusInfo?.expiryDate | date:'mediumDate' }}
-                  @if (!statusInfo?.accessBlocked) {
+                  {{ (statusInfo?.daysRemaining ?? 1) > 0 ? 'Expires' : 'Expired' }} {{ statusInfo?.expiryDate | date:'d MMM y' }}
+                  @if (!statusInfo?.accessBlocked && (statusInfo?.daysRemaining ?? 0) > 0) {
                     · <span [class.text-danger]="(statusInfo?.daysRemaining ?? 99) <= 7">
                         {{ statusInfo?.daysRemaining }} days remaining
                       </span>
@@ -139,7 +140,7 @@ import {
                   {{ usage.employeeCount }} / {{ usage.maxEmployees ?? '∞' }}
                 </div>
                 @if (usage.employeeLimitReached) {
-                  <div class="usage-warn">Limit reached — <a (click)="activeTab='Upgrade'">Upgrade</a></div>
+                  <div class="usage-warn">Limit reached — <button type="button" class="link-btn" (click)="activeTab='Upgrade'">Upgrade</button></div>
                 }
               </div>
 
@@ -158,7 +159,7 @@ import {
                   {{ usage.orderCount }} / {{ usage.maxOrders ?? '∞' }}
                 </div>
                 @if (usage.orderLimitReached) {
-                  <div class="usage-warn">Limit reached — <a (click)="activeTab='Upgrade'">Upgrade</a></div>
+                  <div class="usage-warn">Limit reached — <button type="button" class="link-btn" (click)="activeTab='Upgrade'">Upgrade</button></div>
                 }
               </div>
 
@@ -177,7 +178,7 @@ import {
                   {{ usage.storageUsedGb | number:'1.1-1' }} GB / {{ usage.maxStorageGb ?? '∞' }} GB
                 </div>
                 @if (usage.storageLimitReached) {
-                  <div class="usage-warn">Limit reached — <a (click)="activeTab='Upgrade'">Upgrade</a></div>
+                  <div class="usage-warn">Limit reached — <button type="button" class="link-btn" (click)="activeTab='Upgrade'">Upgrade</button></div>
                 }
               </div>
 
@@ -286,16 +287,16 @@ import {
                   @for (sub of billingHistory; track sub.subscriptionId) {
                     <tr>
                       <td><strong>{{ sub.plan.planName }}</strong></td>
-                      <td>{{ sub.startDate | date:'mediumDate' }}</td>
-                      <td>{{ sub.endDate | date:'mediumDate' }}</td>
+                      <td>{{ sub.startDate | date:'d MMM y' }}</td>
+                      <td>{{ sub.endDate | date:'d MMM y' }}</td>
                       <td>
                         <span class="badge" [class]="'status-' + sub.status.toLowerCase()">
-                          {{ sub.status }}
+                          {{ sub.status | humanize }}
                         </span>
                       </td>
                       <td>
                         <span class="badge" [class]="sub.paymentStatus === 'PAID' ? 'status-active' : 'status-pending'">
-                          {{ sub.paymentStatus }}
+                          {{ sub.paymentStatus | humanize }}
                         </span>
                       </td>
                       <td>₹{{ sub.amount | number }}</td>
@@ -312,27 +313,28 @@ import {
     </div>
   `,
   styles: [`
+    .link-btn { background:none; border:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer; }
     .page-header { display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-4); }
 
     /* Banners */
-    .blocked-banner,.trial-banner,.warn-banner { display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-xl);margin-bottom:var(--sp-3);flex-wrap:wrap; }
-    .blocked-banner { background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:var(--danger); mat-icon{color:var(--danger);} div{flex:1;} p{font-size:12px;margin:2px 0 0;opacity:.8;} }
-    .trial-banner { background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.25);color:var(--brand); mat-icon{color:var(--brand);} span{flex:1;font-size:13px;} }
-    .warn-banner { background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:var(--warning); mat-icon{color:var(--warning);} span{flex:1;font-size:13px;} }
+    .blocked-banner,.trial-banner,.warn-banner { display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-xl);margin-bottom:var(--sp-3);flex-wrap:wrap; > span{min-width:180px;} }
+    .blocked-banner { background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:var(--danger-text); mat-icon{color:var(--danger-text);} div{flex:1;} p{font-size:12px;margin:2px 0 0;opacity:.8;} }
+    .trial-banner { background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.25);color:var(--brand-text); > mat-icon{color:var(--brand-text);} span{flex:1;font-size:13px;} }
+    .warn-banner { background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:var(--warning-text); > mat-icon{color:var(--warning-text);} span{flex:1;font-size:13px;} }
 
     /* Tabs */
     .tab-row { display:flex;gap:4px;border-bottom:1px solid var(--c-border);margin-bottom:var(--sp-3); }
-    .tab-btn { padding:8px 16px;border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;color:var(--c-text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all var(--t-fast); &:hover{color:var(--c-text);} &.active{color:var(--brand);border-bottom-color:var(--brand);} }
+    .tab-btn { padding:8px 16px;border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;color:var(--c-text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all var(--t-fast); &:hover{color:var(--c-text);} &.active{color:var(--brand-text);border-bottom-color:var(--brand);} }
     .tab-content { }
 
     /* Current plan */
     .current-plan-card { background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-2xl);padding:var(--sp-3) var(--card-pad);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap; }
     .plan-blocked { border-color:var(--danger);background:rgba(239,68,68,.04); }
     .cp-badge { display:inline-flex;align-items:center;padding:3px 12px;border-radius:999px;font-size:11px;font-weight:700;margin-bottom:8px; }
-    .badge-active { background:rgba(16,185,129,.15);color:#059669; }
-    .badge-trial { background:rgba(99,102,241,.15);color:var(--brand); }
-    .badge-expired { background:rgba(239,68,68,.15);color:var(--danger); }
-    .badge-suspended { background:rgba(245,158,11,.15);color:var(--warning); }
+    .badge-active { background:rgba(16,185,129,.15);color:var(--success-text); }
+    .badge-trial { background:rgba(99,102,241,.15);color:var(--brand-text); }
+    .badge-expired { background:rgba(239,68,68,.15);color:var(--danger-text); }
+    .badge-suspended { background:rgba(245,158,11,.15);color:var(--warning-text); }
     .badge-cancelled,.badge-none { background:var(--c-surface-2);color:var(--c-text-3); }
     .cp-name { font-size:24px;font-weight:900;color:var(--c-text);margin-bottom:4px; }
     .cp-expiry { font-size:13px;color:var(--c-text-2); }
@@ -342,14 +344,14 @@ import {
     .usage-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--sp-3);margin-top:var(--sp-2); }
     .usage-card { background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-2xl);padding:var(--sp-3); }
     .usage-danger { border-color:var(--danger); }
-    .usage-icon { width:40px;height:40px;background:var(--c-surface-2);border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;margin-bottom:var(--sp-2); mat-icon{color:var(--brand);font-size:20px;} }
+    .usage-icon { width:40px;height:40px;background:var(--c-surface-2);border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;margin-bottom:var(--sp-2); mat-icon{color:var(--brand-text);font-size:20px;} }
     .usage-label { font-size:12px;font-weight:700;color:var(--c-text-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:var(--sp-1); }
     .usage-bar-wrap { margin:6px 0; }
     .usage-bar { height:8px;background:var(--c-surface-2);border-radius:999px;overflow:hidden; }
     .usage-fill { height:100%;background:var(--brand);border-radius:999px;transition:width .6s ease; }
     .fill-danger { background:var(--danger); }
     .usage-val { font-size:15px;font-weight:800;color:var(--c-text); }
-    .usage-warn { font-size:11px;color:var(--danger);margin-top:4px; a{cursor:pointer;text-decoration:underline;} }
+    .usage-warn { font-size:11px;color:var(--danger-text);margin-top:4px; a{cursor:pointer;text-decoration:underline;} }
 
     /* Plans grid */
     .plans-intro { font-size:14px;color:var(--c-text-2);margin-bottom:var(--sp-3); }
@@ -357,8 +359,8 @@ import {
     .plan-card { background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-2xl);padding:var(--card-pad);display:flex;flex-direction:column;gap:var(--sp-2);position:relative;transition:transform var(--t-base),box-shadow var(--t-base); &:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.1);} }
     .plan-highlight { border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-alpha); }
     .plan-current { border-color:var(--success); }
-    .plan-badge { position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--brand);color:white;font-size:11px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap; }
-    .plan-badge-current { background:var(--success); }
+    .plan-badge { position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--brand-dark);color:white;font-size:11px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap; }
+    .plan-badge-current { background:#047857; }
     .plan-header { padding-top:4px; }
     .plan-name { font-size:18px;font-weight:800;color:var(--c-text);margin-bottom:6px; }
     .plan-price { display:flex;align-items:baseline;gap:2px; }
@@ -367,14 +369,14 @@ import {
     .plan-period { font-size:13px;color:var(--c-text-2);margin-left:2px; }
     .plan-meta { display:flex;flex-wrap:wrap;gap:6px; }
     .plan-chip { display:inline-flex;align-items:center;gap:4px;background:var(--c-surface-2);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;color:var(--c-text-2); mat-icon{font-size:13px;} }
-    .plan-features { list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;flex:1; li{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--c-text-2); mat-icon{font-size:15px;color:var(--success);flex-shrink:0;}} }
+    .plan-features { list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;flex:1; li{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--c-text-2); mat-icon{font-size:15px;color:var(--success-text);flex-shrink:0;}} }
     .plan-cta { border-top:1px solid var(--c-border);padding-top:var(--sp-2);margin-top:auto; }
-    .contact-note { display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-text-2); mat-icon{font-size:16px;} a{color:var(--brand);cursor:pointer;text-decoration:underline;} }
+    .contact-note { display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-text-2); mat-icon{font-size:16px;} a{color:var(--brand-text);cursor:pointer;text-decoration:underline;} }
 
     /* Billing table */
     .data-table { width:100%;border-collapse:collapse; th{padding:12px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--c-text-3);border-bottom:1px solid var(--c-border);text-align:left;} td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--c-border);vertical-align:middle;} tr:last-child td{border-bottom:none;} tr:hover td{background:var(--c-surface-2);} }
     .text-muted { color:var(--c-text-3);font-size:12px; }
-    .text-danger { color:var(--danger); }
+    .text-danger { color:var(--danger-text); }
     .skeleton-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3); }
   `]
 })
@@ -391,6 +393,11 @@ export class SubscriptionComponent implements OnInit {
   usage: UsageInfo | null = null;
   availablePlans: SubscriptionPlan[] = [];
   billingHistory: StudioSubscription[] = [];
+
+  get expiryText(): string {
+    const days = this.statusInfo?.daysRemaining ?? 0;
+    return days > 0 ? `ends in ${days} ${days === 1 ? 'day' : 'days'}` : 'has ended';
+  }
 
   constructor(
     private subsService: SubscriptionService,

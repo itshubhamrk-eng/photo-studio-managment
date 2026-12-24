@@ -3,6 +3,7 @@ package com.studio.photomgmt.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -30,8 +31,11 @@ public class ClientDto {
 
     @Data
     public static class UpdateRequest {
+        @Size(min = 1, message = "Name is required")
         private String name;
+        @Pattern(regexp = "^[6-9]\\d{9}$", message = "Invalid mobile number")
         private String mobile;
+        @Email
         private String email;
         private String address;
         private String city;

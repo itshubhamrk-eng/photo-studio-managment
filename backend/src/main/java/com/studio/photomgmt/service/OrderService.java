@@ -1,5 +1,6 @@
 package com.studio.photomgmt.service;
 
+import com.studio.photomgmt.exception.BusinessException;
 import com.studio.photomgmt.dto.ClientDto;
 import com.studio.photomgmt.dto.OrderDto;
 import com.studio.photomgmt.dto.UserDto;
@@ -17,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.studio.photomgmt.entity.Payment;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.Year;
+import java.util.ArrayList;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -27,6 +28,8 @@ import java.util.stream.Collectors;
 @Transactional
 public class OrderService {
 
+    private static final String ADVANCE_NOTE = "Advance collected at booking";
+
     private final OrderRepository          orderRepository;
     private final ClientRepository         clientRepository;
     private final UserRepository           userRepository;
@@ -34,17 +37,24 @@ public class OrderService {
     private final WorkflowStatusRepository workflowStatusRepository;
     private final PaymentRepository        paymentRepository;
     private final AlbumRepository          albumRepository;
+    private final InvoiceRepository        invoiceRepository;
+    private final PhotoRepository          photoRepository;
+    private final VideoClipRepository      videoClipRepository;
+    private final HighlightReelRepository  highlightReelRepository;
+    private final PhotoSelectionSessionRepository selectionSessionRepository;
+    private final OrderNumberGenerator     orderNumbers;
     private final TenantContext            tenant;
 
     @Transactional(readOnly = true)
     public PageResponse<OrderDto.SummaryResponse> getAll(int page, int size,
             Order.OrderStatus status, Order.EventType eventType,
-            LocalDate startDate, LocalDate endDate) {
+            LocalDate startDate, LocalDate endDate, Long clientId, String search) {
+        String term   = (search != null && !search.isBlank()) ? search.trim() : null;
         var pageable  = PageRequest.of(page, size, Sort.by("eventDate").descending());
         Long studioId = tenant.resolveStudio(null);
         var pageData  = (studioId != null)
-            ? orderRepository.filterByStudio(studioId, status, eventType, startDate, endDate, pageable)
-            : orderRepository.filterOrders(status, eventType, startDate, endDate, pageable);
+            ? orderRepository.filterByStudio(studioId, status, eventType, startDate, endDate, clientId, term, pageable)
+            : orderRepository.filterOrders(status, eventType, startDate, endDate, clientId, term, pageable);
         return PageResponse.from(pageData.map(this::toSummary));
     }
 
@@ -59,18 +69,18 @@ public class OrderService {
             .orElseThrow(() -> new ResourceNotFoundException("Studio", studioId));
 
         Client client = clientRepository.findById(request.getClientId())
+            .filter(c -> studioId.equals(c.getStudio().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("Client", request.getClientId()));
+        validateAmounts(request.getTotalAmount(), request.getAdvanceAmount());
 
         BigDecimal pending = (request.getTotalAmount() != null && request.getAdvanceAmount() != null)
             ? request.getTotalAmount().subtract(request.getAdvanceAmount())
             : request.getTotalAmount();
 
-        List<User> photographers = request.getPhotographerIds() != null
-            ? userRepository.findAllById(request.getPhotographerIds())
-            : List.of();
+        List<User> photographers = studioUsers(request.getPhotographerIds(), studioId);
 
         Order order = Order.builder()
-            .orderNumber(generateOrderNumber())
+            .orderNumber(orderNumbers.next())
             .studio(studio)
             .client(client)
             .eventType(request.getEventType())
@@ -92,15 +102,7 @@ public class OrderService {
         // Auto-create advance payment record if advance > 0
         if (request.getAdvanceAmount() != null
                 && request.getAdvanceAmount().compareTo(BigDecimal.ZERO) > 0) {
-            paymentRepository.save(Payment.builder()
-                .order(order)
-                .amount(request.getAdvanceAmount())
-                .paymentDate(LocalDate.now())
-                .paymentMode(Payment.PaymentMode.CASH)
-                .status(Payment.PaymentStatus.PAID)
-                .notes("Advance collected at booking")
-                .createdBy(tenant.currentUsername())
-                .build());
+            recordAdvance(order, request.getAdvanceAmount());
         }
 
         WorkflowStatus workflow = WorkflowStatus.builder()
@@ -119,12 +121,8 @@ public class OrderService {
         if (request.getLocation() != null) order.setLocation(request.getLocation());
         if (request.getVenue() != null) order.setVenue(request.getVenue());
         if (request.getPackageName() != null) order.setPackageName(request.getPackageName());
-        if (request.getTotalAmount() != null) order.setTotalAmount(request.getTotalAmount());
-        if (request.getAdvanceAmount() != null) {
-            order.setAdvanceAmount(request.getAdvanceAmount());
-            if (order.getTotalAmount() != null) {
-                order.setPendingAmount(order.getTotalAmount().subtract(request.getAdvanceAmount()));
-            }
+        if (request.getTotalAmount() != null || request.getAdvanceAmount() != null) {
+            updateAmounts(order, request.getTotalAmount(), request.getAdvanceAmount());
         }
         if (request.getStatus() != null) {
             order.setStatus(request.getStatus());
@@ -139,13 +137,82 @@ public class OrderService {
         }
         if (request.getNotes() != null) order.setNotes(request.getNotes());
         if (request.getPhotographerIds() != null) {
-            order.setPhotographers(userRepository.findAllById(request.getPhotographerIds()));
+            order.setPhotographers(new ArrayList<>(studioUsers(request.getPhotographerIds(), order.getStudio().getId())));
         }
         return toResponse(orderRepository.save(order));
     }
 
     public void delete(Long id) {
-        orderRepository.delete(findById(id));
+        Order order = findById(id);
+        if (invoiceRepository.findByOrderId(id).isPresent()) {
+            throw new BusinessException("This booking has a GST invoice, so it cannot be deleted. Mark it as Cancelled instead.");
+        }
+        if (!photoRepository.findByOrderId(id).isEmpty()
+                || videoClipRepository.countByOrderId(id) > 0
+                || !highlightReelRepository.findByOrderIdOrderByCreatedAtDesc(id).isEmpty()
+                || selectionSessionRepository.findByOrderId(id).isPresent()) {
+            throw new BusinessException("This booking has photos or videos, so it cannot be deleted. Remove them first or mark it as Cancelled.");
+        }
+        orderRepository.delete(order);
+    }
+
+    /** Applies new amounts, keeping the balance in line with every payment already received. */
+    private void updateAmounts(Order order, BigDecimal newTotal, BigDecimal newAdvance) {
+        BigDecimal total   = newTotal   != null ? newTotal   : order.getTotalAmount();
+        BigDecimal advance = newAdvance != null ? newAdvance : order.getAdvanceAmount();
+        validateAmounts(total, advance);
+
+        boolean advanceChanged = newAdvance != null
+            && newAdvance.compareTo(order.getAdvanceAmount() != null ? order.getAdvanceAmount() : BigDecimal.ZERO) != 0;
+        order.setTotalAmount(total);
+        order.setAdvanceAmount(advance);
+
+        if (advanceChanged) {
+            var recorded = paymentRepository.findFirstByOrderIdAndNotes(order.getId(), ADVANCE_NOTE);
+            if (recorded.isEmpty()) {
+                if (advance.signum() > 0) recordAdvance(order, advance);
+            } else if (advance.signum() > 0) {
+                recorded.get().setAmount(advance);
+                paymentRepository.save(recorded.get());
+            } else {
+                paymentRepository.delete(recorded.get());
+            }
+        }
+
+        if (total != null) {
+            BigDecimal paid = paymentRepository.sumPaidAmountByOrder(order.getId());
+            if (paid == null) paid = advance != null ? advance : BigDecimal.ZERO;
+            order.setPendingAmount(total.subtract(paid));
+        }
+    }
+
+    private void recordAdvance(Order order, BigDecimal amount) {
+        paymentRepository.save(Payment.builder()
+            .order(order)
+            .amount(amount)
+            .paymentDate(LocalDate.now())
+            .paymentMode(Payment.PaymentMode.CASH)
+            .status(Payment.PaymentStatus.PAID)
+            .notes(ADVANCE_NOTE)
+            .createdBy(tenant.currentUsername())
+            .build());
+    }
+
+    private static void validateAmounts(BigDecimal total, BigDecimal advance) {
+        if ((total != null && total.signum() < 0) || (advance != null && advance.signum() < 0)) {
+            throw new BusinessException("Amounts cannot be negative");
+        }
+        if (total != null && advance != null && advance.compareTo(total) > 0) {
+            throw new BusinessException("Advance cannot be more than the total amount");
+        }
+    }
+
+    /** Only staff of the booking's own studio can be put on it. */
+    private List<User> studioUsers(List<Long> ids, Long studioId) {
+        if (ids == null) return List.of();
+        return userRepository.findAllById(ids).stream()
+            .filter(u -> studioId.equals(u.getStudioId()))
+            .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
@@ -169,12 +236,6 @@ public class OrderService {
             }
         }
         return o;
-    }
-
-    private String generateOrderNumber() {
-        String year = String.valueOf(Year.now().getValue());
-        long count = orderRepository.count() + 1;
-        return "ORD-" + year + "-" + String.format("%04d", count);
     }
 
     private OrderDto.SummaryResponse toSummary(Order o) {

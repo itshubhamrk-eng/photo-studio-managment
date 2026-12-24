@@ -26,6 +26,13 @@ public class DashboardDto {
         private long albumDesigning;
         private long printing;
         private long delivered;
+        private long todayShoots;
+        private long albumsInProgress;
+        private long photographers;
+        private long videographers;
+        private long editors;
+        private long albumDesigners;
+        private long freelancers;
     }
 
     @Data

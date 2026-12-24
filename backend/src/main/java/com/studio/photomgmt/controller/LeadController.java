@@ -23,6 +23,7 @@ public class LeadController {
     private final LeadService leadService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','STUDIO_ADMIN','ADMIN','MANAGER')")
     @Operation(summary = "List leads with filters and pagination")
     public ResponseEntity<ApiResponse<PageResponse<LeadDto.SummaryResponse>>> getAll(
             @RequestParam(defaultValue = "0")  int page,
@@ -34,12 +35,14 @@ public class LeadController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','STUDIO_ADMIN','ADMIN','MANAGER')")
     @Operation(summary = "Get lead by ID")
     public ResponseEntity<ApiResponse<LeadDto.Response>> getById(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(leadService.getById(id)));
     }
 
     @GetMapping("/stats")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','STUDIO_ADMIN','ADMIN','MANAGER')")
     @Operation(summary = "Lead statistics for the studio dashboard")
     public ResponseEntity<ApiResponse<LeadDto.StatsResponse>> getStats() {
         return ResponseEntity.ok(ApiResponse.success(leadService.getStats()));

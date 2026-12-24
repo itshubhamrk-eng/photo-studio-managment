@@ -15,7 +15,7 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, MatIconModule, MatTooltipModule],
   template: `
-    <div class="leads-wrap">
+    <div class="page-wrapper">
 
       <!-- Header -->
       <div class="page-header">
@@ -25,7 +25,7 @@ import {
           </div>
           <div>
             <h1 class="page-title">Leads</h1>
-            <p class="page-sub">Track and convert your studio inquiries</p>
+            <p class="page-subtitle">Track and convert your studio inquiries</p>
           </div>
         </div>
         <button class="btn-primary" (click)="showNewForm=true">
@@ -99,17 +99,17 @@ import {
       <!-- Filters -->
       <div class="filter-bar card">
         <div class="search-wrap">
-          <mat-icon class="search-icon">search</mat-icon>
-          <input class="search-input" placeholder="Search name, mobile, email..."
+          <mat-icon class="search-ic">search</mat-icon>
+          <input aria-label="Search name, mobile, email" class="search-input" placeholder="Search name, mobile, email..."
             [(ngModel)]="searchQuery" (input)="onSearch()">
         </div>
-        <select class="filter-select" [(ngModel)]="filterSource" (change)="load()">
+        <select aria-label="Filter by Sources" class="filter-select" [(ngModel)]="filterSource" (change)="load()">
           <option value="">All Sources</option>
           @for (src of sources; track src.value) {
             <option [value]="src.value">{{ src.label }}</option>
           }
         </select>
-        <select class="filter-select" [(ngModel)]="filterStatus" (change)="load()">
+        <select aria-label="Filter by Status" class="filter-select" [(ngModel)]="filterStatus" (change)="load()">
           <option value="">All Status</option>
           @for (st of statuses; track st.value) {
             <option [value]="st.value">{{ st.label }}</option>
@@ -128,7 +128,7 @@ import {
             <button class="btn-primary" (click)="showNewForm=true">Add First Lead</button>
           </div>
         } @else {
-          <table class="data-table">
+          <div class="table-scroll"><table class="data-table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -162,7 +162,7 @@ import {
                       <span class="badge">{{ eventLabels[lead.eventType] }}</span>
                     }
                     @if (lead.eventDate) {
-                      <div class="lead-sub">{{ lead.eventDate | date:'dd MMM yyyy' }}</div>
+                      <div class="lead-sub">{{ lead.eventDate | date:'d MMM y' }}</div>
                     }
                     @if (lead.budget) {
                       <div class="lead-sub">₹{{ lead.budget | number }}</div>
@@ -170,8 +170,7 @@ import {
                   </td>
                   <td><span class="source-tag">{{ sourceLabels[lead.source] }}</span></td>
                   <td>
-                    <span class="status-pill" [style.background]="statusColor(lead.status)+'18'"
-                      [style.color]="statusColor(lead.status)">
+                    <span class="status-pill tone" [style.--tone]="statusColor(lead.status)">
                       {{ statusLabels[lead.status] }}
                     </span>
                   </td>
@@ -181,26 +180,26 @@ import {
                       <span class="badge badge-info">{{ lead.followUpCount }}</span>
                     } @else { — }
                   </td>
-                  <td class="lead-sub">{{ lead.createdAt | date:'dd MMM' }}</td>
+                  <td class="lead-sub">{{ lead.createdAt | date:'d MMM' }}</td>
                   <td>
                     <button class="icon-btn" [routerLink]="['/leads', lead.id]"
-                      (click)="$event.stopPropagation()" matTooltip="View details">
+                      (click)="$event.stopPropagation()" matTooltip="View details" aria-label="View details">
                       <mat-icon>chevron_right</mat-icon>
                     </button>
                   </td>
                 </tr>
               }
             </tbody>
-          </table>
+          </table></div>
 
           <!-- Pagination -->
           @if (totalPages > 1) {
             <div class="pagination">
-              <button class="page-btn" [disabled]="currentPage===0" (click)="goPage(currentPage-1)">
+              <button class="pg-btn" [disabled]="currentPage===0" (click)="goPage(currentPage-1)" aria-label="Previous">
                 <mat-icon>chevron_left</mat-icon>
               </button>
               <span class="page-info">{{ currentPage+1 }} / {{ totalPages }}</span>
-              <button class="page-btn" [disabled]="currentPage>=totalPages-1" (click)="goPage(currentPage+1)">
+              <button class="pg-btn" [disabled]="currentPage>=totalPages-1" (click)="goPage(currentPage+1)" aria-label="Next">
                 <mat-icon>chevron_right</mat-icon>
               </button>
             </div>
@@ -213,30 +212,31 @@ import {
     <!-- New Lead Modal -->
     @if (showNewForm) {
       <div class="modal-overlay" (click)="showNewForm=false">
-        <div class="modal-panel" (click)="$event.stopPropagation()">
+        <div class="modal-panel" style="max-width:620px" (click)="$event.stopPropagation()">
           <div class="modal-header">
             <h3>Add New Lead</h3>
-            <button class="icon-btn" (click)="showNewForm=false"><mat-icon>close</mat-icon></button>
+            <button class="icon-btn" (click)="showNewForm=false" aria-label="Close"><mat-icon>close</mat-icon></button>
           </div>
           <div class="modal-body">
             <div class="form-row">
               <div class="form-group">
-                <label>Name *</label>
-                <input class="form-control" [(ngModel)]="newLead.name" placeholder="Full name">
+                <label for="lead-dashboard-name">Name *</label>
+                <input id="lead-dashboard-name" class="form-control" [(ngModel)]="newLead.name" placeholder="Full name">
               </div>
               <div class="form-group">
-                <label>Mobile *</label>
-                <input class="form-control" [(ngModel)]="newLead.mobile" placeholder="10-digit mobile">
+                <label for="lead-dashboard-mobile">Mobile *</label>
+                <input id="lead-dashboard-mobile" class="form-control" [(ngModel)]="newLead.mobile" #mob="ngModel" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile">
+                @if (mob.invalid && mob.touched) { <div class="field-error" role="alert">Enter a 10-digit mobile number</div> }
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Email</label>
-                <input class="form-control" [(ngModel)]="newLead.email" placeholder="Email address">
+                <label for="lead-dashboard-email">Email</label>
+                <input id="lead-dashboard-email" class="form-control" [(ngModel)]="newLead.email" placeholder="Email address">
               </div>
               <div class="form-group">
-                <label>Source</label>
-                <select class="form-control" [(ngModel)]="newLead.source">
+                <label for="lead-dashboard-source">Source</label>
+                <select id="lead-dashboard-source" class="form-control" [(ngModel)]="newLead.source">
                   @for (src of sources; track src.value) {
                     <option [value]="src.value">{{ src.label }}</option>
                   }
@@ -245,8 +245,8 @@ import {
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Event Type</label>
-                <select class="form-control" [(ngModel)]="newLead.eventType">
+                <label for="lead-dashboard-event-type">Event Type</label>
+                <select id="lead-dashboard-event-type" class="form-control" [(ngModel)]="newLead.eventType">
                   <option value="">Select event</option>
                   @for (e of events; track e.value) {
                     <option [value]="e.value">{{ e.label }}</option>
@@ -254,29 +254,29 @@ import {
                 </select>
               </div>
               <div class="form-group">
-                <label>Event Date</label>
-                <input class="form-control" type="date" [(ngModel)]="newLead.eventDate">
+                <label for="lead-dashboard-event-date">Event Date</label>
+                <input id="lead-dashboard-event-date" class="form-control" type="date" [(ngModel)]="newLead.eventDate">
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Location</label>
-                <input class="form-control" [(ngModel)]="newLead.location" placeholder="City / venue">
+                <label for="lead-dashboard-location">Location</label>
+                <input id="lead-dashboard-location" class="form-control" [(ngModel)]="newLead.location" placeholder="City / venue">
               </div>
               <div class="form-group">
-                <label>Budget (₹)</label>
-                <input class="form-control" type="number" [(ngModel)]="newLead.budget" placeholder="Approx. budget">
+                <label for="lead-dashboard-budget">Budget (₹)</label>
+                <input id="lead-dashboard-budget" class="form-control" type="number" [(ngModel)]="newLead.budget" placeholder="Approx. budget">
               </div>
             </div>
             <div class="form-group">
-              <label>Message</label>
-              <textarea class="form-control" rows="3" [(ngModel)]="newLead.message"
+              <label for="lead-dashboard-message">Message</label>
+              <textarea id="lead-dashboard-message" class="form-control" rows="3" [(ngModel)]="newLead.message"
                 placeholder="Notes about the inquiry..."></textarea>
             </div>
           </div>
           <div class="modal-footer">
             <button class="btn-secondary" (click)="showNewForm=false">Cancel</button>
-            <button class="btn-primary" (click)="createLead()" [disabled]="saving">
+            <button class="btn-primary" (click)="createLead()" [disabled]="saving || !newLead.name || !mobileOk(newLead.mobile)">
               {{ saving ? 'Saving…' : 'Create Lead' }}
             </button>
           </div>
@@ -285,19 +285,8 @@ import {
     }
   `,
   styles: [`
-    .leads-wrap { padding: var(--sp-4); max-width: 1400px; margin: 0 auto; }
 
-    .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--sp-4); }
-    .header-left { display:flex; align-items:center; gap:14px; }
-    .header-icon { width:48px; height:48px; border-radius:var(--r-lg); display:flex; align-items:center; justify-content:center; mat-icon { color:white; font-size:24px; } }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0; }
-    .page-sub { font-size:13px; color:var(--c-text-3); margin:2px 0 0; }
 
-    .stats-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:var(--sp-3); margin-bottom:var(--sp-3); }
-    .stat-card { display:flex; align-items:center; gap:12px; padding:var(--sp-3); background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-lg); }
-    .stat-icon { width:44px; height:44px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { color:white; font-size:22px; } }
-    .stat-num { font-size:24px; font-weight:800; color:var(--c-text); line-height:1; }
-    .stat-label { font-size:12px; color:var(--c-text-3); margin-top:3px; }
 
     .pipeline { display:flex; gap:4px; padding:var(--sp-2); flex-wrap:wrap; margin-bottom:var(--sp-3); }
     .pipe-stage { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:var(--r-full); border:1px solid var(--c-border); background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--c-text-2); transition:all var(--t-fast); }
@@ -306,48 +295,20 @@ import {
     .pipe-count { background:var(--c-surface-2); border-radius:var(--r-full); padding:1px 7px; font-size:11px; font-weight:700; }
 
     .filter-bar { display:flex; align-items:center; gap:var(--sp-2); padding:var(--sp-2) var(--sp-3); margin-bottom:var(--sp-3); flex-wrap:wrap; }
-    .search-wrap { flex:1; min-width:200px; display:flex; align-items:center; gap:8px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:var(--r-md); padding:6px 12px; }
-    .search-icon { font-size:18px; color:var(--c-text-3); }
-    .search-input { border:none; background:transparent; outline:none; font-size:13px; color:var(--c-text); flex:1; }
-    .filter-select { padding:7px 12px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-text); font-size:13px; cursor:pointer; }
 
-    .data-table { width:100%; border-collapse:collapse; }
-    .data-table th { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--c-text-3); padding:10px 12px; border-bottom:1px solid var(--c-border); text-align:left; }
-    .data-table td { padding:12px; border-bottom:1px solid var(--c-border); font-size:13px; color:var(--c-text); }
     .lead-row { cursor:pointer; transition:background var(--t-fast); &:hover { background:var(--c-surface-2); } }
     .lead-name { font-weight:600; color:var(--c-text); }
     .lead-mobile { font-weight:600; }
     .lead-sub { font-size:11px; color:var(--c-text-3); margin-top:2px; }
     .source-tag { font-size:11px; font-weight:600; color:var(--c-text-2); background:var(--c-surface-2); padding:2px 8px; border-radius:var(--r-full); }
-    .status-pill { font-size:11px; font-weight:700; padding:3px 10px; border-radius:var(--r-full); white-space:nowrap; }
-    .badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:var(--r-full); background:var(--brand-alpha); color:var(--brand); }
-    .badge-info { background:rgba(6,182,212,0.1); color:#06b6d4; }
-    .icon-btn { background:none; border:none; cursor:pointer; color:var(--c-text-3); display:flex; align-items:center; padding:4px; border-radius:var(--r-md); &:hover { background:var(--c-surface-2); color:var(--c-text); } }
+    .badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:var(--r-full); background:var(--brand-alpha); color:var(--brand-text); }
+    .badge-info { background:rgba(6,182,212,0.12); color:var(--info-text); }
 
-    .pagination { display:flex; align-items:center; justify-content:center; gap:var(--sp-2); padding:var(--sp-2); }
-    .page-btn { background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:var(--r-md); padding:6px; cursor:pointer; color:var(--c-text-2); display:flex; align-items:center; &:disabled { opacity:0.4; cursor:not-allowed; } }
     .page-info { font-size:13px; font-weight:600; color:var(--c-text-2); }
 
-    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; display:flex; align-items:center; justify-content:center; padding:var(--sp-4); }
-    .modal-panel { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); width:100%; max-width:620px; max-height:90vh; overflow-y:auto; }
-    .modal-header { display:flex; align-items:center; justify-content:space-between; padding:var(--sp-3) var(--sp-4); border-bottom:1px solid var(--c-border); h3 { font-size:16px; font-weight:700; margin:0; } }
-    .modal-body { padding:var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-3); }
-    .modal-footer { display:flex; justify-content:flex-end; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--c-border); }
 
-    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
-    .form-group { display:flex; flex-direction:column; gap:6px; label { font-size:12px; font-weight:700; color:var(--c-text-2); text-transform:uppercase; letter-spacing:0.5px; } }
-    .form-control { padding:9px 12px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-text); font-size:13px; outline:none; width:100%; box-sizing:border-box; transition:border-color var(--t-fast); &:focus { border-color:var(--brand); } }
-    textarea.form-control { resize:vertical; }
 
     .empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:var(--sp-6); gap:var(--sp-2); mat-icon { font-size:48px; width:48px; height:48px; color:var(--c-text-3); opacity:0.5; } p { font-size:14px; color:var(--c-text-3); margin:0; } }
-
-    @media (max-width: 900px) {
-      .stats-grid { grid-template-columns: repeat(2,1fr); }
-    }
-    @media (max-width: 600px) {
-      .stats-grid { grid-template-columns: 1fr; }
-      .form-row { grid-template-columns: 1fr; }
-    }
   `]
 })
 export class LeadDashboardComponent implements OnInit {
@@ -430,8 +391,12 @@ export class LeadDashboardComponent implements OnInit {
     this.load();
   }
 
+  mobileOk(mobile?: string): boolean {
+    return /^[6-9]\d{9}$/.test(mobile ?? '');
+  }
+
   createLead() {
-    if (!this.newLead.name || !this.newLead.mobile) return;
+    if (!this.newLead.name || !this.mobileOk(this.newLead.mobile)) return;
     this.saving = true;
     this.svc.create(this.newLead).subscribe({
       next: () => {

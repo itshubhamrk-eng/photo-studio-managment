@@ -1,5 +1,6 @@
 package com.studio.photomgmt.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.studio.photomgmt.dto.DashboardDto;
 import com.studio.photomgmt.service.DashboardService;
 import com.studio.photomgmt.util.ApiResponse;
@@ -27,6 +28,7 @@ public class DashboardController {
     }
 
     @GetMapping("/revenue-chart")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'MANAGER', 'ACCOUNTANT')")
     @Operation(summary = "Get revenue vs expense chart data")
     public ResponseEntity<ApiResponse<DashboardDto.RevenueChart>> getRevenueChart(
             @RequestParam(defaultValue = "#{T(java.time.LocalDate).now().getYear()}") int year) {

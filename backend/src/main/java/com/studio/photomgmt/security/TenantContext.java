@@ -9,6 +9,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import java.util.Set;
+
 /**
  * Resolves the current authenticated user's studio context.
  * All services inject this to obtain (and enforce) the studioId
@@ -34,10 +36,15 @@ public class TenantContext {
 
     /**
      * Returns the studioId for tenant isolation.
-     * SYSTEM_ADMINs have no studio (returns null — callers must handle).
+     * SYSTEM_ADMINs have no studio (returns null, meaning "all studios" to callers). Anyone else
+     * without a studio, such as a public sign-up, is refused here: null would let them see everything.
      */
     public Long studioId() {
-        return currentUser().getStudioId();
+        Long own = currentUser().getStudioId();
+        if (own == null && !isSystemAdmin()) {
+            throw new SecurityException("User has no associated studio");
+        }
+        return own;
     }
 
     /** True when the caller is a SYSTEM_ADMIN (sees all studios). */
@@ -55,6 +62,15 @@ public class TenantContext {
                         || a.getAuthority().equals(Role.RoleName.ROLE_ADMIN.name()));
     }
 
+    /** True when the caller may see the studio's money figures. */
+    public boolean canSeeFinance() {
+        Set<String> finance = Set.of("ROLE_SYSTEM_ADMIN", "ROLE_STUDIO_ADMIN", "ROLE_ADMIN",
+            "ROLE_MANAGER", "ROLE_ACCOUNTANT");
+        return SecurityContextHolder.getContext().getAuthentication()
+            .getAuthorities().stream()
+            .anyMatch(a -> finance.contains(a.getAuthority()));
+    }
+
     /**
      * Returns the effective studioId for a query.
      * If studioIdParam is non-null AND caller is SYSTEM_ADMIN, use it (cross-studio).
@@ -62,10 +78,6 @@ public class TenantContext {
      */
     public Long resolveStudio(Long studioIdParam) {
         if (isSystemAdmin() && studioIdParam != null) return studioIdParam;
-        Long own = studioId();
-        if (own == null && !isSystemAdmin()) {
-            throw new SecurityException("User has no associated studio");
-        }
-        return own;
+        return studioId();
     }
 }

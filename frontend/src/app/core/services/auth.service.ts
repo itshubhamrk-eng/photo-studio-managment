@@ -143,6 +143,10 @@ export class AuthService {
   isAlbumDesigner():boolean{ return this.hasRole('ROLE_ALBUM_DESIGNER'); }
   isAccountant():  boolean { return this.hasRole('ROLE_ACCOUNTANT'); }
   isFreelancer():  boolean { return this.hasRole('ROLE_FREELANCER'); }
+  /** Same roles the API lets see payments, expenses, invoices and revenue. */
+  canSeeFinance(): boolean {
+    return this.hasAnyRole(['ROLE_SYSTEM_ADMIN', 'ROLE_STUDIO_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_ACCOUNTANT']);
+  }
   isClient():      boolean { return this.hasRole('ROLE_CLIENT'); }
 
   get studioId(): number | undefined { return this.currentUser()?.studioId; }

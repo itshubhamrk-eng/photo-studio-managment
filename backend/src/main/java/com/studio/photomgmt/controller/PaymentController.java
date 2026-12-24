@@ -29,12 +29,14 @@ public class PaymentController {
     }
 
     @GetMapping("/overdue")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'MANAGER', 'ACCOUNTANT')")
     @Operation(summary = "Get overdue payments")
     public ResponseEntity<ApiResponse<List<PaymentDto.Response>>> getOverdue() {
         return ResponseEntity.ok(ApiResponse.success(paymentService.getOverdue()));
     }
 
     @GetMapping("/recent")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'MANAGER', 'ACCOUNTANT')")
     @Operation(summary = "Get recent payments across all orders")
     public ResponseEntity<ApiResponse<List<PaymentDto.Response>>> getRecent(
             @RequestParam(defaultValue = "50") int size) {
@@ -42,6 +44,7 @@ public class PaymentController {
     }
 
     @GetMapping("/upcoming")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'MANAGER', 'ACCOUNTANT')")
     @Operation(summary = "Get upcoming due payments")
     public ResponseEntity<ApiResponse<List<PaymentDto.Response>>> getUpcoming(
             @RequestParam(defaultValue = "7") int days) {
@@ -49,7 +52,7 @@ public class PaymentController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'PHOTOGRAPHER', 'VIDEOGRAPHER')")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'MANAGER', 'ACCOUNTANT', 'PHOTOGRAPHER', 'VIDEOGRAPHER')")
     @Operation(summary = "Record a payment")
     public ResponseEntity<ApiResponse<PaymentDto.Response>> create(
             @Valid @RequestBody PaymentDto.CreateRequest request) {
@@ -58,11 +61,11 @@ public class PaymentController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'PHOTOGRAPHER', 'VIDEOGRAPHER')")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'STUDIO_ADMIN', 'ADMIN', 'MANAGER', 'ACCOUNTANT', 'PHOTOGRAPHER', 'VIDEOGRAPHER')")
     @Operation(summary = "Update payment")
     public ResponseEntity<ApiResponse<PaymentDto.Response>> update(
             @PathVariable Long id,
-            @RequestBody PaymentDto.UpdateRequest request) {
+            @Valid @RequestBody PaymentDto.UpdateRequest request) {
         return ResponseEntity.ok(ApiResponse.success("Payment updated", paymentService.update(id, request)));
     }
 

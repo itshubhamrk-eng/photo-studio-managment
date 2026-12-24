@@ -32,7 +32,7 @@ import { ImpersonationSession } from '../../../../shared/models/auth.models';
       <div class="filter-bar animate-fade-up">
         <div class="search-wrap">
           <mat-icon class="search-ic">search</mat-icon>
-          <input class="search-input" [formControl]="searchCtrl" placeholder="Search studios…">
+          <input aria-label="Search studios" class="search-input" [formControl]="searchCtrl" placeholder="Search studios…">
         </div>
 
         @for (f of statusFilters; track f.value) {
@@ -144,13 +144,13 @@ import { ImpersonationSession } from '../../../../shared/models/auth.models';
 
         @if (totalPages > 1) {
           <div class="pagination">
-            <button class="pg-btn" (click)="onPage(page-1)" [disabled]="page===0">
+            <button class="pg-btn" (click)="onPage(page-1)" [disabled]="page===0" aria-label="Previous">
               <mat-icon>chevron_left</mat-icon>
             </button>
             @for (p of pageRange; track p) {
               <button class="pg-btn" [class.active]="p===page" (click)="onPage(p)">{{ p+1 }}</button>
             }
-            <button class="pg-btn" (click)="onPage(page+1)" [disabled]="page===totalPages-1">
+            <button class="pg-btn" (click)="onPage(page+1)" [disabled]="page===totalPages-1" aria-label="Next">
               <mat-icon>chevron_right</mat-icon>
             </button>
           </div>

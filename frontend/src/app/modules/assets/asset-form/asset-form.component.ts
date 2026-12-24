@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -21,20 +20,15 @@ import {
   standalone: true,
   imports: [
     CommonModule, ReactiveFormsModule, RouterLink,
-    MatIconModule, MatButtonModule, MatFormFieldModule, MatInputModule,
+    MatIconModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatDatepickerModule, MatNativeDateModule
   ],
   template: `
-    <div class="page-container">
+    <div class="page-wrapper">
 
-      <!-- Header -->
+      <a routerLink="/assets" class="back-link"><mat-icon>arrow_back</mat-icon> Assets</a>
       <div class="page-header">
-        <div>
-          <button mat-icon-button routerLink="/assets" class="back-btn">
-            <mat-icon>arrow_back</mat-icon>
-          </button>
-          <h1 class="page-title">{{ isEdit ? 'Edit Asset' : 'Add New Asset' }}</h1>
-        </div>
+        <h1 class="page-title">{{ isEdit ? 'Edit Asset' : 'Add New Asset' }}</h1>
       </div>
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="form-card">
@@ -147,8 +141,8 @@ import {
 
         <!-- Form actions -->
         <div class="form-actions">
-          <a routerLink="/assets" mat-stroked-button>Cancel</a>
-          <button mat-flat-button color="primary" type="submit" [disabled]="loading || form.invalid">
+          <a class="btn-secondary" routerLink="/assets">Cancel</a>
+          <button class="btn-primary" type="submit" [disabled]="loading || form.invalid">
             @if (loading) { <mat-icon class="spin">hourglass_empty</mat-icon> }
             {{ isEdit ? 'Update Asset' : 'Add Asset' }}
           </button>
@@ -158,15 +152,12 @@ import {
     </div>
   `,
   styles: [`
-    .page-container { padding:var(--sp-4); max-width:900px; margin:0 auto; }
-    .page-header { display:flex; align-items:center; gap:var(--sp-2); margin-bottom:var(--sp-4); }
     .back-btn { margin-right:4px; }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0; }
-    .form-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); padding:var(--sp-5); }
-    .form-section { margin-bottom:var(--sp-5); }
+    .form-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); padding:var(--card-pad); max-width:900px; }
+    .form-section { margin-bottom:var(--sp-2); }
     .form-section:last-of-type { margin-bottom:0; }
-    .form-section-title { font-size:14px; font-weight:700; color:var(--c-text); margin:0 0 var(--sp-3); padding-bottom:var(--sp-2); border-bottom:1px solid var(--c-border); }
-    .form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
+    .form-section-title { font-size:14px; font-weight:700; color:var(--c-text); margin:0; padding-bottom:var(--sp-2); border-bottom:1px solid var(--c-border); }
+    .form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:0 var(--sp-3); }
     .full-width { grid-column:1/-1; }
     .form-actions { display:flex; justify-content:flex-end; gap:var(--sp-2); margin-top:var(--sp-4); padding-top:var(--sp-4); border-top:1px solid var(--c-border); }
     .spin { animation:spin 1s linear infinite; }

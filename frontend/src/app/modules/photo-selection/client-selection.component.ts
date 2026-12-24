@@ -163,7 +163,7 @@ const UNSORTED = '__other__';
               </button>
               @if (!submitted()) {
                 <div class="note-row">
-                  <input class="note-input" [(ngModel)]="noteDraft" placeholder="Add a note for the studio (optional)"
+                  <input aria-label="Add a note for the studio (optional)" class="note-input" [(ngModel)]="noteDraft" placeholder="Add a note for the studio (optional)"
                     maxlength="1000" (keydown.enter)="saveNote(p)">
                   <button type="button" class="cs-btn-ghost" (click)="saveNote(p)"
                     [disabled]="(noteDraft || '') === (p.comment || '')">Save note</button>
@@ -264,7 +264,7 @@ const UNSORTED = '__other__';
 
     .content { max-width: 1280px; margin: 0 auto; padding: 16px 16px 110px; }
     .intro { color: var(--muted); font-size: 14px; margin: 0 0 16px; line-height: 1.5; }
-    .inline-heart { width: 15px; height: 15px; vertical-align: -2px; color: var(--heart); fill: var(--heart); stroke: none; }
+    .inline-heart { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; color: var(--heart); fill: var(--heart); stroke: none; }
     .empty { text-align: center; color: var(--muted); padding: 48px 16px; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }

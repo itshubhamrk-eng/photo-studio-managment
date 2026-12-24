@@ -35,17 +35,19 @@ import { ImpersonationBannerComponent } from '../../shared/components/impersonat
       @if (isMobile() && drawerOpen()) {
         <div class="mobile-overlay" (click)="drawerOpen.set(false)"></div>
         <aside class="shell-sidebar-mobile animate-slide-right">
-          <app-sidebar [mini]="false" (toggleMini)="drawerOpen.set(false)" [mobile]="true" />
+          <app-sidebar [mini]="false" (toggleMini)="drawerOpen.set(false)" (navSelected)="drawerOpen.set(false)" [mobile]="true" />
         </aside>
       }
 
       <!-- Main content area -->
       <div class="shell-main">
-        <app-impersonation-banner />
-        <app-navbar
-          [mini]="mini()"
-          [isMobile]="isMobile()"
-          (menuToggle)="isMobile() ? drawerOpen.set(!drawerOpen()) : mini.set(!mini())" />
+        <div class="shell-top">
+          <app-impersonation-banner />
+          <app-navbar
+            [mini]="mini()"
+            [isMobile]="isMobile()"
+            (menuToggle)="isMobile() ? drawerOpen.set(!drawerOpen()) : mini.set(!mini())" />
+        </div>
 
         <main class="shell-content bg-mesh-subtle">
           <router-outlet />
@@ -121,6 +123,9 @@ import { ImpersonationBannerComponent } from '../../shared/components/impersonat
       flex: 1; min-width: 0;
       display: flex; flex-direction: column;
     }
+
+    /* Header (and the "viewing as studio" banner) stays in view while the page scrolls */
+    .shell-top { position: sticky; top: 0; z-index: 50; }
 
     .shell-content {
       flex: 1;

@@ -31,19 +31,19 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
           <div class="picker-head">
             <mat-icon>assignment</mat-icon>
             <div>
-              <div class="heading-sm">Select an Order</div>
+              <div class="heading-sm">Select a Booking</div>
               <div class="muted text-sm mt-1">Track the production pipeline</div>
             </div>
           </div>
           <div class="picker-list">
             @for (o of orders; track o.id) {
-              <div class="pick-row" (click)="selectOrder(o.id)">
+              <div class="pick-row" role="button" tabindex="0" (keydown.enter)="selectOrder(o.id)" (click)="selectOrder(o.id)">
                 <div class="pick-icon" [class]="'et-' + o.eventType.toLowerCase()">
                   <mat-icon>{{ eventIcon(o.eventType) }}</mat-icon>
                 </div>
                 <div class="pick-info">
                   <div class="pick-order">{{ o.orderNumber }} — {{ o.clientName }}</div>
-                  <div class="pick-meta">{{ o.eventType | humanize }} · {{ o.eventDate }}</div>
+                  <div class="pick-meta">{{ o.eventType | humanize }} · {{ o.eventDate | date:'d MMM y' }}</div>
                 </div>
                 <span class="badge" [class]="'status-' + o.status.toLowerCase()">{{ o.status | humanize }}</span>
                 <mat-icon class="pick-arrow">chevron_right</mat-icon>
@@ -66,7 +66,7 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
                 <div class="heading-sm">Production Pipeline</div>
                 <div class="muted text-sm mt-1">{{ orderLabel }}</div>
               </div>
-              <a [routerLink]="['/orders', orderId]" class="btn-icon" matTooltip="View order">
+              <a [routerLink]="['/orders', orderId]" class="btn-icon" matTooltip="View order" aria-label="View order">
                 <mat-icon>open_in_new</mat-icon>
               </a>
             </div>
@@ -112,7 +112,7 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
                       {{ stage.label }}
                     </div>
                     @if (getStageDate(stage.value)) {
-                      <div class="tl-date">{{ getStageDate(stage.value) | date:'d MMM yyyy, h:mm a' }}</div>
+                      <div class="tl-date">{{ getStageDate(stage.value) | date:'d MMM y, h:mm a' }}</div>
                     }
                   </div>
                 </div>
@@ -137,7 +137,7 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
                   </mat-select>
                 </mat-form-field>
 
-                <textarea class="textarea-premium" [(ngModel)]="noteText"
+                <textarea aria-label="Note for this stage" class="textarea-premium" [(ngModel)]="noteText"
                   placeholder="Add a note for this stage (optional)…" rows="3"
                   style="margin-top:4px"></textarea>
 
@@ -150,8 +150,8 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
                 <div class="done-state">
                   <div class="done-icon"><mat-icon>check_circle</mat-icon></div>
                   <div class="done-text-block">
-                    <div class="heading-xs" style="color:var(--success)">All stages complete!</div>
-                    <div class="muted text-sm mt-1">This order has been delivered.</div>
+                    <div class="heading-xs" style="color:var(--success-text)">All stages complete!</div>
+                    <div class="muted text-sm mt-1">This booking has been delivered.</div>
                   </div>
                 </div>
               }
@@ -178,10 +178,10 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
   `,
   styles: [`
     /* Picker */
-    .picker-card { padding: 24px; max-width: 600px; }
+    .picker-card { padding: 24px; }
     .picker-head {
       display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
-      mat-icon { font-size: 28px; width: 28px; height: 28px; color: var(--brand); flex-shrink: 0; }
+      mat-icon { font-size: 28px; width: 28px; height: 28px; color: var(--brand-text); flex-shrink: 0; }
     }
     .picker-list { display: flex; flex-direction: column; gap: 4px; }
     .pick-row {
@@ -201,11 +201,19 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
     .et-birthday   { background: var(--grad-amber); }
     .et-maternity  { background: var(--grad-green); }
     .et-corporate  { background: var(--grad-blue); }
+    .et-portrait   { background: var(--grad-teal, linear-gradient(135deg,#0d9488,#0e7490)); }
     .et-other      { background: linear-gradient(135deg,#64748b,#94a3b8); }
     .pick-info  { flex: 1; min-width: 0; }
-    .pick-order { font-size: 14px; font-weight: 700; color: var(--c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pick-order { font-size: 14px; font-weight: 700; color: var(--c-text); overflow-wrap: anywhere; }
     .pick-meta  { font-size: 12px; color: var(--c-text-2); margin-top: 2px; }
     .pick-arrow { color: var(--c-text-3); font-size: 20px; flex-shrink: 0; }
+
+    @media (max-width: 600px) {
+      .picker-card { padding: 16px; }
+      .pick-row { padding: 10px 0; flex-wrap: wrap; }
+      .pick-info { flex-basis: calc(100% - 90px); }
+      .pick-row .badge { order: 1; margin-left: 54px; }
+    }
 
     /* Workflow layout */
     .wf-layout {
@@ -231,12 +239,12 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
     }
     .wf-progress-info { display: flex; align-items: center; justify-content: space-between; }
     .wf-step-label { font-size: 12px; font-weight: 600; color: var(--c-text-2); }
-    .wf-pct { font-size: 12px; font-weight: 700; color: var(--brand); }
+    .wf-pct { font-size: 12px; font-weight: 700; color: var(--brand-text); }
 
     /* Timeline node text */
     .tl-stage-name { font-size: 13px; font-weight: 600; }
-    .done-text    { color: var(--success); }
-    .active-text  { color: var(--brand); font-weight: 700; }
+    .done-text    { color: var(--success-text); }
+    .active-text  { color: var(--brand-text); font-weight: 700; }
     .pending-text { color: var(--c-text-3); font-weight: 500; }
     .tl-date { font-size: 11px; color: var(--c-text-3); margin-top: 3px; font-weight: 500; }
 
@@ -246,12 +254,12 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
     /* Advance card */
     .advance-card { padding: 22px; }
     .done-state { display: flex; align-items: center; gap: 14px; padding: 16px; background: rgba(16,185,129,0.06); border-radius: var(--r-lg); border: 1px solid rgba(16,185,129,0.2); }
-    .done-icon { mat-icon { font-size: 32px; width: 32px; height: 32px; color: var(--success); } }
+    .done-icon { mat-icon { font-size: 32px; width: 32px; height: 32px; color: var(--success-text); } }
 
     /* Notes */
     .notes-card { padding: 20px; }
     .note-item { padding: 12px; background: var(--c-surface-2); border-radius: var(--r-lg); margin-bottom: 8px; border: 1px solid var(--c-border); &:last-child { margin-bottom: 0; } }
-    .note-stage-tag { display: inline-block; font-size: 9px; font-weight: 700; padding: 2px 8px; background: var(--brand-alpha); color: var(--brand); border-radius: var(--r-full); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .note-stage-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; background: var(--brand-alpha); color: var(--brand-text); border-radius: var(--r-full); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
     .note-body { font-size: 13px; color: var(--c-text); line-height: 1.5; margin-bottom: 5px; }
     .note-meta { font-size: 11px; color: var(--c-text-3); font-weight: 500; }
   `]
@@ -288,7 +296,8 @@ export class WorkflowListComponent implements OnInit {
     const qp = this.route.snapshot.queryParams;
     if (qp['orderId']) {
       this.orderId = +qp['orderId'];
-      this.orderLabel = qp['orderLabel'] || `#${this.orderId}`;
+      this.orderLabel = qp['orderLabel'] || '';
+      if (!this.orderLabel) this.api.getOrder(this.orderId).subscribe(o => this.orderLabel = `${o.orderNumber} — ${o.client.name}`);
       this.loadWorkflow();
     } else {
       this.api.getOrders({ page: 0, size: 50 }).subscribe(r => this.orders = r.content);
@@ -347,7 +356,7 @@ export class WorkflowListComponent implements OnInit {
   eventIcon(type: string): string {
     const m: Record<string, string> = {
       WEDDING: 'favorite', ENGAGEMENT: 'diamond', PRE_WEDDING: 'photo_camera',
-      BIRTHDAY: 'cake', MATERNITY: 'pregnant_woman', CORPORATE: 'business', OTHER: 'event'
+      BIRTHDAY: 'cake', MATERNITY: 'pregnant_woman', CORPORATE: 'business', PORTRAIT: 'portrait', OTHER: 'event'
     };
     return m[type] || 'assignment';
   }

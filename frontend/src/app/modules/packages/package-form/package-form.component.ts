@@ -7,11 +7,12 @@ import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../../../core/services/api.service';
 import { EventType } from '../../../shared/models/order.models';
 import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
+import { FieldErrorComponent } from '../../../shared/components/field-error/field-error.component';
 
 @Component({
   selector: 'app-package-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, HumanizePipe],
+  imports: [FieldErrorComponent, CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, HumanizePipe],
   template: `
     <div class="page-wrapper">
       <div class="page-header animate-fade-up">
@@ -28,12 +29,13 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
         <form [formGroup]="form" (ngSubmit)="submit()">
           <div class="form-row">
             <div class="form-group">
-              <label>Package Name *</label>
-              <input class="form-control" formControlName="name" placeholder="e.g. Premium Wedding">
+              <label for="package-form-package-name">Package Name *</label>
+              <input id="package-form-package-name" class="form-control" formControlName="name" placeholder="e.g. Premium Wedding">
+              <app-field-error [field]="form.get('name')" label="Package name" />
             </div>
             <div class="form-group">
-              <label>Event Type</label>
-              <select class="form-control" formControlName="eventType">
+              <label for="package-form-event-type">Event Type</label>
+              <select id="package-form-event-type" class="form-control" formControlName="eventType">
                 <option [ngValue]="null">Any</option>
                 @for (t of eventTypes; track t) {
                   <option [ngValue]="t">{{ t | humanize }}</option>
@@ -44,29 +46,30 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 
           <div class="form-row">
             <div class="form-group">
-              <label>Price (₹) *</label>
+              <label for="package-amount-1">Price (₹) *</label>
               <div class="amt-field">
                 <span class="amt-prefix">₹</span>
-                <input class="form-control" style="padding-left:28px" formControlName="price" type="number" min="0">
+                <input id="package-amount-1" class="form-control" style="padding-left:28px" formControlName="price" type="number" min="0">
+                <app-field-error [field]="form.get('price')" label="Price" />
               </div>
             </div>
             <div class="form-group">
-              <label>Suggested Advance (₹)</label>
+              <label for="package-amount-2">Suggested Advance (₹)</label>
               <div class="amt-field">
                 <span class="amt-prefix">₹</span>
-                <input class="form-control" style="padding-left:28px" formControlName="advanceAmount" type="number" min="0">
+                <input id="package-amount-2" class="form-control" style="padding-left:28px" formControlName="advanceAmount" type="number" min="0">
               </div>
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label>Duration</label>
-              <input class="form-control" formControlName="durationLabel" placeholder="e.g. Full Day, 8 Hours">
+              <label for="package-form-duration">Duration</label>
+              <input id="package-form-duration" class="form-control" formControlName="durationLabel" placeholder="e.g. Full Day, 8 Hours">
             </div>
             <div class="form-group">
-              <label>Status</label>
-              <select class="form-control" formControlName="active">
+              <label for="package-form-status">Status</label>
+              <select id="package-form-status" class="form-control" formControlName="active">
                 <option [ngValue]="true">Active</option>
                 <option [ngValue]="false">Inactive</option>
               </select>
@@ -74,14 +77,14 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
           </div>
 
           <div class="form-group">
-            <label>Deliverables</label>
-            <textarea class="form-control" formControlName="deliverables" rows="3"
+            <label for="package-form-deliverables">Deliverables</label>
+            <textarea id="package-form-deliverables" class="form-control" formControlName="deliverables" rows="3"
               placeholder="e.g. 500 edited photos, 1 premium album, USB delivery"></textarea>
           </div>
 
           <div class="form-group">
-            <label>Description</label>
-            <textarea class="form-control" formControlName="description" rows="3" placeholder="Notes about this package..."></textarea>
+            <label for="package-form-description">Description</label>
+            <textarea id="package-form-description" class="form-control" formControlName="description" rows="3" placeholder="Notes about this package..."></textarea>
           </div>
 
           <div class="form-actions">

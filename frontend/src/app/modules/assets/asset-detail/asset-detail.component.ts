@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../../../core/services/api.service';
@@ -16,15 +15,15 @@ import {
   standalone: true,
   imports: [
     CommonModule, CurrencyPipe, DatePipe, RouterLink,
-    MatIconModule, MatButtonModule, MatTabsModule
+    MatIconModule, MatTabsModule
   ],
   template: `
-    <div class="page-container">
+    <div class="page-wrapper">
 
       <!-- Header -->
       <div class="page-header">
         <div class="header-left">
-          <button mat-icon-button routerLink="/assets"><mat-icon>arrow_back</mat-icon></button>
+          <button class="icon-btn" routerLink="/assets" aria-label="Back"><mat-icon>arrow_back</mat-icon></button>
           <div>
             @if (asset) {
               <div class="asset-code-chip">{{ asset.assetCode }}</div>
@@ -39,11 +38,11 @@ import {
           </div>
         </div>
         @if (asset) {
-          <div class="header-actions">
+          <div class="page-actions">
             <span class="status-badge" [class]="'status-' + asset.assetStatus.toLowerCase().replace('_','-')">
               {{ statusLabel(asset.assetStatus) }}
             </span>
-            <a [routerLink]="['/assets', asset.id, 'edit']" mat-stroked-button>
+            <a class="btn-secondary" [routerLink]="['/assets', asset.id, 'edit']">
               <mat-icon>edit</mat-icon> Edit
             </a>
           </div>
@@ -105,7 +104,7 @@ import {
                   <div class="info-rows">
                     <div class="info-row">
                       <span class="info-label">Purchase Date</span>
-                      <span class="info-value">{{ asset.purchaseDate ? (asset.purchaseDate | date:'mediumDate') : '—' }}</span>
+                      <span class="info-value">{{ asset.purchaseDate ? (asset.purchaseDate | date:'d MMM y') : '—' }}</span>
                     </div>
                     <div class="info-row">
                       <span class="info-label">Purchase Price</span>
@@ -118,7 +117,7 @@ import {
                     <div class="info-row">
                       <span class="info-label">Warranty Expiry</span>
                       <span class="info-value" [class.text-danger]="isWarrantyExpired(asset.warrantyExpiryDate)">
-                        {{ asset.warrantyExpiryDate ? (asset.warrantyExpiryDate | date:'mediumDate') : '—' }}
+                        {{ asset.warrantyExpiryDate ? (asset.warrantyExpiryDate | date:'d MMM y') : '—' }}
                         @if (isWarrantyExpired(asset.warrantyExpiryDate)) { <span class="expired-tag">Expired</span> }
                       </span>
                     </div>
@@ -128,7 +127,7 @@ import {
                     </div>
                     <div class="info-row">
                       <span class="info-label">Added On</span>
-                      <span class="info-value">{{ asset.createdAt | date:'mediumDate' }}</span>
+                      <span class="info-value">{{ asset.createdAt | date:'d MMM y' }}</span>
                     </div>
                   </div>
                 </div>
@@ -160,7 +159,7 @@ import {
             <div class="tab-content">
               <div class="tab-actions">
                 @if (asset.assetStatus === 'AVAILABLE') {
-                  <a routerLink="/assets/assignments" mat-flat-button color="primary">
+                  <a class="btn-primary" routerLink="/assets/assignments">
                     <mat-icon>assignment_ind</mat-icon> Assign Asset
                   </a>
                 }
@@ -181,8 +180,8 @@ import {
                           <span class="employee-code">{{ a.employeeCode }}</span>
                         </div>
                         <div class="assignment-dates">
-                          Assigned: {{ a.assignedDate | date:'mediumDate' }}
-                          @if (a.actualReturnDate) { → Returned: {{ a.actualReturnDate | date:'mediumDate' }} }
+                          Assigned: {{ a.assignedDate | date:'d MMM y' }}
+                          @if (a.actualReturnDate) { → Returned: {{ a.actualReturnDate | date:'d MMM y' }} }
                         </div>
                       </div>
                       <span class="assgn-status" [class]="'assgn-' + a.assignmentStatus.toLowerCase()">
@@ -199,7 +198,7 @@ import {
           <mat-tab [label]="'Maintenance (' + maintenanceRecords.length + ')'">
             <div class="tab-content">
               <div class="tab-actions">
-                <a routerLink="/assets/maintenance" mat-flat-button color="primary">
+                <a class="btn-primary" routerLink="/assets/maintenance">
                   <mat-icon>build</mat-icon> Log Maintenance
                 </a>
               </div>
@@ -218,7 +217,7 @@ import {
                       <div class="maintenance-info">
                         <div class="maintenance-type">{{ serviceTypeLabel(m.serviceType) }}</div>
                         <div class="maintenance-meta">
-                          {{ m.serviceDate | date:'mediumDate' }}
+                          {{ m.serviceDate | date:'d MMM y' }}
                           @if (m.vendor) { · {{ m.vendor }} }
                         </div>
                         @if (m.notes) { <div class="maintenance-notes">{{ m.notes }}</div> }
@@ -239,20 +238,15 @@ import {
     </div>
   `,
   styles: [`
-    .page-container { padding:var(--sp-4); max-width:1000px; margin:0 auto; }
-    .page-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:var(--sp-4); flex-wrap:wrap; gap:var(--sp-3); }
     .header-left { display:flex; align-items:flex-start; gap:var(--sp-2); }
-    .asset-code-chip { font-size:10px; font-weight:700; color:var(--brand); background:var(--brand-alpha); border-radius:var(--r-full); padding:3px 8px; display:inline-block; margin-bottom:4px; }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0 0 4px; }
-    .page-subtitle { font-size:13px; color:var(--c-text-3); margin:0; }
-    .header-actions { display:flex; gap:var(--sp-2); align-items:center; }
+    .asset-code-chip { font-size:10px; font-weight:700; color:var(--brand-text); background:var(--brand-alpha); border-radius:var(--r-full); padding:3px 8px; display:inline-block; margin-bottom:4px; }
 
     .status-badge { font-size:11px; font-weight:700; padding:4px 10px; border-radius:var(--r-full); text-transform:uppercase; letter-spacing:0.4px; }
-    .status-available   { background:rgba(16,185,129,0.12); color:#10b981; }
-    .status-assigned    { background:rgba(59,130,246,0.12); color:#3b82f6; }
-    .status-under-repair{ background:rgba(245,158,11,0.12); color:#f59e0b; }
-    .status-lost, .status-damaged { background:rgba(239,68,68,0.12); color:#ef4444; }
-    .status-retired     { background:rgba(100,116,139,0.12); color:#64748b; }
+    .status-available   { background:rgba(16,185,129,0.12); color:var(--success-text); }
+    .status-assigned    { background:rgba(59,130,246,0.12); color:var(--info-text); }
+    .status-under-repair{ background:rgba(245,158,11,0.12); color:var(--warning-text); }
+    .status-lost, .status-damaged { background:rgba(239,68,68,0.12); color:var(--danger-text); }
+    .status-retired     { background:rgba(100,116,139,0.12); color:var(--c-text-2); }
 
     .tab-content { padding:var(--sp-4) 0; }
     .tab-actions { display:flex; justify-content:flex-end; margin-bottom:var(--sp-3); }
@@ -265,20 +259,20 @@ import {
     .info-label { font-size:12px; color:var(--c-text-3); font-weight:500; }
     .info-value { font-size:13px; font-weight:600; color:var(--c-text); text-align:right; }
     .mono { font-family:monospace; }
-    .text-danger { color:var(--danger); }
-    .expired-tag { font-size:10px; background:rgba(239,68,68,0.12); color:#ef4444; padding:2px 6px; border-radius:var(--r-full); margin-left:4px; }
+    .text-danger { color:var(--danger-text); }
+    .expired-tag { font-size:10px; background:rgba(239,68,68,0.12); color:var(--danger-text); padding:2px 6px; border-radius:var(--r-full); margin-left:4px; }
 
     .condition-badge { font-size:11px; font-weight:600; padding:2px 8px; border-radius:var(--r-full); }
-    .condition-excellent{ background:rgba(16,185,129,0.1); color:#10b981; }
-    .condition-good     { background:rgba(59,130,246,0.1); color:#3b82f6; }
-    .condition-average  { background:rgba(245,158,11,0.1); color:#f59e0b; }
-    .condition-poor     { background:rgba(239,68,68,0.1); color:#ef4444; }
+    .condition-excellent{ background:rgba(16,185,129,0.1); color:var(--success-text); }
+    .condition-good     { background:rgba(59,130,246,0.1); color:var(--info-text); }
+    .condition-average  { background:rgba(245,158,11,0.1); color:var(--warning-text); }
+    .condition-poor     { background:rgba(239,68,68,0.1); color:var(--danger-text); }
 
     .remarks-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); padding:var(--sp-4); margin-bottom:var(--sp-3); }
     .remarks-text { font-size:13px; color:var(--c-text-2); margin:0; white-space:pre-wrap; }
 
     .qr-section { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); padding:var(--sp-4); }
-    .qr-placeholder { display:flex; flex-direction:column; align-items:center; gap:8px; padding:var(--sp-3); mat-icon { font-size:64px; width:64px; height:64px; color:var(--c-text-3); } p { font-size:13px; color:var(--c-text-2); margin:0; } }
+    .qr-placeholder { display:flex; flex-direction:column; align-items:center; gap:8px; padding:var(--sp-3); mat-icon { font-size:48px; color:var(--c-text-3); } p { font-size:13px; color:var(--c-text-2); margin:0; } }
     .qr-hint { font-size:11px; color:var(--c-text-3); }
 
     .empty-tab { text-align:center; padding:48px 0; mat-icon { font-size:48px; width:48px; height:48px; color:var(--c-text-3); display:block; margin:0 auto var(--sp-2); } p { color:var(--c-text-3); font-size:14px; } }
@@ -289,13 +283,13 @@ import {
     .employee-code { font-size:11px; color:var(--c-text-3); font-weight:500; }
     .assignment-dates { font-size:12px; color:var(--c-text-3); margin-top:2px; }
     .assgn-status { font-size:10px; font-weight:700; padding:3px 8px; border-radius:var(--r-full); text-transform:uppercase; }
-    .assgn-active   { background:rgba(59,130,246,0.12); color:#3b82f6; }
-    .assgn-returned { background:rgba(16,185,129,0.12); color:#10b981; }
-    .assgn-overdue  { background:rgba(239,68,68,0.12); color:#ef4444; }
+    .assgn-active   { background:rgba(59,130,246,0.12); color:var(--info-text); }
+    .assgn-returned { background:rgba(16,185,129,0.12); color:var(--success-text); }
+    .assgn-overdue  { background:rgba(239,68,68,0.12); color:var(--danger-text); }
 
     .maintenance-list { display:flex; flex-direction:column; gap:var(--sp-2); }
     .maintenance-row { display:flex; align-items:flex-start; gap:var(--sp-3); background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-lg); padding:12px 16px; }
-    .maintenance-type-icon { width:36px; height:36px; border-radius:var(--r-md); background:var(--brand-alpha); display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { font-size:18px; color:var(--brand); } }
+    .maintenance-type-icon { width:36px; height:36px; border-radius:var(--r-md); background:var(--brand-alpha); display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { font-size:18px; color:var(--brand-text); } }
     .maintenance-info { flex:1; }
     .maintenance-type { font-size:14px; font-weight:600; color:var(--c-text); }
     .maintenance-meta { font-size:12px; color:var(--c-text-3); margin-top:2px; }

@@ -222,6 +222,10 @@ Employee CRUD — role-gated per verb:
 Everything else → any authenticated user
 ```
 
+Not signed in → **401**; signed in without the right role → **403**. Disabled users are rejected even with a valid token.
+Public sign-up never accepts roles: it creates an account with no studio, and `TenantContext` answers 403 on all studio data for it.
+Money endpoints (payments, expenses, finance figures) need a finance role; see `TenantContext.canSeeFinance()` and `FINANCE` / `MANAGEMENT` / `STUDIO_ADMIN` in `app.routes.ts`.
+
 Session policy: **STATELESS** (no HTTP session, JWT only).
 **Purpose tokens**: JWTs carrying a `purpose` claim (`photo-selection`, `selection-download`, Drive `drive-connect` state) are single-purpose and are **ignored by `JwtAuthenticationFilter`** — they can never log anyone in. Client selection tokens travel in `X-Selection-Token`, never `Authorization`.  
 Password encoder: `BCryptPasswordEncoder`.
@@ -232,13 +236,13 @@ Password encoder: `BCryptPasswordEncoder`.
 
 | Route | Module / Component | Guard(s) |
 |---|---|---|
-| `/auth/*` | auth module (login, register, forgot-password) | — |
+| `/auth/*` | auth module (login, register, forgot-password, reset-password?token=) | — |
 | `/dashboard` | dashboard.component | authGuard |
 | `/clients/*` | clients module | authGuard + subscriptionGuard |
 | `/packages/*` | packages module | authGuard + subscriptionGuard |
 | `/orders/*` | orders module | authGuard + subscriptionGuard |
-| `/payments` | payments.component | authGuard + subscriptionGuard |
-| `/expenses` | expenses.component | authGuard + subscriptionGuard |
+| `/payments` | payments.component (`?orderId=` opens the form for that booking) | authGuard + roleGuard(FINANCE) + subscriptionGuard |
+| `/expenses` | expenses.component | authGuard + roleGuard(FINANCE) + subscriptionGuard |
 | `/workflow` | workflow-list.component | authGuard + subscriptionGuard |
 | `/photos/*` | photos module | authGuard + subscriptionGuard |
 | `/albums` | albums.component | authGuard + subscriptionGuard |
@@ -305,6 +309,15 @@ Order applied: `authInterceptor` → `loadingInterceptor` → `errorInterceptor`
 | `.timeline-v` | Vertical timeline (workflow) |
 | `.masonry-grid` | CSS masonry for photo gallery |
 
+| `.page-wrapper`, `.page-header`, `.page-actions`, `.back-link` | Page frame: every screen uses these |
+| `.stats-grid`, `.stat-card`, `.data-table`, `.table-scroll`, `.modal-*` | Shared page parts, defined once in `styles.scss` |
+| `.tone` + `--tone` | Coloured pill whose text stays readable in light and dark |
+| `--*-text` tokens | Text-safe version of each status colour; plain `--success` etc. are for fills |
+| `<app-field-error>` | Validation message under a form field |
+| `<app-coming-soon>` | Placeholder for modules that are not built |
+
+Dates are `d MMM y`; amounts use the `en-IN` locale (₹3,20,000).
+
 **Dark mode**: `.dark-theme` class on `document.body`. `ThemeService` applies it on init; toggle stored in `localStorage('studio_theme')`.
 
 ---
@@ -323,13 +336,16 @@ Order applied: `authInterceptor` → `loadingInterceptor` → `errorInterceptor`
 - Row 1 (5 KPIs): Today's Shoots, Upcoming Events, Pending Payments, Pending Deliveries, Active Projects
 - Row 2 (5 KPIs): Monthly Revenue, Expenses, Profit, Client Selections Pending, Albums In Progress
 - Horizontal Workflow Pipeline (7 stages with counts)
-- Revenue chart + Team Overview sidebar + Calendar Snapshot + Recent Activity Feed
+- Revenue chart + Team Overview sidebar + Calendar Snapshot + Recent Payments
 - Subscription Widget in right column
 
 ### Employee roles → `/dashboard` (role-aware rendering)
 - 4 KPIs: Assigned Projects, Upcoming Shoots, Pending Tasks, Deadlines This Week
 - Role-appropriate Quick Actions (no admin/finance links)
-- My Upcoming Shoots + Notifications panel
+- My Upcoming Shoots
+
+### Account without a studio → `/dashboard`
+- One card explaining that a studio admin must add them; the menu shows only Dashboard and Profile
 
 ---
 
@@ -426,6 +442,19 @@ docker-compose --profile dev up -d
 ---
 
 ## Session Log
+
+### 2026-12-24 — Design and QA pass over every screen
+All 58 screens checked on desktop, tablet and phone, in light and dark, plus the main dialogs and flows.
+
+**Design**: repeated page parts moved from components into `styles.scss`; one page frame, header, table, dialog and pill style; readable text colours in both themes; labels on all fields and icon buttons; no sideways overflow or cut text; header stays in view and each screen opens at its top (`withInMemoryScrolling`); Indian amounts and one date format; `<app-field-error>` on forms.
+
+**Fake or misleading content removed**: invented activity feed, notifications and growth percentages on the dashboard, invented studio counts on the login page; unfinished modules say "Not available yet". Demo credentials show only in non-production builds.
+
+**Function fixes**: sign-up could grant itself any role; password reset link and page; 401/403; booking balance after edits; advance above total; booking numbers after deletes; calendar hid past shoots; bookings and clients filtered on the server; blocked deletes explain why; reports by year and month with CSV; finance screens and endpoints limited by role.
+
+**Tests**: `BookingRulesTest`, `AccountAccessTest`, `TenantContextTest` (`mvn test`, 18 in total).
+
+**Known gaps**: plan limits and expiry are not enforced; Vendors, Tasks and system-admin Users/Storage/Reports are placeholders; moving a workflow stage does not change the booking status.
 
 ### 2026-12-24 — Selection limit race + broken reminder jobs
 - **Selection limit**: simultaneous taps all passed the limit check before any was saved, so a client could exceed `maxSelection` and picks shared a `selectionOrder`. `requireEditableSession` now row-locks the session (`findByAccessKeyForUpdate`); it must stay the transaction's first query (MySQL REPEATABLE READ snapshot).

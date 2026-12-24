@@ -3,6 +3,10 @@ import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { subscriptionGuard } from './core/guards/subscription.guard';
 
+const FINANCE = roleGuard(['ROLE_STUDIO_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_ACCOUNTANT']);
+const MANAGEMENT = roleGuard(['ROLE_STUDIO_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER']);
+const STUDIO_ADMIN = roleGuard(['ROLE_STUDIO_ADMIN', 'ROLE_ADMIN']);
+
 export const routes: Routes = [
   /* ── Auth ─────────────────────────────────────────────────── */
   {
@@ -22,7 +26,8 @@ export const routes: Routes = [
       {
         path: 'subscription',
         loadComponent: () => import('./modules/subscription/subscription.component').then(m => m.SubscriptionComponent),
-        title: 'Subscription'
+        title: 'Subscription',
+        canActivate: [STUDIO_ADMIN]
       },
 
       /* ── Studio-level features (subscription-gated) ──────────── */
@@ -40,7 +45,7 @@ export const routes: Routes = [
       {
         path: 'orders',
         loadChildren: () => import('./modules/orders/orders.routes').then(m => m.orderRoutes),
-        title: 'Orders',
+        title: 'Bookings',
         canActivate: [subscriptionGuard]
       },
       {
@@ -53,13 +58,13 @@ export const routes: Routes = [
         path: 'payments',
         loadComponent: () => import('./modules/payments/payments.component').then(m => m.PaymentsComponent),
         title: 'Payments',
-        canActivate: [subscriptionGuard]
+        canActivate: [FINANCE, subscriptionGuard]
       },
       {
         path: 'expenses',
         loadComponent: () => import('./modules/expenses/expenses.component').then(m => m.ExpensesComponent),
         title: 'Expenses',
-        canActivate: [subscriptionGuard]
+        canActivate: [FINANCE, subscriptionGuard]
       },
       {
         path: 'workflow',
@@ -115,7 +120,8 @@ export const routes: Routes = [
       {
         path: 'employees',
         loadChildren: () => import('./modules/employees/employees.routes').then(m => m.employeeRoutes),
-        title: 'Employees'
+        title: 'Employees',
+        canActivate: [MANAGEMENT]
       },
 
       /* ── Attendance (studio-wide) ─────────────────────────── */
@@ -137,7 +143,7 @@ export const routes: Routes = [
         path: 'leads',
         loadChildren: () => import('./modules/leads/leads.routes').then(m => m.leadRoutes),
         title: 'Leads',
-        canActivate: [subscriptionGuard]
+        canActivate: [MANAGEMENT, subscriptionGuard]
       },
 
       /* ── Studio Website Configuration ───────────────────── */
@@ -145,7 +151,7 @@ export const routes: Routes = [
         path: 'website',
         loadChildren: () => import('./modules/website/website.routes').then(m => m.websiteRoutes),
         title: 'Website',
-        canActivate: [subscriptionGuard]
+        canActivate: [STUDIO_ADMIN, subscriptionGuard]
       },
 
       /* ── Vendors (studio-wide) ───────────────────────────── */

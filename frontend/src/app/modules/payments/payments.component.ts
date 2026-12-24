@@ -1,6 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -15,6 +15,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../../core/services/api.service';
 import { Payment, PaymentMode, PaymentStatus, OrderSummary } from '../../shared/models/order.models';
 import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
+import { FieldErrorComponent } from '../../shared/components/field-error/field-error.component';
 
 interface PaymentModeOption {
   value: PaymentMode;
@@ -28,7 +29,7 @@ interface PaymentModeOption {
 @Component({
   selector: 'app-payments',
   standalone: true,
-  imports: [
+  imports: [FieldErrorComponent,
     CommonModule, CurrencyPipe, DatePipe, RouterLink, ReactiveFormsModule,
     MatIconModule, MatTabsModule, MatSelectModule, MatFormFieldModule,
     MatInputModule, MatDatepickerModule, MatNativeDateModule, MatAutocompleteModule, HumanizePipe
@@ -71,7 +72,7 @@ interface PaymentModeOption {
               </div>
               <div class="order-search-wrap">
                 <mat-icon class="search-ic">search</mat-icon>
-                <input class="search-input" [formControl]="orderSearchCtrl"
+                <input aria-label="Search by order number or client name" class="search-input" [formControl]="orderSearchCtrl"
                   [matAutocomplete]="orderAuto"
                   placeholder="Search by order number or client name…">
                 <mat-autocomplete #orderAuto (optionSelected)="onOrderSelected($event)">
@@ -121,7 +122,7 @@ interface PaymentModeOption {
                       </div>
                     }
                   </div>
-                  <button type="button" class="soc-clear" (click)="clearOrder()">
+                  <button type="button" class="soc-clear" (click)="clearOrder()" aria-label="Close">
                     <mat-icon>close</mat-icon>
                   </button>
                 </div>
@@ -154,19 +155,20 @@ interface PaymentModeOption {
               <div class="details-grid">
 
                 <div class="field-group">
-                  <label class="field-label">Amount (₹) *</label>
+                  <label class="field-label" for="payments-amount">Amount (₹) *</label>
                   <div class="amt-field">
                     <span class="amt-prefix">₹</span>
-                    <input class="input-premium" style="padding-left:32px"
+                    <input id="payments-amount" class="input-premium" style="padding-left:32px"
                       formControlName="amount" type="number" min="1"
                       placeholder="{{ (selectedOrder?.pendingAmount || 0) > 0 ? (selectedOrder?.pendingAmount | number:'1.0-0') : '0' }}">
+                    <app-field-error [field]="payForm.get('amount')" label="Amount" />
                   </div>
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label">Payment Date *</label>
+                  <label class="field-label">{{ payForm.value.status === 'PENDING' ? 'Due Date' : 'Payment Date' }} *</label>
                   <mat-form-field appearance="outline" style="width:100%">
-                    <input matInput [matDatepicker]="datePicker" formControlName="paymentDate">
+                    <input matInput aria-label="Date" [matDatepicker]="datePicker" formControlName="paymentDate">
                     <mat-datepicker-toggle matSuffix [for]="datePicker" />
                     <mat-datepicker #datePicker />
                   </mat-form-field>
@@ -175,12 +177,9 @@ interface PaymentModeOption {
                 <div class="field-group">
                   <label class="field-label">Status *</label>
                   <mat-form-field appearance="outline" style="width:100%">
-                    <mat-select formControlName="status">
+                    <mat-select aria-label="Status" formControlName="status">
                       <mat-option value="PAID">
                         <span class="status-opt paid">Paid</span>
-                      </mat-option>
-                      <mat-option value="PARTIAL">
-                        <span class="status-opt partial">Partial</span>
                       </mat-option>
                       <mat-option value="PENDING">
                         <span class="status-opt pending">Pending</span>
@@ -192,21 +191,21 @@ interface PaymentModeOption {
                 <!-- Reference field (shown for non-cash modes) -->
                 @if (showRefField) {
                   <div class="field-group">
-                    <label class="field-label">{{ currentRefLabel }}</label>
-                    <input class="input-premium" formControlName="transactionId"
+                    <label class="field-label" for="payments-ref">{{ currentRefLabel }}</label>
+                    <input id="payments-ref" class="input-premium" formControlName="transactionId"
                       [placeholder]="currentRefPlaceholder">
                   </div>
                 }
 
                 <div class="field-group">
-                  <label class="field-label">Receipt No. <span class="opt-tag">optional</span></label>
-                  <input class="input-premium" formControlName="receiptNumber"
+                  <label class="field-label" for="payments-receipt-no-optional">Receipt No. <span class="opt-tag">optional</span></label>
+                  <input id="payments-receipt-no-optional" class="input-premium" formControlName="receiptNumber"
                     placeholder="e.g. RCP-2026-001">
                 </div>
 
                 <div class="field-group" style="grid-column: 1 / -1">
-                  <label class="field-label">Notes <span class="opt-tag">optional</span></label>
-                  <input class="input-premium" formControlName="notes"
+                  <label class="field-label" for="payments-notes-optional">Notes <span class="opt-tag">optional</span></label>
+                  <input id="payments-notes-optional" class="input-premium" formControlName="notes"
                     placeholder="Any additional notes…">
                 </div>
 
@@ -240,7 +239,7 @@ interface PaymentModeOption {
             <mat-icon>warning_amber</mat-icon>
           </div>
           <div class="pkc-body">
-            <div class="pkc-value" style="color:var(--danger)">{{ overduePayments.length }}</div>
+            <div class="pkc-value" style="color:var(--danger-text)">{{ overduePayments.length }}</div>
             <div class="pkc-label">Overdue</div>
           </div>
           <div class="pkc-decor" style="background:var(--danger)"></div>
@@ -251,7 +250,7 @@ interface PaymentModeOption {
             <mat-icon>currency_rupee</mat-icon>
           </div>
           <div class="pkc-body">
-            <div class="pkc-value" style="color:var(--success)">{{ recentPayments.length }}</div>
+            <div class="pkc-value" style="color:var(--success-text)">{{ recentPayments.length }}</div>
             <div class="pkc-label">Recent Payments</div>
           </div>
           <div class="pkc-decor" style="background:var(--success)"></div>
@@ -262,7 +261,7 @@ interface PaymentModeOption {
             <mat-icon>account_balance_wallet</mat-icon>
           </div>
           <div class="pkc-body">
-            <div class="pkc-value" style="color:var(--danger)">{{ overdueTotal | currency:'INR':'₹':'1.0-0' }}</div>
+            <div class="pkc-value" style="color:var(--danger-text)">{{ overdueTotal | currency:'INR':'₹':'1.0-0' }}</div>
             <div class="pkc-label">Total Overdue</div>
           </div>
           <div class="pkc-decor" style="background:var(--danger)"></div>
@@ -318,7 +317,7 @@ interface PaymentModeOption {
                         {{ p.status | titlecase }}
                       </span>
                     </div>
-                    <button class="pe-del" (click)="deletePayment(p)" title="Delete">
+                    <button class="pe-del" (click)="deletePayment(p)" title="Delete" aria-label="Delete">
                       <mat-icon>delete_outline</mat-icon>
                     </button>
                   </div>
@@ -341,7 +340,7 @@ interface PaymentModeOption {
             @if (overduePayments.length === 0) {
               <div class="empty-state">
                 <div class="empty-icon" style="background:rgba(16,185,129,0.08)">
-                  <mat-icon style="color:var(--success)">check_circle</mat-icon>
+                  <mat-icon style="color:var(--success-text)">check_circle</mat-icon>
                 </div>
                 <h3>No overdue payments!</h3>
                 <p>All payments are up to date.</p>
@@ -364,7 +363,7 @@ interface PaymentModeOption {
                     <div class="pe-right">
                       <div class="pe-amount danger">{{ p.amount | currency:'INR':'₹':'1.0-0' }}</div>
                       <span class="badge badge-red">Overdue</span>
-                      <button class="record-now-btn" (click)="recordForOrder(p.orderId, p.clientName)">
+                      <button class="record-now-btn" (click)="recordForOrder(p.orderId)">
                         <mat-icon>add</mat-icon> Record
                       </button>
                     </div>
@@ -440,8 +439,8 @@ interface PaymentModeOption {
     .oo-num    { font-size: 13px; font-weight: 700; color: var(--c-text); }
     .oo-client { font-size: 12px; color: var(--c-text-2); }
     .oo-meta   { display: flex; gap: 8px; font-size: 11px; color: var(--c-text-3); }
-    .oo-due    { color: var(--warning); font-weight: 600; }
-    .oo-paid   { color: var(--success); font-weight: 600; }
+    .oo-due    { color: var(--warning-text); font-weight: 600; }
+    .oo-paid   { color: var(--success-text); font-weight: 600; }
 
     /* Selected order card */
     .selected-order-card {
@@ -457,12 +456,12 @@ interface PaymentModeOption {
     .soc-total { font-size: 12px; color: var(--c-text-2); font-weight: 500; }
     .soc-due {
       display: flex; align-items: center; gap: 3px;
-      font-size: 13px; font-weight: 700; color: var(--warning); margin-top: 2px;
+      font-size: 13px; font-weight: 700; color: var(--warning-text); margin-top: 2px;
       mat-icon { font-size: 14px; width: 14px; height: 14px; }
     }
     .soc-settled {
       display: flex; align-items: center; gap: 3px;
-      font-size: 13px; font-weight: 700; color: var(--success); margin-top: 2px;
+      font-size: 13px; font-weight: 700; color: var(--success-text); margin-top: 2px;
       mat-icon { font-size: 14px; width: 14px; height: 14px; }
     }
     .soc-clear {
@@ -471,7 +470,7 @@ interface PaymentModeOption {
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0; transition: all var(--t-fast);
       mat-icon { font-size: 16px; }
-      &:hover { background: rgba(239,68,68,0.1); color: var(--danger); }
+      &:hover { background: rgba(239,68,68,0.1); color: var(--danger-text); }
     }
 
     /* Payment mode grid */
@@ -520,22 +519,21 @@ interface PaymentModeOption {
     }
     .opt-tag { font-size: 10px; color: var(--c-text-3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-left: 4px; }
     .status-opt { font-size: 13px; font-weight: 600; }
-    .status-opt.paid    { color: var(--success); }
-    .status-opt.partial { color: var(--warning); }
-    .status-opt.pending { color: var(--info); }
+    .status-opt.paid    { color: var(--success-text); }
+    .status-opt.partial { color: var(--warning-text); }
+    .status-opt.pending { color: var(--info-text); }
 
     /* Submit row */
     .form-submit {
       display: flex; gap: 12px; justify-content: flex-end;
-      padding-top: 20px; border-top: 1px solid var(--c-border);
-      margin-top: 24px;
+      margin-top: 0;
     }
     .spin-icon { animation: spin-slow 1s linear infinite; }
 
     /* ── KPI Grid ──────────────────────────────────────────── */
     .pay-kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px; margin-bottom: 28px;
     }
     .pay-kpi-card {
@@ -562,11 +560,18 @@ interface PaymentModeOption {
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 18px; height: 18px; border-radius: var(--r-full);
       font-size: 10px; font-weight: 700; margin-left: 6px; color: white; padding: 0 4px;
-      &.danger  { background: var(--danger); }
+      &.danger  { background: #b91c1c; }
       &.warning { background: var(--warning); }
-      &.success { background: var(--success); }
+      &.success { background: #047857; }
     }
     .tab-content { padding-top: 20px; }
+    /* A plain label sits above these fields, so Material's own label space is not needed */
+    .details-grid .mat-mdc-form-field { margin-top: 0; }
+    @media (max-width: 480px) {
+      .record-form-card { padding: var(--sp-2); }
+      .pay-entry { padding: 12px; gap: 10px; }
+      .pe-del.pe-del { width: 36px; height: 36px; flex-shrink: 0; }
+    }
 
     /* ── Payment Entries List ─────────────────────────────── */
     .pay-list { display: flex; flex-direction: column; gap: 8px; }
@@ -579,7 +584,6 @@ interface PaymentModeOption {
 
       &:hover {
         box-shadow: var(--shadow-md); border-color: var(--c-border-2);
-        .pe-del { opacity: 1; }
       }
 
       &.overdue { border-left: 3px solid var(--danger); }
@@ -593,30 +597,30 @@ interface PaymentModeOption {
     .pe-info { flex: 1; min-width: 0; }
     .pe-client { font-size: 14px; font-weight: 700; color: var(--c-text); }
     .pe-meta   { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12px; color: var(--c-text-2); margin-top: 3px; }
-    .pe-order  { color: var(--brand); font-weight: 600; text-decoration: none; &:hover { text-decoration: underline; } }
+    .pe-order  { color: var(--brand-text); font-weight: 600; text-decoration: none; &:hover { text-decoration: underline; } }
     .pe-dot    { color: var(--c-text-3); }
     .pe-ref    { font-family: monospace; font-size: 11px; color: var(--c-text-3); }
     .pe-notes  { font-size: 11px; color: var(--c-text-3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
-    .pe-overdue-date { color: var(--danger); font-weight: 600; }
+    .pe-overdue-date { color: var(--danger-text); font-weight: 600; }
 
     .pe-right  { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
-    .pe-amount { font-size: 17px; font-weight: 800; color: var(--c-text); letter-spacing: -0.3px; &.danger { color: var(--danger); } }
+    .pe-amount { font-size: 17px; font-weight: 800; color: var(--c-text); letter-spacing: -0.3px; &.danger { color: var(--danger-text); } }
     .pe-date   { font-size: 11px; color: var(--c-text-3); font-weight: 500; }
 
     .pe-del {
       width: 30px; height: 30px; border-radius: var(--r-md); border: none;
       background: transparent; cursor: pointer; color: var(--c-text-3);
       display: flex; align-items: center; justify-content: center;
-      opacity: 0; transition: all var(--t-fast); flex-shrink: 0;
+      transition: all var(--t-fast); flex-shrink: 0;
       mat-icon { font-size: 17px; }
-      &:hover { background: rgba(239,68,68,0.1); color: var(--danger); }
+      &:hover { background: rgba(239,68,68,0.1); color: var(--danger-text); }
     }
 
     .record-now-btn {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 4px 10px; border-radius: var(--r-full);
       border: 1.5px solid var(--brand); background: var(--brand-alpha);
-      color: var(--brand); font-size: 11px; font-weight: 700;
+      color: var(--brand-text); font-size: 11px; font-weight: 700;
       cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
       transition: all var(--t-fast);
       mat-icon { font-size: 13px; }
@@ -665,7 +669,7 @@ export class PaymentsComponent implements OnInit {
     return map[mode] ?? '';
   }
 
-  constructor(private api: ApiService, private fb: FormBuilder, private toastr: ToastrService) {
+  constructor(private route: ActivatedRoute, private api: ApiService, private fb: FormBuilder, private toastr: ToastrService) {
     this.payForm = this.fb.group({
       orderId:       [null, Validators.required],
       paymentMode:   [null, Validators.required],
@@ -681,6 +685,10 @@ export class PaymentsComponent implements OnInit {
   ngOnInit() {
     this.loadData();
     this.loadAllOrders();
+
+    // "Record Payment" on a booking opens this form with the booking already chosen
+    const orderId = +this.route.snapshot.queryParams['orderId'];
+    if (orderId) this.recordForOrder(orderId);
 
     this.orderSearchCtrl.valueChanges.pipe(debounceTime(200)).subscribe(q => {
       const query = (q || '').toLowerCase().trim();
@@ -735,14 +743,15 @@ export class PaymentsComponent implements OnInit {
     }
   }
 
-  recordForOrder(orderId: number, clientName: string) {
+  recordForOrder(orderId: number) {
     this.showForm.set(true);
-    const order = this.allOrders.find(o => o.id === orderId);
-    if (order) {
-      this.selectedOrder = order;
-      this.payForm.patchValue({ orderId, amount: order.pendingAmount });
-      this.orderSearchCtrl.setValue(`${order.orderNumber} — ${clientName}`, { emitEvent: false });
-    }
+    this.api.getOrder(orderId).subscribe(o => {
+      this.selectedOrder = { ...o, clientName: o.client.name } as unknown as OrderSummary;
+      this.payForm.patchValue({ orderId });
+      // Suggest the balance, unless an amount was typed while the booking loaded
+      if (this.payForm.get('amount')!.pristine && (o.pendingAmount || 0) > 0) this.payForm.patchValue({ amount: o.pendingAmount });
+      this.orderSearchCtrl.setValue(`${o.orderNumber} — ${o.client.name}`, { emitEvent: false });
+    });
     setTimeout(() => document.querySelector('.record-form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
   }
 
@@ -756,6 +765,7 @@ export class PaymentsComponent implements OnInit {
       amount:        +value.amount,
       paymentMode:   value.paymentMode,
       paymentDate:   this.formatDate(value.paymentDate),
+      dueDate:       value.status === 'PENDING' ? this.formatDate(value.paymentDate) : undefined,
       status:        value.status,
       transactionId: value.transactionId || undefined,
       receiptNumber: value.receiptNumber || undefined,

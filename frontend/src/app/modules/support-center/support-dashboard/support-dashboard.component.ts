@@ -15,15 +15,15 @@ import {
   standalone: true,
   imports: [CommonModule, RouterLink, FormsModule, MatIconModule, MatTooltipModule],
   template: `
-    <div class="support-wrap">
+    <div class="page-wrapper">
 
       <!-- Header -->
       <div class="page-header">
         <div class="header-left">
-          <div class="header-icon"><mat-icon>support_agent</mat-icon></div>
+          <div class="header-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316)"><mat-icon>support_agent</mat-icon></div>
           <div>
             <h1 class="page-title">Support Center</h1>
-            <p class="page-sub">Raise and track your support requests</p>
+            <p class="page-subtitle">Raise and track your support requests</p>
           </div>
         </div>
         <a routerLink="new" class="btn-primary">
@@ -75,7 +75,7 @@ import {
 
       <!-- Filters -->
       <div class="filter-bar card">
-        <select class="filter-select" [(ngModel)]="filterStatus" (change)="loadTickets()">
+        <select aria-label="Filter by Status" class="filter-select" [(ngModel)]="filterStatus" (change)="loadTickets()">
           <option value="">All Status</option>
           <option value="NEW">New</option>
           <option value="OPEN">Open</option>
@@ -84,14 +84,14 @@ import {
           <option value="RESOLVED">Resolved</option>
           <option value="CLOSED">Closed</option>
         </select>
-        <select class="filter-select" [(ngModel)]="filterPriority" (change)="loadTickets()">
+        <select aria-label="Filter by Priority" class="filter-select" [(ngModel)]="filterPriority" (change)="loadTickets()">
           <option value="">All Priority</option>
           <option value="LOW">Low</option>
           <option value="MEDIUM">Medium</option>
           <option value="HIGH">High</option>
           <option value="CRITICAL">Critical</option>
         </select>
-        <select class="filter-select" [(ngModel)]="filterCategory" (change)="loadTickets()">
+        <select aria-label="Filter by Categories" class="filter-select" [(ngModel)]="filterCategory" (change)="loadTickets()">
           <option value="">All Categories</option>
           @for (cat of categories; track cat.value) {
             <option [value]="cat.value">{{ cat.label }}</option>
@@ -123,7 +123,7 @@ import {
                   <div class="ticket-subject">{{ ticket.subject }}</div>
                   <div class="ticket-meta">
                     <span class="cat-tag">{{ categoryLabel(ticket.category) }}</span>
-                    <span>{{ ticket.createdAt | date:'dd MMM yyyy' }}</span>
+                    <span>{{ ticket.createdAt | date:'d MMM y' }}</span>
                     @if (ticket.replyCount > 0) {
                       <span><mat-icon style="font-size:13px;vertical-align:middle">chat</mat-icon> {{ ticket.replyCount }}</span>
                     }
@@ -131,11 +131,11 @@ import {
                 </div>
               </div>
               <div class="ticket-badges">
-                <span class="priority-badge" [style.color]="priorityColor(ticket.priority)" [style.background]="priorityColor(ticket.priority) + '18'">
+                <span class="priority-badge tone" [style.--tone]="priorityColor(ticket.priority)">
                   <span class="dot" [style.background]="priorityColor(ticket.priority)"></span>
                   {{ ticket.priority }}
                 </span>
-                <span class="status-badge" [style.color]="statusColor(ticket.status)" [style.background]="statusColor(ticket.status) + '18'">
+                <span class="status-badge tone" [style.--tone]="statusColor(ticket.status)">
                   {{ statusLabel(ticket.status) }}
                 </span>
               </div>
@@ -147,11 +147,11 @@ import {
         <!-- Pagination -->
         @if (totalPages > 1) {
           <div class="pagination">
-            <button class="btn-page" [disabled]="currentPage === 0" (click)="goPage(currentPage - 1)">
+            <button class="btn-page" [disabled]="currentPage === 0" (click)="goPage(currentPage - 1)" aria-label="Previous">
               <mat-icon>chevron_left</mat-icon>
             </button>
             <span class="page-info">{{ currentPage + 1 }} / {{ totalPages }}</span>
-            <button class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="goPage(currentPage + 1)">
+            <button class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="goPage(currentPage + 1)" aria-label="Next">
               <mat-icon>chevron_right</mat-icon>
             </button>
           </div>
@@ -160,26 +160,13 @@ import {
     </div>
   `,
   styles: [`
-    .support-wrap { max-width:960px; margin:0 auto; padding:24px 16px; display:flex; flex-direction:column; gap:20px; }
-    .page-header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    .header-left { display:flex; align-items:center; gap:14px; }
-    .header-icon { width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,#f59e0b,#f97316); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(245,158,11,0.3); mat-icon { color:white; font-size:24px; } }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0; }
-    .page-sub { font-size:13px; color:var(--c-text-3); margin:2px 0 0; }
 
-    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
-    .stat-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:14px; padding:16px; display:flex; align-items:center; gap:12px; }
-    .stat-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { color:white; font-size:22px; } }
-    .stat-num { font-size:24px; font-weight:800; color:var(--c-text); line-height:1; }
-    .stat-label { font-size:12px; color:var(--c-text-3); font-weight:500; margin-top:3px; }
 
     .filter-bar { display:flex; gap:10px; padding:14px 16px; flex-wrap:wrap; }
-    .filter-select { background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:8px; padding:7px 12px; font-size:13px; color:var(--c-text); outline:none; cursor:pointer; &:focus { border-color:var(--brand); } }
 
     .skeleton-list { display:flex; flex-direction:column; gap:10px; }
 
     .empty-state { text-align:center; padding:64px 24px; mat-icon { font-size:56px; width:56px; height:56px; color:var(--c-text-3); } h3 { font-size:18px; font-weight:700; color:var(--c-text); margin:12px 0 6px; } p { color:var(--c-text-3); margin-bottom:20px; } }
-
     .ticket-list { display:flex; flex-direction:column; gap:8px; }
     .ticket-row {
       display:flex; align-items:center; gap:16px; padding:14px 16px;
@@ -188,7 +175,7 @@ import {
       &:hover { transform:translateX(3px); border-color:var(--brand); }
     }
     .ticket-main { flex:1; display:flex; align-items:center; gap:14px; min-width:0; }
-    .ticket-num { font-size:12px; font-weight:700; color:var(--brand); font-family:monospace; white-space:nowrap; }
+    .ticket-num { font-size:12px; font-weight:700; color:var(--brand-text); font-family:monospace; white-space:nowrap; }
     .ticket-info { flex:1; min-width:0; }
     .ticket-subject { font-size:14px; font-weight:600; color:var(--c-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .ticket-meta { display:flex; align-items:center; gap:10px; margin-top:4px; font-size:12px; color:var(--c-text-3); }
@@ -198,13 +185,17 @@ import {
     .dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
     .row-arrow { color:var(--c-text-3); font-size:20px; flex-shrink:0; }
 
-    .pagination { display:flex; align-items:center; justify-content:center; gap:12px; }
-    .btn-page { background:var(--c-surface); border:1px solid var(--c-border); border-radius:8px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--c-text-2); transition:all var(--t-fast); &:hover:not(:disabled) { border-color:var(--brand); color:var(--brand); } &:disabled { opacity:0.4; cursor:not-allowed; } }
+    .btn-page { background:var(--c-surface); border:1px solid var(--c-border); border-radius:8px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--c-text-2); transition:all var(--t-fast); &:hover:not(:disabled) { border-color:var(--brand); color:var(--brand-text); } &:disabled { opacity:0.4; cursor:not-allowed; } }
     .page-info { font-size:13px; color:var(--c-text-2); font-weight:600; }
 
     @media (max-width: 640px) {
-      .stats-grid { grid-template-columns:repeat(2,1fr); }
       .ticket-badges { flex-direction:column; gap:4px; }
+    }
+    @media (max-width:600px) {
+      .ticket-main, .tr-left { flex-direction:column; align-items:flex-start; gap:2px; }
+      .ticket-info { width:100%; flex:none; }
+      .ticket-subject { white-space:normal; }
+      .ticket-meta { flex-wrap:wrap; }
     }
   `]
 })

@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -20,10 +19,10 @@ import {
   standalone: true,
   imports: [
     CommonModule, RouterLink, ReactiveFormsModule,
-    MatIconModule, MatButtonModule, MatSelectModule, MatFormFieldModule, MatInputModule
+    MatIconModule, MatSelectModule, MatFormFieldModule, MatInputModule
   ],
   template: `
-    <div class="page-container">
+    <div class="page-wrapper">
 
       <!-- Header -->
       <div class="page-header">
@@ -31,14 +30,14 @@ import {
           <h1 class="page-title">Assets</h1>
           <p class="page-subtitle">{{ totalElements }} total assets</p>
         </div>
-        <div class="header-actions">
-          <a routerLink="/assets/dashboard" mat-stroked-button>
+        <div class="page-actions">
+          <a class="btn-secondary" routerLink="/assets/dashboard">
             <mat-icon>dashboard</mat-icon> Dashboard
           </a>
-          <a routerLink="/assets/assignments" mat-stroked-button>
+          <a class="btn-secondary" routerLink="/assets/assignments">
             <mat-icon>assignment_ind</mat-icon> Assignments
           </a>
-          <a routerLink="/assets/new" mat-flat-button color="primary">
+          <a class="btn-primary" routerLink="/assets/new">
             <mat-icon>add</mat-icon> Add Asset
           </a>
         </div>
@@ -73,7 +72,7 @@ import {
         </mat-form-field>
 
         @if (categoryCtrl.value || statusCtrl.value) {
-          <button mat-stroked-button (click)="clearFilters()">
+          <button class="btn-secondary" (click)="clearFilters()">
             <mat-icon>clear</mat-icon> Clear
           </button>
         }
@@ -98,7 +97,7 @@ import {
           <mat-icon class="empty-icon">inventory_2</mat-icon>
           <h3>No assets found</h3>
           <p>Add your first asset to start tracking studio equipment.</p>
-          <a routerLink="/assets/new" mat-flat-button color="primary">
+          <a class="btn-primary" routerLink="/assets/new">
             <mat-icon>add</mat-icon> Add Asset
           </a>
         </div>
@@ -131,13 +130,13 @@ import {
                 </div>
               </div>
               <div class="asset-card-footer">
-                <a [routerLink]="['/assets', asset.id]" mat-stroked-button class="btn-sm">
+                <a [routerLink]="['/assets', asset.id]" class="btn-secondary btn-sm">
                   <mat-icon>open_in_new</mat-icon> View
                 </a>
-                <a [routerLink]="['/assets', asset.id, 'edit']" mat-icon-button>
+                <a class="icon-btn" [routerLink]="['/assets', asset.id, 'edit']" aria-label="Edit">
                   <mat-icon>edit</mat-icon>
                 </a>
-                <button mat-icon-button (click)="confirmDelete(asset)" class="delete-btn">
+                <button (click)="confirmDelete(asset)" class="icon-btn delete-btn" aria-label="Delete">
                   <mat-icon>delete_outline</mat-icon>
                 </button>
               </div>
@@ -148,11 +147,11 @@ import {
         <!-- Pagination -->
         @if (totalPages > 1) {
           <div class="pagination-bar">
-            <button mat-stroked-button [disabled]="currentPage === 0" (click)="loadPage(currentPage - 1)">
+            <button class="btn-secondary" [disabled]="currentPage === 0" (click)="loadPage(currentPage - 1)" aria-label="Previous">
               <mat-icon>chevron_left</mat-icon>
             </button>
             <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
-            <button mat-stroked-button [disabled]="currentPage >= totalPages - 1" (click)="loadPage(currentPage + 1)">
+            <button class="btn-secondary" [disabled]="currentPage >= totalPages - 1" (click)="loadPage(currentPage + 1)" aria-label="Next">
               <mat-icon>chevron_right</mat-icon>
             </button>
           </div>
@@ -162,20 +161,15 @@ import {
     </div>
   `,
   styles: [`
-    .page-container { padding:var(--sp-4); max-width:1400px; margin:0 auto; }
-    .page-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:var(--sp-4); flex-wrap:wrap; gap:var(--sp-3); }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0 0 4px; }
-    .page-subtitle { font-size:13px; color:var(--c-text-3); margin:0; }
-    .header-actions { display:flex; gap:var(--sp-2); flex-wrap:wrap; }
 
     .filter-bar { display:flex; gap:var(--sp-2); flex-wrap:wrap; align-items:center; margin-bottom:var(--sp-4); }
     .search-field { flex:1; min-width:220px; max-width:400px; }
-    .filter-field { min-width:160px; }
+    .filter-field { min-width:160px; @media (max-width:600px) { flex:1 1 140px; min-width:0; } }
 
     .asset-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:var(--sp-3); }
     .asset-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); overflow:hidden; display:flex; flex-direction:column; transition:box-shadow var(--t-fast),transform var(--t-fast); &:hover { box-shadow:var(--shadow-md); transform:translateY(-2px); } }
     .asset-card-header { display:flex; justify-content:space-between; align-items:center; padding:12px 14px 0; }
-    .asset-category-badge { font-size:10px; font-weight:700; color:var(--brand); background:var(--brand-alpha); border-radius:var(--r-full); padding:3px 8px; text-transform:uppercase; letter-spacing:0.5px; }
+    .asset-category-badge { font-size:10px; font-weight:700; color:var(--brand-text); background:var(--brand-alpha); border-radius:var(--r-full); padding:3px 8px; text-transform:uppercase; letter-spacing:0.5px; }
     .asset-card-body { padding:10px 14px 12px; flex:1; }
     .asset-code { font-size:11px; font-weight:700; color:var(--c-text-3); letter-spacing:0.5px; margin-bottom:4px; }
     .asset-name { font-size:15px; font-weight:700; color:var(--c-text); margin:0 0 4px; }
@@ -183,22 +177,21 @@ import {
     .asset-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .asset-price { font-size:12px; font-weight:700; color:var(--c-text-2); }
     .asset-card-footer { display:flex; align-items:center; gap:4px; padding:8px 10px; border-top:1px solid var(--c-border); background:var(--c-surface-2); }
-    .btn-sm { font-size:12px; height:30px; padding:0 10px; flex:1; }
-    .delete-btn:hover { color:var(--danger); }
+    .delete-btn:hover { color:var(--danger-text); }
 
     .status-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:var(--r-full); text-transform:uppercase; letter-spacing:0.4px; }
-    .status-available   { background:rgba(16,185,129,0.12); color:#10b981; }
-    .status-assigned    { background:rgba(59,130,246,0.12); color:#3b82f6; }
-    .status-under-repair{ background:rgba(245,158,11,0.12); color:#f59e0b; }
-    .status-lost        { background:rgba(239,68,68,0.12);  color:#ef4444; }
-    .status-damaged     { background:rgba(239,68,68,0.12);  color:#ef4444; }
-    .status-retired     { background:rgba(100,116,139,0.12);color:#64748b; }
+    .status-available   { background:rgba(16,185,129,0.12); color:var(--success-text); }
+    .status-assigned    { background:rgba(59,130,246,0.12); color:var(--info-text); }
+    .status-under-repair{ background:rgba(245,158,11,0.12); color:var(--warning-text); }
+    .status-lost        { background:rgba(239,68,68,0.12);  color:var(--danger-text); }
+    .status-damaged     { background:rgba(239,68,68,0.12);  color:var(--danger-text); }
+    .status-retired     { background:rgba(100,116,139,0.12);color:var(--c-text-2); }
 
     .condition-badge { font-size:10px; font-weight:600; padding:2px 7px; border-radius:var(--r-full); }
-    .condition-excellent{ background:rgba(16,185,129,0.1); color:#10b981; }
-    .condition-good     { background:rgba(59,130,246,0.1); color:#3b82f6; }
-    .condition-average  { background:rgba(245,158,11,0.1); color:#f59e0b; }
-    .condition-poor     { background:rgba(239,68,68,0.1);  color:#ef4444; }
+    .condition-excellent{ background:rgba(16,185,129,0.1); color:var(--success-text); }
+    .condition-good     { background:rgba(59,130,246,0.1); color:var(--info-text); }
+    .condition-average  { background:rgba(245,158,11,0.1); color:var(--warning-text); }
+    .condition-poor     { background:rgba(239,68,68,0.1);  color:var(--danger-text); }
 
     .empty-state { text-align:center; padding:80px var(--sp-4); .empty-icon { font-size:64px; width:64px; height:64px; color:var(--c-text-3); margin-bottom:var(--sp-3); } h3 { font-size:18px; font-weight:700; color:var(--c-text); margin:0 0 8px; } p { font-size:13px; color:var(--c-text-3); margin:0 0 var(--sp-4); } }
     .pagination-bar { display:flex; align-items:center; justify-content:center; gap:var(--sp-3); margin-top:var(--sp-4); }

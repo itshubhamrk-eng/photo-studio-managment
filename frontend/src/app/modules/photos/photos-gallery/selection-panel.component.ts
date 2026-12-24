@@ -70,13 +70,13 @@ import { SelectedPhoto, SelectionSession } from '../../../shared/models/photo-se
             <div class="sp-share-fields">
               <label class="sp-label">Link</label>
               <div class="sp-copy-row">
-                <input class="sp-input mono" readonly [value]="link" (click)="$any($event.target).select()">
-                <button class="btn-secondary" (click)="copy(link, 'Link copied')"><mat-icon>content_copy</mat-icon></button>
+                <input class="sp-input mono" aria-label="Selection link" readonly [value]="link" (click)="$any($event.target).select()">
+                <button class="btn-secondary" (click)="copy(link, 'Link copied')" aria-label="Copy"><mat-icon>content_copy</mat-icon></button>
               </div>
               <label class="sp-label">Access code</label>
               <div class="sp-copy-row">
                 <div class="sp-pin" aria-label="Access code">{{ session.pin }}</div>
-                <button class="btn-secondary" (click)="copy(session.pin, 'Code copied')"><mat-icon>content_copy</mat-icon></button>
+                <button class="btn-secondary" (click)="copy(session.pin, 'Code copied')" aria-label="Copy"><mat-icon>content_copy</mat-icon></button>
               </div>
             </div>
             @if (qr) { <img class="sp-qr" [src]="qr" alt="QR code for the selection link"> }
@@ -167,7 +167,7 @@ import { SelectedPhoto, SelectionSession } from '../../../shared/models/photo-se
     .sp-input:focus { outline: none; border-color: var(--brand); }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
     .sp-copy-row { display: flex; gap: 8px; align-items: stretch; }
-    .sp-pin { flex: 1; font-size: 26px; font-weight: 700; letter-spacing: .3em; font-variant-numeric: tabular-nums; padding: 6px 12px; border-radius: 10px; background: var(--brand-alpha); color: var(--brand); text-align: center; }
+    .sp-pin { flex: 1; font-size: 26px; font-weight: 700; letter-spacing: .3em; font-variant-numeric: tabular-nums; padding: 6px 12px; border-radius: 10px; background: var(--brand-alpha); color: var(--brand-text); text-align: center; }
     .sp-share { display: flex; gap: 16px; align-items: flex-start; }
     .sp-share-fields { flex: 1; min-width: 0; }
     .sp-qr { width: 132px; height: 132px; border-radius: 10px; background: #fff; padding: 6px; flex: none; margin-top: 10px; }
@@ -180,9 +180,9 @@ import { SelectedPhoto, SelectionSession } from '../../../shared/models/photo-se
     .sp-count { margin-left: auto; font-size: 13px; color: var(--c-text-2); font-variant-numeric: tabular-nums; }
     .sp-count b { color: var(--c-text); font-size: 16px; }
     .sp-warn { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(245,158,11,.12); font-size: 13px; }
-    .sp-warn mat-icon { font-size: 18px; width: 18px; height: 18px; color: #d97706; flex: none; }
+    .sp-warn mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--warning-text); flex: none; }
     .sp-steps { display: grid; gap: 10px; margin-bottom: 8px; font-size: 13px; color: var(--c-text-2); }
-    .sp-steps span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand-alpha); color: var(--brand); font-weight: 700; font-size: 12px; margin-right: 6px; }
+    .sp-steps span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand-alpha); color: var(--brand-text); font-weight: 700; font-size: 12px; margin-right: 6px; }
     .sp-sel-head { display: flex; align-items: center; justify-content: space-between; }
     .sp-sel-head h4 { margin: 0; }
     .sp-icon-btn { border: 0; background: transparent; color: var(--c-text-2); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex: none; }

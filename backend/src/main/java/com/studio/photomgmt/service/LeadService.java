@@ -1,5 +1,6 @@
 package com.studio.photomgmt.service;
 
+import com.studio.photomgmt.exception.BusinessException;
 import com.studio.photomgmt.dto.LeadDto;
 import com.studio.photomgmt.entity.*;
 import com.studio.photomgmt.exception.ResourceNotFoundException;
@@ -31,6 +32,7 @@ public class LeadService {
     private final UserRepository           userRepository;
     private final ClientRepository         clientRepository;
     private final OrderRepository          orderRepository;
+    private final OrderNumberGenerator     orderNumbers;
     private final WorkflowStatusRepository workflowStatusRepository;
     private final NotificationRepository   notificationRepository;
     private final TenantContext            tenant;
@@ -149,6 +151,7 @@ public class LeadService {
         Lead lead = findAndVerify(id);
         if (request.getAssignedToId() != null) {
             User assignee = userRepository.findById(request.getAssignedToId())
+                .filter(u -> lead.getStudio().getId().equals(u.getStudioId()))
                 .orElseThrow(() -> new ResourceNotFoundException("User", request.getAssignedToId()));
             lead.setAssignedTo(assignee);
             lead.setAssignedAt(LocalDateTime.now());
@@ -178,11 +181,14 @@ public class LeadService {
 
     public LeadDto.ConvertResponse convertToBooking(Long id) {
         Lead lead = findAndVerify(id);
+        if (lead.getStatus() == Lead.LeadStatus.CONVERTED) {
+            throw new BusinessException("This lead is already converted to a booking");
+        }
         Long studioId = lead.getStudio().getId();
         Studio studio = lead.getStudio();
 
         // Find or create client
-        Client client = clientRepository.findByMobile(lead.getMobile())
+        Client client = clientRepository.findFirstByStudioIdAndMobile(studioId, lead.getMobile())
             .orElseGet(() -> {
                 Client c = Client.builder()
                     .studio(studio)
@@ -194,15 +200,14 @@ public class LeadService {
                 return clientRepository.save(c);
             });
 
-        // Map Lead.EventType -†’ Order.EventType
+        // Map Lead.EventType to Order.EventType
         Order.EventType orderEventType = null;
         if (lead.getEventType() != null) {
             try { orderEventType = Order.EventType.valueOf(lead.getEventType().name()); }
             catch (IllegalArgumentException ignored) {}
         }
 
-        String orderNumber = "ORD-" + Year.now().getValue() + "-"
-            + String.format("%04d", orderRepository.count() + 1);
+        String orderNumber = orderNumbers.next();
 
         Order order = Order.builder()
             .orderNumber(orderNumber)
@@ -215,7 +220,7 @@ public class LeadService {
             .advanceAmount(BigDecimal.ZERO)
             .pendingAmount(lead.getBudget() != null ? lead.getBudget() : BigDecimal.ZERO)
             .status(Order.OrderStatus.INQUIRY)
-            .notes("Converted from lead #" + lead.getId() + " - " + lead.getMessage())
+            .notes("Converted from lead #" + lead.getId() + (lead.getMessage() != null ? " - " + lead.getMessage() : ""))
             .createdBy(tenant.currentUsername())
             .build();
 

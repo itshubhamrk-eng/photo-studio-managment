@@ -28,6 +28,7 @@ public class PaymentDto {
 
     @Data
     public static class UpdateRequest {
+        @Positive
         private BigDecimal amount;
         private LocalDate paymentDate;
         private LocalDate dueDate;

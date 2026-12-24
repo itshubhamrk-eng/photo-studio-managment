@@ -18,6 +18,9 @@ public class EmailService {
     @Value("${spring.mail.username:noreply@studio.com}")
     private String fromEmail;
 
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
+
     @Async
     public void sendPasswordResetEmail(String to, String name, String token) {
         try {
@@ -30,15 +33,16 @@ public class EmailService {
 
                 We received a request to reset your password.
 
-                Your password reset token: %s
+                Open this link to choose a new password:
+                %s
 
-                This token expires in 1 hour.
+                This link expires in 1 hour.
 
                 If you did not request this, please ignore this email.
 
                 Regards,
                 Photography Studio Team
-                """, name, token));
+                """, name, frontendUrl + "/auth/reset-password?token=" + token));
             mailSender.send(message);
         } catch (Exception e) {
             log.error("Failed to send password reset email to {}: {}", to, e.getMessage());

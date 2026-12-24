@@ -16,15 +16,15 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, MatTooltipModule],
   template: `
-    <div class="admin-support-wrap">
+    <div class="page-wrapper">
 
       <!-- Header -->
       <div class="page-header">
         <div class="header-left">
-          <div class="header-icon"><mat-icon>support_agent</mat-icon></div>
+          <div class="header-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316)"><mat-icon>support_agent</mat-icon></div>
           <div>
             <h1 class="page-title">Support Tickets</h1>
-            <p class="page-sub">Manage and respond to studio support requests</p>
+            <p class="page-subtitle">Manage and respond to studio support requests</p>
           </div>
         </div>
       </div>
@@ -60,7 +60,7 @@ import {
         <!-- Left: Ticket List -->
         <div class="list-panel">
           <div class="filter-bar card">
-            <select class="filter-select" [(ngModel)]="filterStatus" (change)="loadTickets()">
+            <select aria-label="Filter by Status" class="filter-select" [(ngModel)]="filterStatus" (change)="loadTickets()">
               <option value="">All Status</option>
               <option value="NEW">New</option>
               <option value="OPEN">Open</option>
@@ -70,14 +70,14 @@ import {
               <option value="CLOSED">Closed</option>
               <option value="REOPENED">Reopened</option>
             </select>
-            <select class="filter-select" [(ngModel)]="filterPriority" (change)="loadTickets()">
+            <select aria-label="Filter by Priority" class="filter-select" [(ngModel)]="filterPriority" (change)="loadTickets()">
               <option value="">All Priority</option>
               <option value="LOW">Low</option>
               <option value="MEDIUM">Medium</option>
               <option value="HIGH">High</option>
               <option value="CRITICAL">Critical</option>
             </select>
-            <select class="filter-select" [(ngModel)]="filterCategory" (change)="loadTickets()">
+            <select aria-label="Filter by Categories" class="filter-select" [(ngModel)]="filterCategory" (change)="loadTickets()">
               <option value="">All Categories</option>
               @for (cat of categories; track cat.value) {
                 <option [value]="cat.value">{{ cat.label }}</option>
@@ -99,14 +99,14 @@ import {
           } @else {
             <div class="ticket-list">
               @for (ticket of tickets; track ticket.id) {
-                <div class="ticket-row card" [class.selected-row]="selected?.id === ticket.id" (click)="openTicket(ticket)">
+                <div class="ticket-row card" role="button" tabindex="0" [class.selected-row]="selected?.id === ticket.id" (keydown.enter)="openTicket(ticket)" (click)="openTicket(ticket)">
                   <div class="tr-left">
                     <div class="ticket-num">{{ ticket.ticketNumber }}</div>
                     <div class="ticket-info">
                       <div class="ticket-subject">{{ ticket.subject }}</div>
                       <div class="ticket-meta">
                         <span class="studio-tag">{{ ticket.studioName }}</span>
-                        <span>{{ ticket.createdAt | date:'dd MMM' }}</span>
+                        <span>{{ ticket.createdAt | date:'d MMM' }}</span>
                         @if (ticket.replyCount > 0) {
                           <span><mat-icon style="font-size:12px;vertical-align:middle">chat</mat-icon> {{ ticket.replyCount }}</span>
                         }
@@ -116,7 +116,7 @@ import {
                   <div class="tr-right">
                     <span class="priority-dot" [style.background]="priorityColor(ticket.priority)"
                       [matTooltip]="ticket.priority"></span>
-                    <span class="status-badge-sm" [style.color]="statusColor(ticket.status)" [style.background]="statusColor(ticket.status) + '18'">
+                    <span class="status-badge-sm tone" [style.--tone]="statusColor(ticket.status)">
                       {{ statusLabel(ticket.status) }}
                     </span>
                   </div>
@@ -125,11 +125,11 @@ import {
             </div>
             @if (totalPages > 1) {
               <div class="pagination">
-                <button class="btn-page" [disabled]="currentPage === 0" (click)="goPage(currentPage - 1)">
+                <button class="btn-page" [disabled]="currentPage === 0" (click)="goPage(currentPage - 1)" aria-label="Previous">
                   <mat-icon>chevron_left</mat-icon>
                 </button>
                 <span class="page-info">{{ currentPage + 1 }} / {{ totalPages }}</span>
-                <button class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="goPage(currentPage + 1)">
+                <button class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="goPage(currentPage + 1)" aria-label="Next">
                   <mat-icon>chevron_right</mat-icon>
                 </button>
               </div>
@@ -143,17 +143,17 @@ import {
             <div class="dp-header">
               <div class="dp-title-row">
                 <span class="ticket-num-sm">{{ selected.ticketNumber }}</span>
-                <button class="close-panel-btn" (click)="selected = null">
+                <button class="close-panel-btn" (click)="selected = null" aria-label="Close">
                   <mat-icon>close</mat-icon>
                 </button>
               </div>
               <h3 class="dp-subject">{{ selected.subject }}</h3>
               <div class="dp-badges">
-                <span class="priority-badge" [style.color]="priorityColor(selected.priority)" [style.background]="priorityColor(selected.priority) + '18'">
+                <span class="priority-badge tone" [style.--tone]="priorityColor(selected.priority)">
                   <span class="dot" [style.background]="priorityColor(selected.priority)"></span>
                   {{ selected.priority }}
                 </span>
-                <span class="status-badge-lg" [style.color]="statusColor(selected.status)" [style.background]="statusColor(selected.status) + '18'">
+                <span class="status-badge-lg tone" [style.--tone]="statusColor(selected.status)">
                   {{ statusLabel(selected.status) }}
                 </span>
               </div>
@@ -163,9 +163,9 @@ import {
               <div class="meta-item"><span class="meta-lbl">Studio</span><span class="meta-val">{{ selected.studioName }}</span></div>
               <div class="meta-item"><span class="meta-lbl">Category</span><span class="meta-val">{{ categoryLabel(selected.category) }}</span></div>
               <div class="meta-item"><span class="meta-lbl">Raised By</span><span class="meta-val">{{ selected.createdByName }}</span></div>
-              <div class="meta-item"><span class="meta-lbl">Created</span><span class="meta-val">{{ selected.createdAt | date:'dd MMM yyyy, HH:mm' }}</span></div>
+              <div class="meta-item"><span class="meta-lbl">Created</span><span class="meta-val">{{ selected.createdAt | date:'d MMM y, h:mm a' }}</span></div>
               @if (selected.firstResponseAt) {
-                <div class="meta-item"><span class="meta-lbl">First Response</span><span class="meta-val">{{ selected.firstResponseAt | date:'dd MMM, HH:mm' }}</span></div>
+                <div class="meta-item"><span class="meta-lbl">First Response</span><span class="meta-val">{{ selected.firstResponseAt | date:'d MMM, h:mm a' }}</span></div>
               }
             </div>
 
@@ -177,8 +177,8 @@ import {
             <!-- Admin Actions -->
             <div class="admin-actions">
               <div class="action-row">
-                <label class="action-label">Status</label>
-                <select class="action-select" [(ngModel)]="newStatus">
+                <label class="action-label" for="support-center-status">Status</label>
+                <select id="support-center-status" class="action-select" [(ngModel)]="newStatus">
                   <option value="NEW">New</option>
                   <option value="OPEN">Open</option>
                   <option value="IN_PROGRESS">In Progress</option>
@@ -211,7 +211,7 @@ import {
                         <span class="msg-author">{{ reply.repliedByName }}</span>
                         @if (reply.systemAdmin) { <span class="admin-tag">Support</span> }
                         @if (reply.internal) { <span class="internal-tag">Internal</span> }
-                        <span class="msg-time">{{ reply.createdAt | date:'dd MMM, HH:mm' }}</span>
+                        <span class="msg-time">{{ reply.createdAt | date:'d MMM, h:mm a' }}</span>
                       </div>
                       @if (reply.message && reply.message !== '📎 Attachment') {
                         <div class="msg-txt" [class.admin-txt]="reply.systemAdmin" [class.internal-txt]="reply.internal">{{ reply.message }}</div>
@@ -242,7 +242,7 @@ import {
               </div>
 
               <div class="reply-area">
-                <textarea class="reply-input" [formControl]="replyCtrl" rows="3"
+                <textarea aria-label="Your reply" class="reply-input" [formControl]="replyCtrl" rows="3"
                   placeholder="Type your reply..." (keydown.control.enter)="sendReply()"></textarea>
                 @if (stagedFiles.length) {
                   <div class="staged-row">
@@ -250,7 +250,7 @@ import {
                       <div class="staged-chip">
                         <mat-icon>{{ f.type.startsWith('image/') ? 'image' : f.type.startsWith('video/') ? 'videocam' : 'attach_file' }}</mat-icon>
                         <span>{{ f.name }}</span>
-                        <button (click)="removeFile(i)"><mat-icon>close</mat-icon></button>
+                        <button (click)="removeFile(i)" aria-label="Close"><mat-icon>close</mat-icon></button>
                       </div>
                     }
                   </div>
@@ -261,7 +261,7 @@ import {
                     <span>Internal note</span>
                   </label>
                   <div class="reply-actions">
-                    <button class="attach-btn-sm" (click)="adminFileInput.click()" type="button" matTooltip="Attach photo/video">
+                    <button class="attach-btn-sm" (click)="adminFileInput.click()" type="button" matTooltip="Attach photo/video" aria-label="Attach photo/video">
                       <mat-icon>attach_file</mat-icon>
                     </button>
                     <input #adminFileInput type="file" multiple accept="image/*,video/*,.pdf"
@@ -281,30 +281,18 @@ import {
     </div>
   `,
   styles: [`
-    .admin-support-wrap { padding:24px; display:flex; flex-direction:column; gap:20px; }
-    .page-header { display:flex; align-items:center; justify-content:space-between; }
-    .header-left { display:flex; align-items:center; gap:14px; }
-    .header-icon { width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,#f59e0b,#f97316); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(245,158,11,0.3); mat-icon { color:white; font-size:24px; } }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0; }
-    .page-sub { font-size:13px; color:var(--c-text-3); margin:2px 0 0; }
 
-    .stats-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
-    .stat-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:14px; padding:14px 16px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all var(--t-fast); &:hover { border-color:var(--brand); transform:translateY(-2px); } &.active-filter { border-color:var(--brand); background:rgba(99,102,241,0.06); } }
-    .stat-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { color:white; font-size:20px; } }
-    .stat-num { font-size:22px; font-weight:800; color:var(--c-text); line-height:1; }
-    .stat-label { font-size:11px; color:var(--c-text-3); font-weight:500; margin-top:2px; }
 
-    .content-grid { display:grid; grid-template-columns:1fr; gap:16px; transition:grid-template-columns var(--t-base); &.panel-open { grid-template-columns:45% 1fr; } }
+    .content-grid { display:grid; grid-template-columns:1fr; gap:16px; transition:grid-template-columns var(--t-base); &.panel-open { grid-template-columns:45% 1fr; } @media (max-width:900px) { &.panel-open { grid-template-columns:1fr; .detail-panel { order:-1; } } } }
 
     .list-panel { display:flex; flex-direction:column; gap:10px; min-width:0; }
     .filter-bar { display:flex; gap:8px; padding:12px 14px; flex-wrap:wrap; }
-    .filter-select { background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:8px; padding:6px 10px; font-size:12px; color:var(--c-text); outline:none; flex:1; min-width:90px; &:focus { border-color:var(--brand); } }
     .skeleton-list { display:flex; flex-direction:column; gap:8px; }
     .empty-state { text-align:center; padding:40px; color:var(--c-text-3); mat-icon { font-size:40px; display:block; } p { margin:8px 0 0; } }
     .ticket-list { display:flex; flex-direction:column; gap:6px; }
     .ticket-row { display:flex; align-items:center; justify-content:space-between; padding:11px 13px; cursor:pointer; border-radius:10px; transition:all var(--t-fast); gap:8px; &:hover { border-color:var(--brand); } &.selected-row { border-color:var(--brand); background:rgba(99,102,241,0.05); } }
     .tr-left { display:flex; align-items:center; gap:10px; flex:1; min-width:0; }
-    .ticket-num { font-size:11px; font-weight:700; color:var(--brand); font-family:monospace; white-space:nowrap; }
+    .ticket-num { font-size:11px; font-weight:700; color:var(--brand-text); font-family:monospace; white-space:nowrap; }
     .ticket-info { flex:1; min-width:0; }
     .ticket-subject { font-size:13px; font-weight:600; color:var(--c-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .ticket-meta { display:flex; align-items:center; gap:8px; margin-top:3px; font-size:11px; color:var(--c-text-3); }
@@ -312,14 +300,13 @@ import {
     .tr-right { display:flex; align-items:center; gap:6px; flex-shrink:0; }
     .priority-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
     .status-badge-sm { font-size:10px; font-weight:700; padding:3px 8px; border-radius:var(--r-full); white-space:nowrap; }
-    .pagination { display:flex; align-items:center; justify-content:center; gap:10px; padding:8px 0; }
-    .btn-page { background:var(--c-surface); border:1px solid var(--c-border); border-radius:7px; width:32px; height:32px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--c-text-2); transition:all var(--t-fast); &:hover:not(:disabled) { border-color:var(--brand); color:var(--brand); } &:disabled { opacity:0.4; cursor:not-allowed; } }
+    .btn-page { background:var(--c-surface); border:1px solid var(--c-border); border-radius:7px; width:32px; height:32px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--c-text-2); transition:all var(--t-fast); &:hover:not(:disabled) { border-color:var(--brand); color:var(--brand-text); } &:disabled { opacity:0.4; cursor:not-allowed; } }
     .page-info { font-size:12px; color:var(--c-text-2); font-weight:600; }
 
     .detail-panel { padding:20px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; max-height:calc(100vh - 200px); position:sticky; top:20px; }
     .dp-header { display:flex; flex-direction:column; gap:8px; }
     .dp-title-row { display:flex; align-items:center; justify-content:space-between; }
-    .ticket-num-sm { font-size:12px; font-weight:700; color:var(--brand); font-family:monospace; }
+    .ticket-num-sm { font-size:12px; font-weight:700; color:var(--brand-text); font-family:monospace; }
     .close-panel-btn { background:transparent; border:none; cursor:pointer; color:var(--c-text-3); width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:6px; &:hover { background:var(--c-surface-2); } }
     .dp-subject { font-size:16px; font-weight:800; color:var(--c-text); margin:0; }
     .dp-badges { display:flex; gap:8px; flex-wrap:wrap; }
@@ -339,8 +326,8 @@ import {
     .action-select { flex:1; background:var(--c-surface); border:1px solid var(--c-border); border-radius:7px; padding:6px 10px; font-size:12px; color:var(--c-text); outline:none; &:focus { border-color:var(--brand); } }
 
     .conv-section { display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--c-border); padding-top:12px; }
-    .conv-label { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--c-text); mat-icon { font-size:16px; color:var(--brand); } }
-    .reply-count-sm { background:var(--brand-alpha); color:var(--brand); font-size:11px; padding:2px 7px; border-radius:var(--r-full); font-weight:700; }
+    .conv-label { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--c-text); mat-icon { font-size:16px; color:var(--brand-text); } }
+    .reply-count-sm { background:var(--brand-alpha); color:var(--brand-text); font-size:11px; padding:2px 7px; border-radius:var(--r-full); font-weight:700; }
     .chat-area { display:flex; flex-direction:column; gap:10px; max-height:280px; overflow-y:auto; }
     .no-replies-sm { text-align:center; font-size:12px; color:var(--c-text-3); padding:12px; }
     .msg-wrap { display:flex; align-items:flex-start; gap:8px; }
@@ -355,7 +342,7 @@ import {
     .hdr-mine { flex-direction:row-reverse; }
     .msg-author { font-size:11px; font-weight:700; color:var(--c-text); }
     .admin-tag { font-size:9px; font-weight:700; background:var(--grad-brand); color:white; padding:1px 5px; border-radius:var(--r-full); }
-    .internal-tag { font-size:9px; font-weight:700; background:rgba(168,85,247,0.15); color:#a855f7; padding:1px 5px; border-radius:var(--r-full); }
+    .internal-tag { font-size:9px; font-weight:700; background:rgba(168,85,247,0.15); color:var(--brand-text); padding:1px 5px; border-radius:var(--r-full); }
     .msg-time { font-size:10px; color:var(--c-text-3); }
     .msg-txt { border:1px solid var(--c-border); border-radius:8px; padding:8px 10px; font-size:12px; color:var(--c-text); line-height:1.5; white-space:pre-wrap; }
     .bbl-mine   .msg-txt { background:rgba(99,102,241,0.08); border-color:rgba(99,102,241,0.2); border-radius:8px 2px 8px 8px; }
@@ -366,23 +353,25 @@ import {
     .reply-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .reply-actions { display:flex; align-items:center; gap:6px; }
     .internal-toggle { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--c-text-2); cursor:pointer; input { accent-color:var(--brand); } }
-    .attach-btn-sm { background:var(--c-surface); border:1px solid var(--c-border); border-radius:6px; width:30px; height:30px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--c-text-2); &:hover { border-color:var(--brand); color:var(--brand); } mat-icon { font-size:16px; } }
+    .attach-btn-sm { background:var(--c-surface); border:1px solid var(--c-border); border-radius:6px; width:30px; height:30px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--c-text-2); &:hover { border-color:var(--brand); color:var(--brand-text); } mat-icon { font-size:16px; } }
     .btn-xs { padding:6px 12px; font-size:12px; }
 
     .staged-row { display:flex; gap:5px; flex-wrap:wrap; padding:4px 0; }
-    .staged-chip { display:flex; align-items:center; gap:4px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:6px; padding:3px 7px; font-size:11px; color:var(--c-text-2); mat-icon { font-size:13px; color:var(--brand); } button { background:none; border:none; cursor:pointer; padding:0; display:flex; color:var(--c-text-3); &:hover { color:var(--danger); } mat-icon { font-size:13px; } } }
+    .staged-chip { display:flex; align-items:center; gap:4px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:6px; padding:3px 7px; font-size:11px; color:var(--c-text-2); mat-icon { font-size:13px; color:var(--brand-text); } button { background:none; border:none; cursor:pointer; padding:0; display:flex; color:var(--c-text-3); &:hover { color:var(--danger-text); } mat-icon { font-size:13px; } } }
 
     .attach-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:5px; }
     .att-thumb { img { width:100px; height:75px; object-fit:cover; border-radius:6px; border:1px solid var(--c-border); transition:opacity var(--t-fast); &:hover { opacity:0.85; } } }
     .att-video { max-width:220px; border-radius:6px; border:1px solid var(--c-border); }
-    .att-file { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:6px; font-size:11px; color:var(--c-text-2); text-decoration:none; &:hover { color:var(--brand); } mat-icon { font-size:14px; } }
+    .att-file { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:6px; font-size:11px; color:var(--c-text-2); text-decoration:none; &:hover { color:var(--brand-text); } mat-icon { font-size:14px; } }
 
     @media (max-width: 1200px) {
-      .stats-grid { grid-template-columns:repeat(3,1fr); }
       .content-grid.panel-open { grid-template-columns:1fr; }
     }
-    @media (max-width: 700px) {
-      .stats-grid { grid-template-columns:repeat(2,1fr); }
+    @media (max-width:600px) {
+      .ticket-main, .tr-left { flex-direction:column; align-items:flex-start; gap:2px; }
+      .ticket-info { width:100%; flex:none; }
+      .ticket-subject { white-space:normal; }
+      .ticket-meta { flex-wrap:wrap; }
     }
   `]
 })

@@ -68,13 +68,13 @@ interface BottomNavItem {
     }
 
     .bn-label {
-      font-size: 10px; font-weight: 500; line-height: 1;
+      font-size: 11px; font-weight: 500; line-height: 1.1;
       transition: color var(--t-fast), font-weight var(--t-fast);
       &.active-label { font-weight: 700; }
     }
 
     .bn-item.active {
-      color: var(--brand);
+      color: var(--brand-text);
       .bn-icon mat-icon { transform: scale(1.1); }
     }
   `]
@@ -86,13 +86,14 @@ export class BottomNavComponent {
   get navItems(): BottomNavItem[] {
     if (this.auth.isSystemAdmin()) return this.systemAdminNav;
     if (this.auth.isStudioAdmin()) return this.studioAdminNav;
+    if (!this.auth.studioId) return this.employeeNav.filter(i => ['/dashboard', '/settings'].includes(i.route));
     return this.employeeNav;
   }
 
   private readonly systemAdminNav: BottomNavItem[] = [
     { icon: 'dashboard',        label: 'Dashboard', route: '/system-admin/dashboard' },
     { icon: 'business',         label: 'Studios',   route: '/system-admin/studios' },
-    { icon: 'card_membership',  label: 'Subs',      route: '/system-admin/subscriptions' },
+    { icon: 'card_membership',  label: 'Plans',     route: '/system-admin/subscriptions' },
     { icon: 'support_agent',    label: 'Support',   route: '/system-admin/support' },
     { icon: 'settings',         label: 'Settings',  route: '/settings' },
   ];
@@ -102,7 +103,7 @@ export class BottomNavComponent {
     { icon: 'assignment',     label: 'Bookings', route: '/orders' },
     { icon: 'photo_library',  label: 'Gallery',  route: '/photos' },
     { icon: 'calendar_month', label: 'Calendar', route: '/calendar' },
-    { icon: 'more_horiz',     label: 'More',     route: '/settings' },
+    { icon: 'settings',       label: 'Settings', route: '/settings' },
   ];
 
   private readonly employeeNav: BottomNavItem[] = [

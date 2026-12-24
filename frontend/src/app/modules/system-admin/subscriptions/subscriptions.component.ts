@@ -11,11 +11,12 @@ import {
   StudioSubscription,
   SubscriptionPlan
 } from '../../../shared/models/subscription.models';
+import { FieldErrorComponent } from '../../../shared/components/field-error/field-error.component';
 
 @Component({
   selector: 'app-subscriptions',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterLink, MatIconModule, ReactiveFormsModule],
+  imports: [FieldErrorComponent, CommonModule, DatePipe, RouterLink, MatIconModule, ReactiveFormsModule],
   template: `
     <div class="page-wrapper">
 
@@ -31,25 +32,25 @@ import {
 
       <!-- Stats row -->
       <div class="grid-4 stagger-children animate-fade-up" style="margin-bottom:var(--sp-4)">
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#10b981,#059669)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#047857,#065f46)">
           <div class="kpi-top"><div class="kpi-icon"><mat-icon>check_circle</mat-icon></div></div>
           <div class="kpi-num">{{ stats?.activeSubscriptions ?? '—' }}</div>
           <div class="kpi-label">Active Subscriptions</div>
           <div class="kpi-decor"></div>
         </div>
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#6366f1,#8b5cf6)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#4f46e5,#7c3aed)">
           <div class="kpi-top"><div class="kpi-icon"><mat-icon>science</mat-icon></div></div>
           <div class="kpi-num">{{ stats?.trialSubscriptions ?? '—' }}</div>
           <div class="kpi-label">Trial Studios</div>
           <div class="kpi-decor"></div>
         </div>
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#f59e0b,#f97316)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#b45309,#c2410c)">
           <div class="kpi-top"><div class="kpi-icon"><mat-icon>schedule</mat-icon></div></div>
           <div class="kpi-num">{{ stats?.expiringSoon?.length ?? '—' }}</div>
           <div class="kpi-label">Expiring (30d)</div>
           <div class="kpi-decor"></div>
         </div>
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#3b82f6,#6366f1)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#2563eb,#4f46e5)">
           <div class="kpi-top"><div class="kpi-icon"><mat-icon>currency_rupee</mat-icon></div></div>
           <div class="kpi-num">₹{{ (stats?.monthlyRevenue | number:'1.0-0') ?? '—' }}</div>
           <div class="kpi-label">Revenue (MTD)</div>
@@ -101,7 +102,7 @@ import {
                   <button class="btn-ghost btn-sm" (click)="editPlan(p)">
                     <mat-icon>edit</mat-icon> Edit
                   </button>
-                  <button class="btn-ghost btn-sm danger-btn" (click)="confirmDeletePlan(p)">
+                  <button class="btn-ghost btn-sm danger-btn" (click)="confirmDeletePlan(p)" aria-label="Delete">
                     <mat-icon>delete</mat-icon>
                   </button>
                 </div>
@@ -138,12 +139,12 @@ import {
                     <td>
                       <span class="badge" [class]="'status-' + sub.status.toLowerCase()">{{ sub.status }}</span>
                     </td>
-                    <td>{{ sub.endDate | date:'mediumDate' }}</td>
+                    <td>{{ sub.endDate | date:'d MMM y' }}</td>
                     <td [class.text-danger]="sub.daysRemaining <= 7">{{ sub.daysRemaining }}d</td>
                     <td>₹{{ sub.amount | number }}</td>
                     <td>
-                      <button class="icon-btn" title="Extend" (click)="openExtend(sub)"><mat-icon>more_time</mat-icon></button>
-                      <button class="icon-btn danger-btn" title="Suspend" (click)="suspend(sub)"><mat-icon>pause_circle</mat-icon></button>
+                      <button class="icon-btn" title="Extend" (click)="openExtend(sub)" aria-label="Extend"><mat-icon>more_time</mat-icon></button>
+                      <button class="icon-btn danger-btn" title="Suspend" (click)="suspend(sub)" aria-label="Suspend"><mat-icon>pause_circle</mat-icon></button>
                     </td>
                   </tr>
                 }
@@ -172,7 +173,7 @@ import {
                   <tr>
                     <td><strong>{{ sub.studioName }}</strong></td>
                     <td>{{ sub.plan.planName }}</td>
-                    <td>{{ sub.endDate | date:'mediumDate' }}</td>
+                    <td>{{ sub.endDate | date:'d MMM y' }}</td>
                     <td [class.text-danger]="sub.daysRemaining <= 7" [class.text-warn]="sub.daysRemaining > 7">
                       {{ sub.daysRemaining }}d
                     </td>
@@ -200,45 +201,47 @@ import {
             <div class="panel-title">{{ editingPlan ? 'Edit Plan' : 'New Plan' }}</div>
             <div class="panel-subtitle">{{ editingPlan ? 'Update plan limits and pricing' : 'Define a new subscription tier' }}</div>
           </div>
-          <button class="icon-btn" (click)="closePanel()"><mat-icon>close</mat-icon></button>
+          <button class="icon-btn" (click)="closePanel()" aria-label="Close"><mat-icon>close</mat-icon></button>
         </div>
         <form [formGroup]="planForm" (ngSubmit)="submitPlan()" class="panel-body">
 
           <div class="form-grid-2">
             <div class="field-group">
-              <label class="field-label">Plan Name *</label>
-              <input class="input-premium" formControlName="planName" placeholder="e.g. Starter">
+              <label class="field-label" for="subscriptions-plan-name">Plan Name *</label>
+              <input id="subscriptions-plan-name" class="input-premium" formControlName="planName" placeholder="e.g. Starter">
+              <app-field-error [field]="planForm.get('planName')" label="Plan name" />
             </div>
             <div class="field-group">
-              <label class="field-label">Plan Key *</label>
-              <input class="input-premium" formControlName="planKey" placeholder="e.g. STARTER"
+              <label class="field-label" for="subscriptions-plan-key">Plan Key *</label>
+              <input id="subscriptions-plan-key" class="input-premium" formControlName="planKey" placeholder="e.g. STARTER"
                      [readonly]="!!editingPlan">
             </div>
           </div>
 
           <div class="form-grid-2">
             <div class="field-group">
-              <label class="field-label">Price (₹/mo) *</label>
-              <input class="input-premium" formControlName="price" type="number" min="0">
+              <label class="field-label" for="subscriptions-price-mo">Price (₹/mo) *</label>
+              <input id="subscriptions-price-mo" class="input-premium" formControlName="price" type="number" min="0">
+              <app-field-error [field]="planForm.get('price')" label="Price" />
             </div>
             <div class="field-group">
-              <label class="field-label">Duration (days)</label>
-              <input class="input-premium" formControlName="durationDays" type="number" min="1" placeholder="30">
+              <label class="field-label" for="subscriptions-duration-days">Duration (days)</label>
+              <input id="subscriptions-duration-days" class="input-premium" formControlName="durationDays" type="number" min="1" placeholder="30">
             </div>
           </div>
 
           <div class="form-grid-3">
             <div class="field-group">
-              <label class="field-label">Max Employees</label>
-              <input class="input-premium" formControlName="maxEmployees" type="number" min="1" placeholder="blank=unlimited">
+              <label class="field-label" for="subscriptions-max-employees">Max Employees</label>
+              <input id="subscriptions-max-employees" class="input-premium" formControlName="maxEmployees" type="number" min="1" placeholder="Unlimited">
             </div>
             <div class="field-group">
-              <label class="field-label">Max Orders</label>
-              <input class="input-premium" formControlName="maxOrders" type="number" min="1" placeholder="blank=unlimited">
+              <label class="field-label" for="subscriptions-max-orders">Max Orders</label>
+              <input id="subscriptions-max-orders" class="input-premium" formControlName="maxOrders" type="number" min="1" placeholder="Unlimited">
             </div>
             <div class="field-group">
-              <label class="field-label">Max Storage (GB)</label>
-              <input class="input-premium" formControlName="maxStorageGb" type="number" min="1" placeholder="blank=unlimited">
+              <label class="field-label" for="subscriptions-max-storage-gb">Max Storage (GB)</label>
+              <input id="subscriptions-max-storage-gb" class="input-premium" formControlName="maxStorageGb" type="number" min="1" placeholder="Unlimited">
             </div>
           </div>
 
@@ -258,8 +261,8 @@ import {
           </div>
 
           <div class="field-group">
-            <label class="field-label">Features (one per line)</label>
-            <textarea class="input-premium" formControlName="featuresText" rows="5"
+            <label class="field-label" for="subscriptions-features-one-per-line">Features (one per line)</label>
+            <textarea id="subscriptions-features-one-per-line" class="input-premium" formControlName="featuresText" rows="5"
               placeholder="Basic photo management&#10;Priority support&#10;Client portal"></textarea>
           </div>
 
@@ -283,16 +286,16 @@ import {
             <div class="panel-title">Extend Subscription</div>
             <div class="panel-subtitle">{{ selectedSub.studioName }} · {{ selectedSub.plan.planName }}</div>
           </div>
-          <button class="icon-btn" (click)="closeExtend()"><mat-icon>close</mat-icon></button>
+          <button class="icon-btn" (click)="closeExtend()" aria-label="Close"><mat-icon>close</mat-icon></button>
         </div>
         <form [formGroup]="extendForm" (ngSubmit)="submitExtend()" class="panel-body">
           <div class="field-group">
-            <label class="field-label">Extend by (days) *</label>
-            <input class="input-premium" formControlName="days" type="number" min="1">
+            <label class="field-label" for="subscriptions-extend-by-days">Extend by (days) *</label>
+            <input id="subscriptions-extend-by-days" class="input-premium" formControlName="days" type="number" min="1">
           </div>
           <div class="field-group">
-            <label class="field-label">Admin Notes</label>
-            <textarea class="input-premium" formControlName="adminNotes" rows="3"
+            <label class="field-label" for="subscriptions-admin-notes">Admin Notes</label>
+            <textarea id="subscriptions-admin-notes" class="input-premium" formControlName="adminNotes" rows="3"
               placeholder="Reason for extension…"></textarea>
           </div>
           <div class="panel-footer">
@@ -311,16 +314,16 @@ import {
     .kpi-top { display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2); }
     .kpi-icon { width:40px;height:40px;border-radius:var(--r-md);background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center; mat-icon{font-size:20px;} }
     .kpi-num { font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px; }
-    .kpi-label { font-size:11px;opacity:.8;font-weight:500; }
+    .kpi-label { font-size:12px;font-weight:500; }
     .kpi-decor { position:absolute;right:-18px;bottom:-18px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.08); }
 
     .tab-row { display:flex;gap:4px;border-bottom:1px solid var(--c-border);padding-bottom:0; }
-    .tab-btn { padding:8px 16px;border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;color:var(--c-text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all var(--t-fast); &:hover{color:var(--c-text);} &.active{color:var(--brand);border-bottom-color:var(--brand);} }
+    .tab-btn { padding:8px 16px;border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;color:var(--c-text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all var(--t-fast); &:hover{color:var(--c-text);} &.active{color:var(--brand-text);border-bottom-color:var(--brand);} }
 
     .plans-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--sp-3); }
     .plan-card { background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-2xl);padding:var(--card-pad);display:flex;flex-direction:column;gap:var(--sp-2);position:relative;transition:transform var(--t-base),box-shadow var(--t-base); &:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.12);} }
     .plan-highlight { border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-alpha); }
-    .plan-badge { position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--brand);color:white;font-size:11px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap; }
+    .plan-badge { position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--brand-dark);color:white;font-size:11px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap; }
     .plan-header { padding-top:4px; }
     .plan-name { font-size:18px;font-weight:800;color:var(--c-text);margin-bottom:6px; }
     .plan-price { display:flex;align-items:baseline;gap:2px; }
@@ -329,13 +332,13 @@ import {
     .plan-period { font-size:13px;color:var(--c-text-2);margin-left:2px; }
     .plan-meta { display:flex;flex-wrap:wrap;gap:6px; }
     .plan-chip { display:inline-flex;align-items:center;gap:4px;background:var(--c-surface-2);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;color:var(--c-text-2); mat-icon{font-size:13px;} }
-    .plan-features { list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;flex:1; li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-text-2); mat-icon{font-size:16px;color:var(--success);flex-shrink:0;}} }
+    .plan-features { list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;flex:1; li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-text-2); mat-icon{font-size:16px;color:var(--success-text);flex-shrink:0;}} }
     .plan-actions { border-top:1px solid var(--c-border);padding-top:var(--sp-2);margin-top:auto;display:flex;gap:8px; }
-    .danger-btn { color:var(--danger) !important; }
+    .danger-btn { color:var(--danger-text) !important; }
 
     .data-table { width:100%;border-collapse:collapse; th{padding:12px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--c-text-3);border-bottom:1px solid var(--c-border);text-align:left;} td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--c-border);vertical-align:middle;} tr:last-child td{border-bottom:none;} tr:hover td{background:var(--c-surface-2);} }
-    .text-danger { color:var(--danger);font-weight:700; }
-    .text-warn { color:var(--warning);font-weight:700; }
+    .text-danger { color:var(--danger-text);font-weight:700; }
+    .text-warn { color:var(--warning-text);font-weight:700; }
 
     .panel-backdrop { position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100; }
     .slide-panel { position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100vw;background:var(--c-surface);z-index:101;display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(0,0,0,.15); }

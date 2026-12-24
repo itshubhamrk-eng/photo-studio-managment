@@ -11,7 +11,7 @@ import { WebsiteConfig } from '../../../shared/models/lead.models';
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule],
   template: `
-    <div class="website-wrap">
+    <div class="page-wrapper">
 
       <!-- Header -->
       <div class="page-header">
@@ -21,7 +21,7 @@ import { WebsiteConfig } from '../../../shared/models/lead.models';
           </div>
           <div>
             <h1 class="page-title">Studio Website</h1>
-            <p class="page-sub">Configure your public website and inquiry form</p>
+            <p class="page-subtitle">Configure your public website and inquiry form</p>
           </div>
         </div>
         <div class="header-actions">
@@ -66,32 +66,32 @@ import { WebsiteConfig } from '../../../shared/models/lead.models';
                 <label>Website URL Slug *</label>
                 <div class="slug-wrap">
                   <span class="slug-prefix">/studio/</span>
-                  <input class="form-control" [(ngModel)]="form.slug" placeholder="pk-clicks-photography"
+                  <input aria-label="pk-clicks-photography" class="form-control" [(ngModel)]="form.slug" placeholder="pk-clicks-photography"
                     pattern="[a-z0-9-]+" (input)="sanitizeSlug()">
                 </div>
                 <span class="field-hint">Use lowercase letters, numbers and hyphens</span>
               </div>
 
               <div class="form-group">
-                <label>Tagline</label>
-                <input class="form-control" [(ngModel)]="form.tagline"
+                <label for="website-config-tagline">Tagline</label>
+                <input id="website-config-tagline" class="form-control" [(ngModel)]="form.tagline"
                   placeholder="Capturing your most precious moments">
               </div>
 
               <div class="form-group">
-                <label>About Your Studio</label>
-                <textarea class="form-control" rows="5" [(ngModel)]="form.aboutText"
+                <label for="website-config-about-your-studio">About Your Studio</label>
+                <textarea id="website-config-about-your-studio" class="form-control" rows="5" [(ngModel)]="form.aboutText"
                   placeholder="Tell visitors about your studio, your style, and your experience..."></textarea>
               </div>
 
               <div class="form-group">
-                <label>City</label>
-                <input class="form-control" [(ngModel)]="form.city" placeholder="Mumbai">
+                <label for="website-config-city">City</label>
+                <input id="website-config-city" class="form-control" [(ngModel)]="form.city" placeholder="Mumbai">
               </div>
 
               <div class="form-group">
-                <label>Services (comma-separated or description)</label>
-                <textarea class="form-control" rows="3" [(ngModel)]="form.servicesText"
+                <label for="website-config-services-comma-separated-or-de">Services (comma-separated or description)</label>
+                <textarea id="website-config-services-comma-separated-or-de" class="form-control" rows="3" [(ngModel)]="form.servicesText"
                   placeholder="Wedding Photography, Pre-Wedding Shoot, Birthday Photography..."></textarea>
               </div>
             </div>
@@ -103,26 +103,26 @@ import { WebsiteConfig } from '../../../shared/models/lead.models';
               <h3 class="section-title"><mat-icon>share</mat-icon> Social & Contact</h3>
 
               <div class="form-group">
-                <label><mat-icon class="social-icon whatsapp">chat</mat-icon> WhatsApp Number</label>
-                <input class="form-control" [(ngModel)]="form.whatsappNumber"
+                <label for="website-config-whatsapp-number"><mat-icon class="social-icon whatsapp">chat</mat-icon> WhatsApp Number</label>
+                <input id="website-config-whatsapp-number" class="form-control" [(ngModel)]="form.whatsappNumber"
                   placeholder="10-digit mobile number">
               </div>
 
               <div class="form-group">
-                <label><mat-icon class="social-icon insta">photo_camera</mat-icon> Instagram URL</label>
-                <input class="form-control" [(ngModel)]="form.instagramUrl"
+                <label for="website-config-instagram-url"><mat-icon class="social-icon insta">photo_camera</mat-icon> Instagram URL</label>
+                <input id="website-config-instagram-url" class="form-control" [(ngModel)]="form.instagramUrl"
                   placeholder="https://instagram.com/yourstudio">
               </div>
 
               <div class="form-group">
-                <label><mat-icon class="social-icon fb">thumb_up</mat-icon> Facebook URL</label>
-                <input class="form-control" [(ngModel)]="form.facebookUrl"
+                <label for="website-config-facebook-url"><mat-icon class="social-icon fb">thumb_up</mat-icon> Facebook URL</label>
+                <input id="website-config-facebook-url" class="form-control" [(ngModel)]="form.facebookUrl"
                   placeholder="https://facebook.com/yourstudio">
               </div>
 
               <div class="form-group">
-                <label><mat-icon class="social-icon yt">play_circle</mat-icon> YouTube URL</label>
-                <input class="form-control" [(ngModel)]="form.youtubeUrl"
+                <label for="website-config-youtube-url"><mat-icon class="social-icon yt">play_circle</mat-icon> YouTube URL</label>
+                <input id="website-config-youtube-url" class="form-control" [(ngModel)]="form.youtubeUrl"
                   placeholder="https://youtube.com/@yourstudio">
               </div>
             </div>
@@ -152,7 +152,7 @@ import { WebsiteConfig } from '../../../shared/models/lead.models';
                 <h3 class="section-title"><mat-icon>link</mat-icon> Share Your Website</h3>
                 <div class="share-url-wrap">
                   <span class="share-url">/studio/{{ form.slug }}</span>
-                  <button class="icon-btn" (click)="copyLink()" matTooltip="Copy link">
+                  <button class="icon-btn" (click)="copyLink()" matTooltip="Copy link" aria-label="Copy link">
                     <mat-icon>{{ copied ? 'check' : 'content_copy' }}</mat-icon>
                   </button>
                 </div>
@@ -172,29 +172,22 @@ import { WebsiteConfig } from '../../../shared/models/lead.models';
     </div>
   `,
   styles: [`
-    .website-wrap { padding:var(--sp-4); max-width:1200px; margin:0 auto; }
 
-    .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--sp-4); flex-wrap:wrap; gap:var(--sp-2); }
-    .header-left { display:flex; align-items:center; gap:14px; }
-    .header-icon { width:48px; height:48px; border-radius:var(--r-lg); display:flex; align-items:center; justify-content:center; mat-icon { color:white; font-size:24px; } }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0; }
-    .page-sub { font-size:13px; color:var(--c-text-3); margin:2px 0 0; }
     .header-actions { display:flex; gap:var(--sp-2); flex-wrap:wrap; }
 
     .status-banner { display:flex; align-items:center; gap:var(--sp-2); padding:var(--sp-2) var(--sp-3); border-radius:var(--r-lg); margin-bottom:var(--sp-4); border:1px solid; mat-icon { font-size:24px; flex-shrink:0; } strong { display:block; font-size:13px; font-weight:700; } span { font-size:12px; opacity:0.8; } }
-    .status-banner.published { background:rgba(16,185,129,0.08); border-color:rgba(16,185,129,0.25); color:#10b981; }
+    .status-banner.published { background:rgba(16,185,129,0.08); border-color:rgba(16,185,129,0.25); color:var(--success-text); }
     .status-banner.draft { background:rgba(100,116,139,0.08); border-color:rgba(100,116,139,0.25); color:var(--c-text-2); }
     .toggle-wrap { margin-left:auto; display:flex; align-items:center; cursor:pointer; input { display:none; } input:checked + .toggle { background:var(--brand); } input:checked + .toggle::after { transform:translateX(20px); } }
     .toggle { width:44px; height:24px; background:var(--c-border); border-radius:12px; position:relative; transition:background var(--t-fast); &::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:white; transition:transform var(--t-fast); } }
 
     .config-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
-    .config-section { padding:var(--sp-4); }
+    .config-section { padding:var(--card-pad); }
+    .form-group + .form-group { margin-top:var(--sp-2); }
+    .form-group label { display:flex; align-items:center; gap:6px; }
     .config-left, .config-right { display:flex; flex-direction:column; gap:var(--sp-3); }
-    .section-title { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:var(--c-text); margin:0 0 var(--sp-3); mat-icon { font-size:18px; color:var(--brand); } }
+    .section-title { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:var(--c-text); margin:0 0 var(--sp-3); mat-icon { font-size:18px; color:var(--brand-text); } }
 
-    .form-group { display:flex; flex-direction:column; gap:6px; margin-bottom:var(--sp-2); label { font-size:12px; font-weight:700; color:var(--c-text-2); text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:4px; } }
-    .form-control { padding:9px 12px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-text); font-size:13px; outline:none; width:100%; box-sizing:border-box; transition:border-color var(--t-fast); &:focus { border-color:var(--brand); } }
-    textarea.form-control { resize:vertical; }
     .field-hint { font-size:11px; color:var(--c-text-3); }
 
     .slug-wrap { display:flex; align-items:center; border:1px solid var(--c-border); border-radius:var(--r-md); overflow:hidden; }
@@ -208,14 +201,13 @@ import { WebsiteConfig } from '../../../shared/models/lead.models';
     .social-icon.yt { color:#ff0000; }
 
     .form-fields-preview { display:flex; flex-direction:column; gap:6px; }
-    .preview-field { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--c-text-2); mat-icon { font-size:16px; color:var(--brand); } }
+    .preview-field { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--c-text-2); mat-icon { font-size:16px; color:var(--brand-text); } }
     .submit-preview { margin-top:var(--sp-2); }
     .submit-btn-preview { display:inline-block; padding:10px 24px; background:var(--grad-brand); color:white; border-radius:var(--r-full); font-size:13px; font-weight:700; }
 
     .share-section { background:rgba(99,102,241,0.04); border-color:rgba(99,102,241,0.15) !important; }
     .share-url-wrap { display:flex; align-items:center; gap:var(--sp-2); padding:var(--sp-2); background:var(--c-surface-2); border-radius:var(--r-md); border:1px solid var(--c-border); margin-bottom:6px; }
-    .share-url { flex:1; font-size:13px; font-weight:600; color:var(--brand); word-break:break-all; }
-    .icon-btn { background:none; border:none; cursor:pointer; color:var(--c-text-3); display:flex; align-items:center; padding:4px; border-radius:var(--r-md); &:hover { background:var(--c-surface-2); color:var(--c-text); } }
+    .share-url { flex:1; font-size:13px; font-weight:600; color:var(--brand-text); word-break:break-all; }
 
     .success-toast { position:fixed; bottom:24px; right:24px; background:linear-gradient(135deg,#10b981,#059669); color:white; padding:12px 20px; border-radius:var(--r-lg); display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; box-shadow:0 8px 24px rgba(16,185,129,0.3); z-index:2000; animation:slideUp 0.3s ease; }
     @keyframes slideUp { from { transform:translateY(20px); opacity:0; } to { transform:translateY(0); opacity:1; } }

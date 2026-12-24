@@ -30,4 +30,6 @@ public interface AssetAssignmentRepository extends JpaRepository<AssetAssignment
     List<AssetAssignment> findActiveByStudio(Long studioId);
 
     long countByStudioIdAndAssignmentStatus(Long studioId, AssetAssignment.AssignmentStatus status);
+
+    boolean existsByAssetId(Long assetId);
 }

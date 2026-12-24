@@ -4,7 +4,6 @@ import { FormBuilder, FormGroup, FormControl, ReactiveFormsModule, Validators } 
 import { RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -24,11 +23,11 @@ import {
   standalone: true,
   imports: [
     CommonModule, DatePipe, ReactiveFormsModule, RouterLink,
-    MatIconModule, MatButtonModule, MatFormFieldModule, MatInputModule,
+    MatIconModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatDatepickerModule, MatNativeDateModule, MatAutocompleteModule, MatDialogModule
   ],
   template: `
-    <div class="page-container">
+    <div class="page-wrapper">
 
       <!-- Header -->
       <div class="page-header">
@@ -36,7 +35,7 @@ import {
           <h1 class="page-title">Asset Assignments</h1>
           <p class="page-subtitle">Assign and track equipment issued to team members</p>
         </div>
-        <button mat-flat-button color="primary" (click)="showAssignForm = !showAssignForm">
+        <button class="btn-primary" (click)="showAssignForm = !showAssignForm">
           <mat-icon>{{ showAssignForm ? 'close' : 'assignment_ind' }}</mat-icon>
           {{ showAssignForm ? 'Cancel' : 'Assign Asset' }}
         </button>
@@ -95,8 +94,8 @@ import {
             </mat-form-field>
 
             <div class="form-actions">
-              <button type="button" mat-stroked-button (click)="showAssignForm = false">Cancel</button>
-              <button type="submit" mat-flat-button color="primary"
+              <button class="btn-secondary" type="button" (click)="showAssignForm = false">Cancel</button>
+              <button class="btn-primary" type="submit"
                       [disabled]="assignLoading || assignForm.invalid">
                 @if (assignLoading) { <mat-icon class="spin">hourglass_empty</mat-icon> }
                 Assign Asset
@@ -135,8 +134,8 @@ import {
             </mat-form-field>
 
             <div class="form-actions">
-              <button type="button" mat-stroked-button (click)="returningAssignment = null">Cancel</button>
-              <button type="submit" mat-flat-button color="accent"
+              <button class="btn-secondary" type="button" (click)="returningAssignment = null">Cancel</button>
+              <button class="btn-primary" type="submit"
                       [disabled]="returnLoading || returnForm.invalid">
                 @if (returnLoading) { <mat-icon class="spin">hourglass_empty</mat-icon> }
                 Confirm Return
@@ -184,13 +183,13 @@ import {
                   <span class="emp-name">{{ a.employeeName }}</span>
                   <span class="emp-code">{{ a.employeeCode }}</span>
                 </div>
-                <span class="date-col">{{ a.assignedDate | date:'mediumDate' }}</span>
+                <span class="date-col">{{ a.assignedDate | date:'d MMM y' }}</span>
                 <span class="date-col" [class.overdue]="isOverdue(a.expectedReturnDate)">
-                  {{ a.expectedReturnDate ? (a.expectedReturnDate | date:'mediumDate') : '—' }}
+                  {{ a.expectedReturnDate ? (a.expectedReturnDate | date:'d MMM y') : '—' }}
                   @if (isOverdue(a.expectedReturnDate)) { <span class="overdue-tag">Overdue</span> }
                 </span>
                 <div class="actions-col">
-                  <button mat-stroked-button class="return-btn" (click)="initiateReturn(a)">
+                  <button class="btn-secondary return-btn" (click)="initiateReturn(a)">
                     <mat-icon>keyboard_return</mat-icon> Return
                   </button>
                 </div>
@@ -218,8 +217,8 @@ import {
                     → <strong>{{ a.employeeName }}</strong>
                   </div>
                   <div class="history-dates">
-                    {{ a.assignedDate | date:'mediumDate' }}
-                    @if (a.actualReturnDate) { → {{ a.actualReturnDate | date:'mediumDate' }} }
+                    {{ a.assignedDate | date:'d MMM y' }}
+                    @if (a.actualReturnDate) { → {{ a.actualReturnDate | date:'d MMM y' }} }
                   </div>
                 </div>
                 <span class="assgn-badge" [class]="'badge-' + a.assignmentStatus.toLowerCase()">
@@ -234,15 +233,11 @@ import {
     </div>
   `,
   styles: [`
-    .page-container { padding:var(--sp-4); max-width:1100px; margin:0 auto; }
-    .page-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:var(--sp-4); flex-wrap:wrap; gap:var(--sp-3); }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0 0 4px; }
-    .page-subtitle { font-size:13px; color:var(--c-text-3); margin:0; }
 
     .assign-panel { background:var(--c-surface); border:1px solid var(--brand); border-radius:var(--r-xl); padding:var(--sp-4); margin-bottom:var(--sp-4); }
     .return-panel { border-color:var(--c-border); background:rgba(16,185,129,0.03); }
     .panel-title { font-size:15px; font-weight:700; color:var(--c-text); margin:0 0 var(--sp-3); }
-    .assign-form { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
+    .assign-form { display:grid; grid-template-columns:1fr 1fr; gap:0 var(--sp-3); }
     .full-span { grid-column:1/-1; }
     .form-actions { grid-column:1/-1; display:flex; justify-content:flex-end; gap:var(--sp-2); }
     .opt-sub { font-size:12px; color:var(--c-text-3); }
@@ -255,34 +250,40 @@ import {
     .table-header { display:grid; grid-template-columns:2fr 2fr 1.2fr 1.4fr 1fr; gap:12px; padding:10px 16px; background:var(--c-surface-2); font-size:11px; font-weight:700; color:var(--c-text-3); text-transform:uppercase; letter-spacing:0.5px; }
     .table-row { display:grid; grid-template-columns:2fr 2fr 1.2fr 1.4fr 1fr; gap:12px; padding:12px 16px; border-top:1px solid var(--c-border); align-items:center; &:hover { background:var(--c-surface-2); } }
     .asset-link { text-decoration:none; color:inherit; display:flex; flex-direction:column; }
-    .asset-code { font-size:11px; color:var(--brand); font-weight:700; }
+    .asset-code { font-size:11px; color:var(--brand-text); font-weight:700; }
     .asset-name { font-size:13px; font-weight:600; color:var(--c-text); }
     .employee-col { display:flex; flex-direction:column; }
     .emp-name { font-size:13px; font-weight:600; color:var(--c-text); }
     .emp-code { font-size:11px; color:var(--c-text-3); }
     .date-col { font-size:12px; color:var(--c-text-2); }
-    .overdue { color:#ef4444; }
-    .overdue-tag { font-size:9px; background:rgba(239,68,68,0.12); color:#ef4444; padding:2px 5px; border-radius:var(--r-full); margin-left:4px; font-weight:700; }
+    .overdue { color:var(--danger-text); }
+    .overdue-tag { font-size:9px; background:rgba(239,68,68,0.12); color:var(--danger-text); padding:2px 5px; border-radius:var(--r-full); margin-left:4px; font-weight:700; }
     .actions-col { display:flex; justify-content:flex-end; }
     .return-btn { font-size:12px; height:30px; }
+
+    @media (max-width:760px) {
+      .assign-form { grid-template-columns:1fr; }
+      .table-header { display:none; }
+      .table-row { grid-template-columns:1fr 1fr; }
+      .actions-col { grid-column:1/-1; justify-content:flex-start; }
+    }
 
     .history-list { display:flex; flex-direction:column; gap:var(--sp-2); }
     .history-row { display:flex; align-items:center; gap:var(--sp-3); background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-lg); padding:10px 14px; }
     .history-icon { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { font-size:16px; } }
-    .history-active { background:rgba(59,130,246,0.12); mat-icon { color:#3b82f6; } }
-    .history-returned { background:rgba(16,185,129,0.12); mat-icon { color:#10b981; } }
-    .history-overdue { background:rgba(239,68,68,0.12); mat-icon { color:#ef4444; } }
+    .history-active { background:rgba(59,130,246,0.12); mat-icon { color:var(--info-text); } }
+    .history-returned { background:rgba(16,185,129,0.12); mat-icon { color:var(--success-text); } }
+    .history-overdue { background:rgba(239,68,68,0.12); mat-icon { color:var(--danger-text); } }
     .history-info { flex:1; }
     .history-main { font-size:13px; color:var(--c-text); }
     .history-dates { font-size:11px; color:var(--c-text-3); margin-top:2px; }
     .assgn-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:var(--r-full); text-transform:uppercase; }
-    .badge-active   { background:rgba(59,130,246,0.12); color:#3b82f6; }
-    .badge-returned { background:rgba(16,185,129,0.12); color:#10b981; }
-    .badge-overdue  { background:rgba(239,68,68,0.12); color:#ef4444; }
+    .badge-active   { background:rgba(59,130,246,0.12); color:var(--info-text); }
+    .badge-returned { background:rgba(16,185,129,0.12); color:var(--success-text); }
+    .badge-overdue  { background:rgba(239,68,68,0.12); color:var(--danger-text); }
 
     .spin { animation:spin 1s linear infinite; }
     @keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
-    @media(max-width:700px) { .assign-form,.table-header,.table-row { grid-template-columns:1fr; } }
   `]
 })
 export class AssetAssignComponent implements OnInit {

@@ -11,11 +11,12 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../../../core/services/api.service';
 import { Employee, EmployeeRole } from '../../../shared/models/studio.models';
+import { FieldErrorComponent } from '../../../shared/components/field-error/field-error.component';
 
 @Component({
   selector: 'app-employee-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule,
+  imports: [FieldErrorComponent, CommonModule, ReactiveFormsModule, RouterLink, MatIconModule,
     MatSelectModule, MatFormFieldModule, MatInputModule,
     MatDatepickerModule, MatNativeDateModule],
   template: `
@@ -41,8 +42,9 @@ import { Employee, EmployeeRole } from '../../../shared/models/studio.models';
 
           <div class="form-grid-2">
             <div class="field-group">
-              <label class="field-label">Full Name *</label>
-              <input class="input-premium" formControlName="name" placeholder="Employee full name">
+              <label class="field-label" for="employee-form-full-name">Full Name *</label>
+              <input id="employee-form-full-name" class="input-premium" formControlName="name" placeholder="Employee full name">
+              <app-field-error [field]="form.get('name')" label="Full name" />
             </div>
             <div class="field-group">
               <label class="field-label">Role *</label>
@@ -63,17 +65,19 @@ import { Employee, EmployeeRole } from '../../../shared/models/studio.models';
               </mat-form-field>
             </div>
             <div class="field-group">
-              <label class="field-label">Mobile *</label>
-              <input class="input-premium" formControlName="mobile" placeholder="+91 98765 43210">
+              <label class="field-label" for="employee-form-mobile">Mobile *</label>
+              <input id="employee-form-mobile" class="input-premium" formControlName="mobile" placeholder="+91 98765 43210">
+              <app-field-error [field]="form.get('mobile')" label="Mobile" hint="Enter a 10-digit mobile number" />
             </div>
             <div class="field-group">
-              <label class="field-label">Email *</label>
-              <input class="input-premium" formControlName="email" type="email" placeholder="employee@studio.com">
+              <label class="field-label" for="employee-form-email">Email *</label>
+              <input id="employee-form-email" class="input-premium" formControlName="email" type="email" placeholder="employee@studio.com">
+              <app-field-error [field]="form.get('email')" label="Email" />
             </div>
             <div class="field-group">
               <label class="field-label">Joining Date</label>
               <mat-form-field appearance="outline" style="width:100%">
-                <input matInput [matDatepicker]="dp" formControlName="joiningDate">
+                <input matInput aria-label="Joining date" [matDatepicker]="dp" formControlName="joiningDate">
                 <mat-datepicker-toggle matSuffix [for]="dp" />
                 <mat-datepicker #dp />
               </mat-form-field>
@@ -82,12 +86,13 @@ import { Employee, EmployeeRole } from '../../../shared/models/studio.models';
               <label class="field-label">Salary (₹) <span class="opt-tag">optional</span></label>
               <div style="position:relative">
                 <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--c-text-2);font-weight:600">₹</span>
-                <input class="input-premium" style="padding-left:28px" formControlName="salary" type="number" min="0" placeholder="Monthly salary">
+                <input aria-label="Monthly salary" class="input-premium" style="padding-left:28px" formControlName="salary" type="number" min="0" placeholder="Monthly salary">
               </div>
+              <app-field-error [field]="form.get('salary')" label="Salary" />
             </div>
             <div class="field-group" style="grid-column:1/-1">
-              <label class="field-label">Notes <span class="opt-tag">optional</span></label>
-              <input class="input-premium" formControlName="notes" placeholder="Additional notes">
+              <label class="field-label" for="employee-form-notes-optional">Notes <span class="opt-tag">optional</span></label>
+              <input id="employee-form-notes-optional" class="input-premium" formControlName="notes" placeholder="Additional notes">
             </div>
           </div>
 
@@ -103,15 +108,15 @@ import { Employee, EmployeeRole } from '../../../shared/models/studio.models';
             </div>
             <div class="form-grid-2">
               <div class="field-group">
-                <label class="field-label">Username <span class="opt-tag">optional</span></label>
-                <input class="input-premium" formControlName="username" placeholder="e.g. photographer1" autocomplete="off">
+                <label class="field-label" for="employee-form-username-optional">Username <span class="opt-tag">optional</span></label>
+                <input id="employee-form-username-optional" class="input-premium" formControlName="username" placeholder="e.g. photographer1" autocomplete="off">
               </div>
               <div class="field-group">
                 <label class="field-label">Password <span class="opt-tag">optional</span></label>
                 <div style="position:relative">
-                  <input class="input-premium" [type]="showPwd ? 'text' : 'password'"
+                  <input aria-label="Min 6 characters" class="input-premium" [type]="showPwd ? 'text' : 'password'"
                     formControlName="password" placeholder="Min 6 characters" autocomplete="new-password">
-                  <button type="button" class="eye-btn" (click)="showPwd=!showPwd">
+                  <button type="button" class="eye-btn" (click)="showPwd=!showPwd" aria-label="Show or hide password">
                     <mat-icon>{{ showPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
                 </div>
@@ -132,7 +137,7 @@ import { Employee, EmployeeRole } from '../../../shared/models/studio.models';
     </div>
   `,
   styles: [`
-    .login-hint { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: rgba(59,130,246,0.08); border-radius: var(--r-lg); font-size: 13px; color: var(--info); margin-bottom: var(--sp-2); mat-icon { font-size: 18px; } }
+    .login-hint { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: rgba(59,130,246,0.08); border-radius: var(--r-lg); font-size: 13px; color: var(--info-text); margin-bottom: var(--sp-2); mat-icon { font-size: 18px; } }
     .opt-tag { font-size: 10px; color: var(--c-text-3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-left: 4px; }
     .eye-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--c-text-3); display: flex; align-items: center; mat-icon { font-size: 18px; } }
   `]

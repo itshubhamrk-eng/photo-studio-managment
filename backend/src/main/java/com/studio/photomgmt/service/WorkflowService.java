@@ -35,6 +35,7 @@ public class WorkflowService {
         WorkflowStatus.WorkflowStage newStage     = request.getStage();
         WorkflowStatus.WorkflowStage currentStage = ws.getCurrentStage();
 
+        if (newStage == null) throw new BusinessException("Workflow stage is required");
         if (newStage.getStep() != currentStage.getStep() + 1) {
             throw new BusinessException("Cannot skip workflow stages. Current: "
                 + currentStage.getLabel() + ", Requested: " + newStage.getLabel());
