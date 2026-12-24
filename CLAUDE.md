@@ -280,8 +280,8 @@ Order applied: `authInterceptor` → `loadingInterceptor` → `errorInterceptor`
 
 | Cron | Time | What it does |
 |---|---|---|
-| `0 9 * * * *` | 09:00 daily | Event reminder emails to clients whose shoot is tomorrow |
-| `0 10 * * * *` | 10:00 daily | Mark overdue payments; send reminder emails |
+| `0 0 9 * * *` | 09:00 daily | Event reminder emails to clients whose shoot is tomorrow (skips cancelled orders) |
+| `0 0 10 * * *` | 10:00 daily | Mark due payments OVERDUE; email each client once per payment |
 | `0 5 0 * * *` | 00:05 daily | Expire subscriptions past their `endDate` |
 | `0 0 8 * * *` | 08:00 daily | Expiry warning emails (30/15/7/3/1 days before) |
 
@@ -426,6 +426,13 @@ docker-compose --profile dev up -d
 ---
 
 ## Session Log
+
+### 2026-12-24 — Selection limit race + broken reminder jobs
+- **Selection limit**: simultaneous taps all passed the limit check before any was saved, so a client could exceed `maxSelection` and picks shared a `selectionOrder`. `requireEditableSession` now row-locks the session (`findByAccessKeyForUpdate`); it must stay the transaction's first query (MySQL REPEATABLE READ snapshot).
+- **Reminder jobs crashed** with `LazyInitializationException` (no transaction on the scheduler thread) — now `@Transactional`.
+- **Reminder jobs ran hourly**: Spring cron is `sec min hour day month weekday`, so `0 9 * * * *` meant minute 9 of every hour. Now `0 0 9 * * *` / `0 0 10 * * *` (server time zone).
+- Payments are now really saved as `OVERDUE`, so the overdue-list queries include `PENDING` and `OVERDUE`; the job itself picks only `PENDING`, giving one email per payment.
+- First backend tests added (`src/test`, in-memory H2): `mvn test`.
 
 ### 2026-12-01 — Removed the old "Share Gallery" button
 The Photo Gallery's **Share Gallery** button opened a modal with a link/QR to `/client-portal?orderId=…`, which doesn't work for real clients (its API calls need a staff login) and was superseded by **Client Selection**. Removed the button, the modal, its `share*` fields/methods/styles and the now-unused `qrcode` import from `photos-gallery.component.ts` (the selection panel imports `qrcode` itself). The `/client-portal` route and component are untouched.

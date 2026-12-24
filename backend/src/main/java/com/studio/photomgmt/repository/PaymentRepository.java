@@ -24,7 +24,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Query("""
         SELECT p FROM Payment p
         WHERE p.order.studio.id = :studioId
-          AND p.status = 'PENDING' AND p.dueDate <= :date
+          AND p.status IN ('PENDING', 'OVERDUE') AND p.dueDate <= :date
         ORDER BY p.dueDate ASC
         """)
     List<Payment> findOverdueByStudio(Long studioId, LocalDate date);
@@ -53,7 +53,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     @Query("""
         SELECT p FROM Payment p
-        WHERE p.status = 'PENDING' AND p.dueDate <= :date
+        WHERE p.status IN ('PENDING', 'OVERDUE') AND p.dueDate <= :date
         ORDER BY p.dueDate ASC
         """)
     List<Payment> findOverduePayments(LocalDate date);
