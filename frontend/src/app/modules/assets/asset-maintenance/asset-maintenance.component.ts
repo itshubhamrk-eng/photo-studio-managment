@@ -4,7 +4,6 @@ import { FormBuilder, FormGroup, FormControl, ReactiveFormsModule, Validators } 
 import { RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -23,11 +22,11 @@ import {
   standalone: true,
   imports: [
     CommonModule, CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink,
-    MatIconModule, MatButtonModule, MatFormFieldModule, MatInputModule,
+    MatIconModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatDatepickerModule, MatNativeDateModule, MatAutocompleteModule
   ],
   template: `
-    <div class="page-container">
+    <div class="page-wrapper">
 
       <!-- Header -->
       <div class="page-header">
@@ -35,7 +34,7 @@ import {
           <h1 class="page-title">Asset Maintenance</h1>
           <p class="page-subtitle">Track servicing, repairs, and upgrades</p>
         </div>
-        <button mat-flat-button color="primary" (click)="showForm = !showForm">
+        <button class="btn-primary" (click)="showForm = !showForm">
           <mat-icon>{{ showForm ? 'close' : 'build_circle' }}</mat-icon>
           {{ showForm ? 'Cancel' : 'Log Maintenance' }}
         </button>
@@ -92,8 +91,8 @@ import {
             </mat-form-field>
 
             <div class="form-actions full-span">
-              <button type="button" mat-stroked-button (click)="showForm = false">Cancel</button>
-              <button type="submit" mat-flat-button color="primary"
+              <button class="btn-secondary" type="button" (click)="showForm = false">Cancel</button>
+              <button class="btn-primary" type="submit"
                       [disabled]="saveLoading || form.invalid">
                 @if (saveLoading) { <mat-icon class="spin">hourglass_empty</mat-icon> }
                 Save Record
@@ -124,7 +123,7 @@ import {
         <div class="summary-bar">
           <div class="summary-chip">
             <mat-icon>build</mat-icon>
-            <span>{{ records.length }} records</span>
+            <span>{{ records.length }} {{ records.length === 1 ? 'record' : 'records' }}</span>
           </div>
         </div>
         <div class="records-list">
@@ -144,7 +143,7 @@ import {
                   </span>
                 </div>
                 <div class="record-meta">
-                  {{ r.serviceDate | date:'mediumDate' }}
+                  {{ r.serviceDate | date:'d MMM y' }}
                   @if (r.vendor) { · <strong>{{ r.vendor }}</strong> }
                 </div>
                 @if (r.notes) { <div class="record-notes">{{ r.notes }}</div> }
@@ -153,7 +152,7 @@ import {
                 @if (r.amount) {
                   <div class="record-amount">{{ r.amount | currency:'INR':'symbol':'1.0-0' }}</div>
                 }
-                <button mat-icon-button (click)="deleteRecord(r)" class="delete-btn">
+                <button (click)="deleteRecord(r)" class="icon-btn delete-btn" aria-label="Delete">
                   <mat-icon>delete_outline</mat-icon>
                 </button>
               </div>
@@ -165,14 +164,10 @@ import {
     </div>
   `,
   styles: [`
-    .page-container { padding:var(--sp-4); max-width:900px; margin:0 auto; }
-    .page-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:var(--sp-4); flex-wrap:wrap; gap:var(--sp-3); }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0 0 4px; }
-    .page-subtitle { font-size:13px; color:var(--c-text-3); margin:0; }
 
     .log-panel { background:var(--c-surface); border:1px solid var(--brand); border-radius:var(--r-xl); padding:var(--sp-4); margin-bottom:var(--sp-4); }
     .panel-title { font-size:15px; font-weight:700; color:var(--c-text); margin:0 0 var(--sp-3); }
-    .log-form { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
+    .log-form { display:grid; grid-template-columns:1fr 1fr; gap:0 var(--sp-3); }
     .full-span { grid-column:1/-1; }
     .form-actions { display:flex; justify-content:flex-end; gap:var(--sp-2); }
 
@@ -182,27 +177,27 @@ import {
     .records-list { display:flex; flex-direction:column; gap:var(--sp-2); }
     .record-row { display:flex; align-items:flex-start; gap:var(--sp-3); background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); padding:14px 16px; transition:box-shadow var(--t-fast); &:hover { box-shadow:var(--shadow-sm); } }
     .record-icon { width:40px; height:40px; border-radius:var(--r-lg); display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { font-size:20px; } }
-    .type-cleaning   { background:rgba(59,130,246,0.12); mat-icon { color:#3b82f6; } }
-    .type-repair     { background:rgba(245,158,11,0.12); mat-icon { color:#f59e0b; } }
-    .type-replacement{ background:rgba(239,68,68,0.12);  mat-icon { color:#ef4444; } }
-    .type-upgrade    { background:rgba(16,185,129,0.12); mat-icon { color:#10b981; } }
+    .type-cleaning   { background:rgba(59,130,246,0.12); mat-icon { color:var(--info-text); } }
+    .type-repair     { background:rgba(245,158,11,0.12); mat-icon { color:var(--warning-text); } }
+    .type-replacement{ background:rgba(239,68,68,0.12);  mat-icon { color:var(--danger-text); } }
+    .type-upgrade    { background:rgba(16,185,129,0.12); mat-icon { color:var(--success-text); } }
     .record-info { flex:1; }
     .record-header { display:flex; align-items:center; gap:var(--sp-2); flex-wrap:wrap; margin-bottom:4px; }
     .asset-link { text-decoration:none; color:inherit; display:flex; align-items:center; gap:6px; }
-    .asset-code { font-size:11px; color:var(--brand); font-weight:700; }
+    .asset-code { font-size:11px; color:var(--brand-text); font-weight:700; }
     .asset-name { font-size:14px; font-weight:600; color:var(--c-text); }
     .service-type-badge { font-size:10px; font-weight:700; padding:2px 7px; border-radius:var(--r-full); text-transform:uppercase; }
-    .type-badge-cleaning   { background:rgba(59,130,246,0.12); color:#3b82f6; }
-    .type-badge-repair     { background:rgba(245,158,11,0.12); color:#f59e0b; }
-    .type-badge-replacement{ background:rgba(239,68,68,0.12);  color:#ef4444; }
-    .type-badge-upgrade    { background:rgba(16,185,129,0.12); color:#10b981; }
+    .type-badge-cleaning   { background:rgba(59,130,246,0.12); color:var(--info-text); }
+    .type-badge-repair     { background:rgba(245,158,11,0.12); color:var(--warning-text); }
+    .type-badge-replacement{ background:rgba(239,68,68,0.12);  color:var(--danger-text); }
+    .type-badge-upgrade    { background:rgba(16,185,129,0.12); color:var(--success-text); }
     .record-meta { font-size:12px; color:var(--c-text-3); }
     .record-notes { font-size:12px; color:var(--c-text-2); margin-top:4px; }
     .record-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
     .record-amount { font-size:14px; font-weight:700; color:var(--c-text); }
-    .delete-btn { &:hover { color:var(--danger); } }
+    .delete-btn { &:hover { color:var(--danger-text); } }
 
-    .empty-state { text-align:center; padding:80px var(--sp-4); mat-icon { font-size:64px; width:64px; height:64px; color:var(--c-text-3); display:block; margin:0 auto var(--sp-3); } h3 { font-size:18px; font-weight:700; color:var(--c-text); margin:0 0 8px; } p { font-size:13px; color:var(--c-text-3); margin:0; } }
+    .empty-state { text-align:center; padding:80px var(--sp-4); mat-icon { font-size:48px; color:var(--c-text-3); display:block; margin:0 auto var(--sp-3); } h3 { font-size:18px; font-weight:700; color:var(--c-text); margin:0 0 8px; } p { font-size:13px; color:var(--c-text-3); margin:0; } }
 
     .spin { animation:spin 1s linear infinite; }
     @keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }

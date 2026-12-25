@@ -10,11 +10,12 @@ import { ApiService } from '../../../core/services/api.service';
 import { EventType, OrderStatus } from '../../../shared/models/order.models';
 import { PhotographyPackage } from '../../../shared/models/package.models';
 import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
+import { FieldErrorComponent } from '../../../shared/components/field-error/field-error.component';
 
 @Component({
   selector: 'app-order-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, MatAutocompleteModule, HumanizePipe],
+  imports: [FieldErrorComponent, CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, MatAutocompleteModule, HumanizePipe],
   template: `
     <div class="page-wrapper">
       <div class="page-header animate-fade-up">
@@ -37,8 +38,8 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 
           <div class="form-row">
             <div class="form-group">
-              <label>Client Name (search) *</label>
-              <input class="form-control" [formControl]="clientSearch" [matAutocomplete]="clientAuto"
+              <label for="order-form-client-name-search">Client Name (search) *</label>
+              <input id="order-form-client-name-search" class="form-control" [formControl]="clientSearch" [matAutocomplete]="clientAuto"
                 (blur)="form.get('clientId')!.markAsTouched()"
                 placeholder="Search by name or mobile…">
               <mat-autocomplete #clientAuto (optionSelected)="onClientSelect($event.option.value)">
@@ -52,44 +53,47 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
             </div>
 
             <div class="form-group">
-              <label>Event Type *</label>
-              <select class="form-control" formControlName="eventType">
+              <label for="order-form-event-type">Event Type *</label>
+              <select id="order-form-event-type" class="form-control" formControlName="eventType">
                 <option value="" disabled>Select event type</option>
                 @for (t of eventTypes; track t) {
                   <option [value]="t">{{ t | humanize }}</option>
                 }
               </select>
+              <app-field-error [field]="form.get('eventType')" label="Event type" />
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label>Event Date *</label>
-              <input class="form-control" type="date" formControlName="eventDate">
+              <label for="order-form-event-date">Event Date *</label>
+              <input id="order-form-event-date" class="form-control" type="date" formControlName="eventDate">
+              <app-field-error [field]="form.get('eventDate')" label="Event date" />
             </div>
             <div class="form-group">
-              <label>Location</label>
-              <input class="form-control" formControlName="location" placeholder="City / area">
+              <label for="order-form-location">Location</label>
+              <input id="order-form-location" class="form-control" formControlName="location" placeholder="City / area">
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label>Venue</label>
-              <input class="form-control" formControlName="venue" placeholder="Venue name">
+              <label for="order-form-venue">Venue</label>
+              <input id="order-form-venue" class="form-control" formControlName="venue" placeholder="Venue name">
             </div>
             <div class="form-group">
-              <label>Package Name</label>
-              <input class="form-control" formControlName="packageName" placeholder="e.g. Premium Wedding">
+              <label for="order-form-package-name">Package Name</label>
+              <input id="order-form-package-name" class="form-control" formControlName="packageName" placeholder="e.g. Premium Wedding">
             </div>
           </div>
 
           @if (packages.length > 0) {
             <div class="form-group">
-              <label>Quick-fill from Package</label>
+              <div class="field-label">Quick-fill from Package</div>
               <div class="pkg-grid">
                 @for (pkg of packages; track pkg.id) {
-                  <div class="pkg-card" [class.pkg-selected]="selectedPackageId === pkg.id"
+                  <div class="pkg-card" role="button" tabindex="0" [class.pkg-selected]="selectedPackageId === pkg.id"
+                       [attr.aria-pressed]="selectedPackageId === pkg.id" (keydown.enter)="onPackageSelect(pkg)"
                        (click)="onPackageSelect(pkg)">
                     @if (selectedPackageId === pkg.id) {
                       <div class="pkg-badge">Selected</div>
@@ -132,29 +136,30 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 
           <div class="form-row">
             <div class="form-group">
-              <label>Total Amount (₹)</label>
+              <label for="order-form-total">Total Amount (₹)</label>
               <div class="amt-field">
                 <span class="amt-prefix">₹</span>
-                <input class="form-control" style="padding-left:28px" formControlName="totalAmount" type="number" min="0">
+                <input id="order-form-total" class="form-control" style="padding-left:28px" formControlName="totalAmount" type="number" min="0">
               </div>
             </div>
             <div class="form-group">
-              <label>Advance Paid (₹)</label>
+              <label for="order-form-advance">Advance Paid (₹)</label>
               <div class="amt-field">
                 <span class="amt-prefix">₹</span>
-                <input class="form-control" style="padding-left:28px" formControlName="advanceAmount" type="number" min="0">
+                <input id="order-form-advance" class="form-control" style="padding-left:28px" formControlName="advanceAmount" type="number" min="0">
               </div>
+              @if (advanceTooHigh) { <div class="field-error">Advance cannot be more than the total amount</div> }
             </div>
           </div>
 
           <div class="form-group">
-            <label>Notes</label>
-            <textarea class="form-control" formControlName="notes" rows="3" placeholder="Notes about this booking..."></textarea>
+            <label for="order-form-notes">Notes</label>
+            <textarea id="order-form-notes" class="form-control" formControlName="notes" rows="3" placeholder="Notes about this booking..."></textarea>
           </div>
 
           <div class="form-actions">
             <button type="button" class="btn-secondary" (click)="router.navigate(['/orders'])">Cancel</button>
-            <button type="submit" class="btn-primary" [disabled]="form.invalid || loading">
+            <button type="submit" class="btn-primary" [disabled]="form.invalid || advanceTooHigh || loading">
               {{ isEdit ? 'Update' : 'Create' }} Booking
             </button>
           </div>
@@ -169,7 +174,6 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
       position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
       color: var(--c-text-2); font-weight: 600; font-size: 13px; pointer-events: none;
     }
-    .field-error { color: var(--c-danger, #dc2626); font-size: 12px; margin-top: 4px; }
 
     .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-2); }
     .pkg-card {
@@ -242,6 +246,11 @@ export class OrderFormComponent implements OnInit {
       switchMap(q => q ? this.api.getClients({ search: q, size: 10 }) : of({ content: [] }))
     ).subscribe(r => this.filteredClients = r.content);
 
+    const presetClient = +this.route.snapshot.queryParams['clientId'];
+    if (!this.isEdit && presetClient) {
+      this.api.getClient(presetClient).subscribe(c => this.onClientSelect(c));
+    }
+
     if (this.isEdit) {
       this.api.getOrder(this.orderId!).subscribe(o => {
         this.form.patchValue({
@@ -258,6 +267,10 @@ export class OrderFormComponent implements OnInit {
         this.clientSearch.setValue(o.client.name, { emitEvent: false });
       });
     }
+  }
+
+  get advanceTooHigh(): boolean {
+    return +(this.form.value.advanceAmount || 0) > +(this.form.value.totalAmount || 0);
   }
 
   onClientSelect(client: any): void {

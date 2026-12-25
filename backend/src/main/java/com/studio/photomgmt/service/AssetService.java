@@ -1,5 +1,7 @@
 package com.studio.photomgmt.service;
 
+import com.studio.photomgmt.repository.AssetAssignmentRepository;
+import com.studio.photomgmt.exception.BusinessException;
 import com.studio.photomgmt.dto.AssetDto;
 import com.studio.photomgmt.entity.Asset;
 import com.studio.photomgmt.entity.Studio;
@@ -24,6 +26,7 @@ public class AssetService {
 
     private final AssetRepository           assetRepository;
     private final AssetMaintenanceRepository maintenanceRepository;
+    private final AssetAssignmentRepository assignmentRepository;
     private final StudioRepository          studioRepository;
     private final TenantContext             tenant;
 
@@ -118,7 +121,14 @@ public class AssetService {
     }
 
     public void delete(Long id) {
-        assetRepository.delete(findById(id));
+        Asset asset = findById(id);
+        if (asset.getAssetStatus() == Asset.AssetStatus.ASSIGNED) {
+            throw new BusinessException("This asset is with an employee. Record its return before deleting it.");
+        }
+        if (assignmentRepository.existsByAssetId(id) || maintenanceRepository.existsByAssetId(id)) {
+            throw new BusinessException("This asset has assignment or maintenance history, so it cannot be deleted. Set its status to Retired instead.");
+        }
+        assetRepository.delete(asset);
     }
 
     /* - Helpers - */

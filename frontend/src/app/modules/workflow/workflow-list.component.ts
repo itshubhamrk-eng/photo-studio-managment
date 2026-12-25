@@ -46,7 +46,7 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
                 </div>
                 <div class="pick-info">
                   <div class="pick-order">{{ o.orderNumber }} — {{ o.clientName }}</div>
-                  <div class="pick-meta">{{ o.eventType | humanize }} · {{ o.eventDate | date:'d MMM yyyy' }}</div>
+                  <div class="pick-meta">{{ o.eventType | humanize }} · {{ o.eventDate | date:'d MMM y' }}</div>
                   @if (tasks.get(o.id); as t) {
                     <div class="pick-next">Next: {{ t.task }} <app-due-badge [dueDate]="t.dueDate" [daysLate]="t.daysLate" /></div>
                   }
@@ -75,10 +75,10 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
               <div class="wf-order-info">
                 <div class="heading-sm">{{ workflow?.clientName || 'Booking' }}</div>
                 <div class="muted text-sm mt-1">
-                  @if (workflow; as w) { {{ w.orderNumber }} · {{ w.eventType | humanize }}, {{ w.eventDate | date:'d MMM yyyy' }} }
+                  @if (workflow; as w) { {{ w.orderNumber }} · {{ w.eventType | humanize }}, {{ w.eventDate | date:'d MMM y' }} }
                 </div>
               </div>
-              <a [routerLink]="['/orders', orderId]" class="btn-icon" matTooltip="View order">
+              <a [routerLink]="['/orders', orderId]" class="btn-icon" matTooltip="View order" aria-label="View order">
                 <mat-icon>open_in_new</mat-icon>
               </a>
             </div>
@@ -124,7 +124,7 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
                       {{ stage.label }}
                     </div>
                     @if (getStageDate(stage.value)) {
-                      <div class="tl-date">{{ getStageDate(stage.value) | date:'d MMM yyyy, h:mm a' }}</div>
+                      <div class="tl-date">{{ getStageDate(stage.value) | date:'d MMM y, h:mm a' }}</div>
                     }
                   </div>
                 </div>
@@ -145,7 +145,7 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
                     <div class="done-icon"><mat-icon>check_circle</mat-icon></div>
                     <div>
                       <div class="heading-xs">All steps complete</div>
-                      <div class="muted text-sm mt-1">Delivered {{ w.deliveredAt | date:'d MMM yyyy' }}</div>
+                      <div class="muted text-sm mt-1">Delivered {{ w.deliveredAt | date:'d MMM y' }}</div>
                     </div>
                   </div>
                 } @else {
@@ -260,10 +260,10 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
   `,
   styles: [`
     /* Picker */
-    .picker-card { padding: 24px; max-width: 760px; }
+    .picker-card { padding: 24px; }
     .picker-head {
       display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
-      mat-icon { font-size: 28px; width: 28px; height: 28px; color: var(--brand); flex-shrink: 0; }
+      mat-icon { font-size: 28px; width: 28px; height: 28px; color: var(--brand-text); flex-shrink: 0; }
     }
     .picker-list { display: flex; flex-direction: column; gap: 4px; }
     .pick-row {
@@ -284,12 +284,20 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
     .et-birthday   { background: var(--grad-amber); }
     .et-maternity  { background: var(--grad-green); }
     .et-corporate  { background: var(--grad-blue); }
+    .et-portrait   { background: var(--grad-teal, linear-gradient(135deg,#0d9488,#0e7490)); }
     .et-other      { background: linear-gradient(135deg,#64748b,#94a3b8); }
     .pick-info  { flex: 1; min-width: 0; }
-    .pick-order { font-size: 14px; font-weight: 700; color: var(--c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pick-order { font-size: 14px; font-weight: 700; color: var(--c-text); overflow-wrap: anywhere; }
     .pick-meta  { font-size: 12px; color: var(--c-text-2); margin-top: 2px; }
     .pick-next  { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--c-text); margin-top: 5px; }
     .pick-arrow { color: var(--c-text-3); font-size: 20px; flex-shrink: 0; }
+
+    @media (max-width: 600px) {
+      .picker-card { padding: 16px; }
+      .pick-row { padding: 10px 0; flex-wrap: wrap; }
+      .pick-info { flex-basis: calc(100% - 90px); }
+      .pick-row .badge { order: 1; margin-left: 54px; }
+    }
 
     /* Workflow layout */
     .wf-layout {
@@ -315,12 +323,12 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
     }
     .wf-progress-info { display: flex; align-items: center; justify-content: space-between; }
     .wf-step-label { font-size: 12px; font-weight: 600; color: var(--c-text-2); }
-    .wf-pct { font-size: 12px; font-weight: 700; color: var(--brand); }
+    .wf-pct { font-size: 12px; font-weight: 700; color: var(--brand-text); }
 
     /* Timeline node text */
     .tl-stage-name { font-size: 13px; font-weight: 600; }
-    .done-text    { color: var(--success); }
-    .active-text  { color: var(--brand); font-weight: 700; }
+    .done-text    { color: var(--success-text); }
+    .active-text  { color: var(--brand-text); font-weight: 700; }
     .pending-text { color: var(--c-text-3); font-weight: 500; }
     .tl-date { font-size: 11px; color: var(--c-text-3); margin-top: 3px; font-weight: 500; }
 
@@ -340,19 +348,18 @@ import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
     .check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: var(--c-text); cursor: pointer; }
     .check input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--brand); flex-shrink: 0; }
     .blocker { display: flex; gap: 10px; padding: 12px; border-radius: var(--r-md); background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); font-size: 13px; line-height: 1.5; color: var(--c-text);
-      mat-icon { font-size: 18px; width: 18px; height: 18px; color: #dc2626; flex-shrink: 0; }
-      a { color: var(--brand); font-weight: 700; } }
-    .warn { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #b45309; mat-icon { font-size: 17px; width: 17px; height: 17px; flex-shrink: 0; } }
-    :host-context(.dark-theme) .warn { color: #fbbf24; }
+      mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--danger-text); flex-shrink: 0; }
+      a { color: var(--brand-text); font-weight: 700; } }
+    .warn { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--warning-text); mat-icon { font-size: 17px; width: 17px; height: 17px; flex-shrink: 0; } }
     .money { display: flex; justify-content: space-between; font-size: 13px; color: var(--c-text-2); strong { color: var(--c-text); } }
     .money.total { border-top: 1px solid var(--c-border); padding-top: 10px; }
     .done-state { display: flex; align-items: center; gap: 14px; padding: 16px; background: rgba(16,185,129,0.06); border-radius: var(--r-lg); border: 1px solid rgba(16,185,129,0.2); }
-    .done-icon { mat-icon { font-size: 32px; width: 32px; height: 32px; color: var(--success); } }
+    .done-icon { mat-icon { font-size: 32px; width: 32px; height: 32px; color: var(--success-text); } }
 
     /* Notes */
     .notes-card { padding: 20px; }
     .note-item { padding: 12px; background: var(--c-surface-2); border-radius: var(--r-lg); margin-bottom: 8px; border: 1px solid var(--c-border); &:last-child { margin-bottom: 0; } }
-    .note-stage-tag { display: inline-block; font-size: 9px; font-weight: 700; padding: 2px 8px; background: var(--brand-alpha); color: var(--brand); border-radius: var(--r-full); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .note-stage-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; background: var(--brand-alpha); color: var(--brand-text); border-radius: var(--r-full); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
     .note-body { font-size: 13px; color: var(--c-text); line-height: 1.5; margin-bottom: 5px; }
     .note-meta { font-size: 11px; color: var(--c-text-3); font-weight: 500; }
   `]
@@ -433,7 +440,7 @@ export class WorkflowListComponent implements OnInit {
     if (this.isEnquiry) return (w.paidAmount ?? 0) > 0 ? '' : 'No advance payment is recorded for this booking.';
     if (w.nextStage !== 'DELIVERED') return '';
     if (!w.totalAmount) return 'No price is set for this booking, so the balance can’t be checked.';
-    return (w.balanceAmount ?? 0) > 0 ? `₹${w.balanceAmount!.toLocaleString('en-US')} is still to be paid.` : '';
+    return (w.balanceAmount ?? 0) > 0 ? `₹${w.balanceAmount!.toLocaleString('en-IN')} is still to be paid.` : '';
   }
   get canSubmit(): boolean {
     if (this.workflow?.nextStage === 'PHOTOS_COPIED' && !this.backupConfirmed) return false;
@@ -543,7 +550,7 @@ export class WorkflowListComponent implements OnInit {
   eventIcon(type: string): string {
     const m: Record<string, string> = {
       WEDDING: 'favorite', ENGAGEMENT: 'diamond', PRE_WEDDING: 'photo_camera',
-      BIRTHDAY: 'cake', MATERNITY: 'pregnant_woman', CORPORATE: 'business', OTHER: 'event'
+      BIRTHDAY: 'cake', MATERNITY: 'pregnant_woman', CORPORATE: 'business', PORTRAIT: 'portrait', OTHER: 'event'
     };
     return m[type] || 'assignment';
   }

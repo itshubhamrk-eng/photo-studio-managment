@@ -54,7 +54,7 @@ type Tab = 'late' | 'today' | 'upcoming' | 'delivered';
             <a class="task-row" routerLink="/workflow" [queryParams]="{ orderId: t.orderId }">
               <div class="task-main">
                 <div class="task-title">{{ t.task || 'Delivered' }}</div>
-                <div class="task-meta">{{ t.clientName }} · {{ t.eventType | humanize }}, {{ t.eventDate | date:'d MMM yyyy' }} · {{ t.orderNumber }}</div>
+                <div class="task-meta">{{ t.clientName }} · {{ t.eventType | humanize }}, {{ t.eventDate | date:'d MMM y' }} · {{ t.orderNumber }}</div>
                 @for (w of t.warnings; track w) {
                   <div class="task-warn"><mat-icon>warning_amber</mat-icon>{{ w }}</div>
                 }
@@ -98,8 +98,7 @@ type Tab = 'late' | 'today' | 'upcoming' | 'delivered';
     .task-main { flex:1; min-width:0; }
     .task-title { font-size:14px; font-weight:700; color:var(--c-text); }
     .task-meta { font-size:12px; color:var(--c-text-2); margin-top:3px; overflow-wrap:anywhere; }
-    .task-warn { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:#b45309; margin-top:5px; }
-    :host-context(.dark-theme) .task-warn { color:#fbbf24; }
+    .task-warn { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--warning-text); margin-top:5px; }
     .task-warn mat-icon { font-size:15px; width:15px; height:15px; flex-shrink:0; }
     .task-side { display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0; }
     .task-owner { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--c-text-2); }

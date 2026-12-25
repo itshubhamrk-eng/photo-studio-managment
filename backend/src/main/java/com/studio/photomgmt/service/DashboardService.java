@@ -1,5 +1,7 @@
 package com.studio.photomgmt.service;
 
+import com.studio.photomgmt.entity.Employee;
+import com.studio.photomgmt.entity.Album;
 import com.studio.photomgmt.dto.DashboardDto;
 import com.studio.photomgmt.entity.Order;
 import com.studio.photomgmt.repository.*;
@@ -24,7 +26,13 @@ public class DashboardService {
     private final OrderRepository   orderRepository;
     private final PaymentRepository paymentRepository;
     private final ExpenseRepository expenseRepository;
+    private final AlbumRepository    albumRepository;
+    private final EmployeeRepository employeeRepository;
     private final TenantContext     tenant;
+
+    private static final List<Album.AlbumStatus> IN_PROGRESS_ALBUMS = List.of(
+        Album.AlbumStatus.PENDING, Album.AlbumStatus.DESIGNING,
+        Album.AlbumStatus.SENT_FOR_PRINTING, Album.AlbumStatus.PRINTING);
 
     /* - Studio-scoped stats (default) - */
 
@@ -54,7 +62,7 @@ public class DashboardService {
         stats.setPendingPayments(pending != null ? pending : BigDecimal.ZERO);
 
         stats.setUpcomingEvents(
-            orderRepository.findUpcomingByStudio(studioId, now, now.plusDays(7)).size());
+            orderRepository.findUpcomingByStudio(studioId, now, now.plusDays(30)).size());
 
         stats.setPendingDeliveries(orderRepository.countByStudioIdAndStatus(studioId, Order.OrderStatus.PRINTING));
         stats.setActiveEditing(orderRepository.countByStudioIdAndStatus(studioId, Order.OrderStatus.EDITING));
@@ -64,8 +72,27 @@ public class DashboardService {
         stats.setAlbumDesigning(orderRepository.countByStudioIdAndStatus(studioId, Order.OrderStatus.ALBUM_DESIGNING));
         stats.setPrinting(orderRepository.countByStudioIdAndStatus(studioId, Order.OrderStatus.PRINTING));
         stats.setDelivered(orderRepository.countByStudioIdAndStatus(studioId, Order.OrderStatus.DELIVERED));
+        stats.setTodayShoots(orderRepository.countByStudioIdAndEventDateAndStatusNot(
+            studioId, now, Order.OrderStatus.CANCELLED));
+        stats.setAlbumsInProgress(IN_PROGRESS_ALBUMS.stream()
+            .mapToLong(status -> albumRepository.countByOrder_Studio_IdAndStatus(studioId, status)).sum());
+        stats.setPhotographers(countStaff(studioId, Employee.EmployeeRole.PHOTOGRAPHER));
+        stats.setVideographers(countStaff(studioId, Employee.EmployeeRole.VIDEOGRAPHER));
+        stats.setEditors(countStaff(studioId, Employee.EmployeeRole.EDITOR));
+        stats.setAlbumDesigners(countStaff(studioId, Employee.EmployeeRole.ALBUM_DESIGNER));
+        stats.setFreelancers(countStaff(studioId, Employee.EmployeeRole.FREELANCER));
 
+        if (!tenant.canSeeFinance()) {
+            stats.setMonthlyRevenue(null);
+            stats.setMonthlyExpenses(null);
+            stats.setMonthlyProfit(null);
+            stats.setPendingPayments(null);
+        }
         return stats;
+    }
+
+    private long countStaff(Long studioId, Employee.EmployeeRole role) {
+        return employeeRepository.countByStudioIdAndStatusAndRole(studioId, Employee.EmployeeStatus.ACTIVE, role);
     }
 
     /* - Platform-wide stats (SYSTEM_ADMIN) - */
@@ -92,7 +119,7 @@ public class DashboardService {
         BigDecimal pending = orderRepository.sumPendingPayments();
         stats.setPendingPayments(pending != null ? pending : BigDecimal.ZERO);
         stats.setUpcomingEvents(
-            orderRepository.findUpcomingEvents(now, now.plusDays(7)).size());
+            orderRepository.findUpcomingEvents(now, now.plusDays(30)).size());
         stats.setPendingDeliveries(orderRepository.countByStatus(Order.OrderStatus.PRINTING));
         stats.setActiveEditing(orderRepository.countByStatus(Order.OrderStatus.EDITING));
         stats.setSelectionPending(orderRepository.countByStatus(Order.OrderStatus.SELECTION_PENDING));
@@ -101,6 +128,7 @@ public class DashboardService {
         stats.setAlbumDesigning(orderRepository.countByStatus(Order.OrderStatus.ALBUM_DESIGNING));
         stats.setPrinting(orderRepository.countByStatus(Order.OrderStatus.PRINTING));
         stats.setDelivered(orderRepository.countByStatus(Order.OrderStatus.DELIVERED));
+        stats.setTodayShoots(orderRepository.countByEventDateAndStatusNot(now, Order.OrderStatus.CANCELLED));
         return stats;
     }
 

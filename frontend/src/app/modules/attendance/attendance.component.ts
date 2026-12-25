@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 import { MatIconModule } from '@angular/material/icon';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../../core/services/api.service';
@@ -26,9 +27,9 @@ function todayIso(): string {
 @Component({
   selector: 'app-attendance',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule],
+  imports: [HumanizePipe, CommonModule, FormsModule, MatIconModule],
   template: `
-    <div class="attendance-wrap">
+    <div class="page-wrapper">
 
       <div class="page-header">
         <div class="header-left">
@@ -37,7 +38,7 @@ function todayIso(): string {
           </div>
           <div>
             <h1 class="page-title">Attendance</h1>
-            <p class="page-sub">{{ canManage ? 'Mark and track daily staff attendance' : 'Your attendance record' }}</p>
+            <p class="page-subtitle">{{ canManage ? 'Mark and track daily staff attendance' : 'Your attendance record' }}</p>
           </div>
         </div>
         @if (canManage) {
@@ -52,9 +53,9 @@ function todayIso(): string {
       @if (canManage && view === 'roster') {
 
         <div class="date-bar card">
-          <button class="icon-btn" (click)="shiftDate(-1)"><mat-icon>chevron_left</mat-icon></button>
-          <input type="date" class="form-control date-input" [(ngModel)]="selectedDate" (change)="loadRoster()">
-          <button class="icon-btn" (click)="shiftDate(1)"><mat-icon>chevron_right</mat-icon></button>
+          <button class="icon-btn" (click)="shiftDate(-1)" aria-label="Previous"><mat-icon>chevron_left</mat-icon></button>
+          <input type="date" aria-label="Date" class="form-control date-input" [(ngModel)]="selectedDate" (change)="loadRoster()">
+          <button class="icon-btn" (click)="shiftDate(1)" aria-label="Next"><mat-icon>chevron_right</mat-icon></button>
           <button class="btn-secondary btn-sm" (click)="goToday()">Today</button>
         </div>
 
@@ -92,7 +93,7 @@ function todayIso(): string {
               <p>No active employees found for this studio.</p>
             </div>
           } @else {
-            <table class="data-table">
+            <div class="table-scroll"><table class="data-table">
               <thead>
                 <tr>
                   <th>Employee</th>
@@ -109,10 +110,10 @@ function todayIso(): string {
                       <div class="emp-name">{{ row.employeeName }}</div>
                       <div class="emp-sub">{{ row.employeeCode }}</div>
                     </td>
-                    <td>{{ row.role }}</td>
+                    <td>{{ row.role | humanize }}</td>
                     <td>
                       @if (row.status) {
-                        <span class="status-pill" [style.background]="statusColor(row.status)+'18'" [style.color]="statusColor(row.status)">
+                        <span class="status-pill tone" [style.--tone]="statusColor(row.status)">
                           {{ statusLabel(row.status) }}
                         </span>
                       } @else {
@@ -124,18 +125,18 @@ function todayIso(): string {
                         @for (s of statusOptions; track s.value) {
                           <button class="mark-btn" [class.active]="row.status === s.value"
                                   [style.--mc]="s.color" [disabled]="marking === row.employeeId"
-                                  [title]="s.label" (click)="quickMark(row, s.value)">
+                                  [title]="s.label" [attr.aria-label]="s.label" [attr.aria-pressed]="row.status === s.value" (click)="quickMark(row, s.value)">
                             {{ s.short }}
                           </button>
                         }
                       </div>
                     </td>
                     <td>
-                      <button class="icon-btn" (click)="openDetail(row)" title="Details / times / notes">
+                      <button class="icon-btn" (click)="openDetail(row)" title="Details / times / notes" aria-label="Details / times / notes">
                         <mat-icon>edit_note</mat-icon>
                       </button>
                       @if (row.attendanceId && canDelete) {
-                        <button class="icon-btn danger" (click)="unmark(row)" title="Unmark">
+                        <button class="icon-btn danger" (click)="unmark(row)" title="Unmark" aria-label="Unmark">
                           <mat-icon>delete_outline</mat-icon>
                         </button>
                       }
@@ -143,7 +144,7 @@ function todayIso(): string {
                   </tr>
                 }
               </tbody>
-            </table>
+            </table></div>
           }
         </div>
       }
@@ -152,12 +153,12 @@ function todayIso(): string {
       @if (view === 'my') {
 
         <div class="date-bar card">
-          <button class="icon-btn" (click)="shiftMonth(-1)"><mat-icon>chevron_left</mat-icon></button>
+          <button class="icon-btn" (click)="shiftMonth(-1)" aria-label="Previous"><mat-icon>chevron_left</mat-icon></button>
           <div class="month-label">{{ monthLabel }}</div>
-          <button class="icon-btn" (click)="shiftMonth(1)"><mat-icon>chevron_right</mat-icon></button>
+          <button class="icon-btn" (click)="shiftMonth(1)" aria-label="Next"><mat-icon>chevron_right</mat-icon></button>
         </div>
 
-        <div class="stats-grid stats-grid-4">
+        <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><mat-icon>check_circle</mat-icon></div>
             <div class="stat-body"><div class="stat-num">{{ myCount('PRESENT') }}</div><div class="stat-label">Present</div></div>
@@ -185,7 +186,7 @@ function todayIso(): string {
               <p>No attendance recorded for this month yet.</p>
             </div>
           } @else {
-            <table class="data-table">
+            <div class="table-scroll"><table class="data-table">
               <thead>
                 <tr>
                   <th>Date</th>
@@ -198,9 +199,9 @@ function todayIso(): string {
               <tbody>
                 @for (r of myRecords; track r.id) {
                   <tr>
-                    <td>{{ r.date | date:'EEE, dd MMM' }}</td>
+                    <td>{{ r.date | date:'EEE, d MMM' }}</td>
                     <td>
-                      <span class="status-pill" [style.background]="statusColor(r.status)+'18'" [style.color]="statusColor(r.status)">
+                      <span class="status-pill tone" [style.--tone]="statusColor(r.status)">
                         {{ statusLabel(r.status) }}
                       </span>
                     </td>
@@ -210,7 +211,7 @@ function todayIso(): string {
                   </tr>
                 }
               </tbody>
-            </table>
+            </table></div>
           }
         </div>
       }
@@ -219,15 +220,15 @@ function todayIso(): string {
     <!-- Detail modal: check-in/out + notes for one roster row -->
     @if (detailRow) {
       <div class="modal-overlay" (click)="closeDetail()">
-        <div class="modal-panel" (click)="$event.stopPropagation()">
+        <div class="modal-panel" style="max-width:480px" (click)="$event.stopPropagation()">
           <div class="modal-header">
-            <h3>{{ detailRow.employeeName }} — {{ selectedDate | date:'dd MMM yyyy' }}</h3>
-            <button class="icon-btn" (click)="closeDetail()"><mat-icon>close</mat-icon></button>
+            <h3>{{ detailRow.employeeName }} — {{ selectedDate | date:'d MMM y' }}</h3>
+            <button class="icon-btn" (click)="closeDetail()" aria-label="Close"><mat-icon>close</mat-icon></button>
           </div>
           <div class="modal-body">
             <div class="form-group">
-              <label>Status</label>
-              <select class="form-control" [(ngModel)]="detailForm.status">
+              <label for="attendance-status">Status</label>
+              <select id="attendance-status" class="form-control" [(ngModel)]="detailForm.status">
                 @for (s of statusOptions; track s.value) {
                   <option [value]="s.value">{{ s.label }}</option>
                 }
@@ -235,17 +236,17 @@ function todayIso(): string {
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Check In</label>
-                <input type="time" class="form-control" [(ngModel)]="detailForm.checkInTime">
+                <label for="attendance-check-in">Check In</label>
+                <input id="attendance-check-in" type="time" class="form-control" [(ngModel)]="detailForm.checkInTime">
               </div>
               <div class="form-group">
-                <label>Check Out</label>
-                <input type="time" class="form-control" [(ngModel)]="detailForm.checkOutTime">
+                <label for="attendance-check-out">Check Out</label>
+                <input id="attendance-check-out" type="time" class="form-control" [(ngModel)]="detailForm.checkOutTime">
               </div>
             </div>
             <div class="form-group">
-              <label>Notes</label>
-              <textarea class="form-control" rows="3" [(ngModel)]="detailForm.notes" placeholder="Optional notes..."></textarea>
+              <label for="attendance-notes">Notes</label>
+              <textarea id="attendance-notes" class="form-control" rows="3" [(ngModel)]="detailForm.notes" placeholder="Optional notes..."></textarea>
             </div>
           </div>
           <div class="modal-footer">
@@ -259,57 +260,24 @@ function todayIso(): string {
     }
   `,
   styles: [`
-    .attendance-wrap { padding: var(--sp-4); max-width: 1400px; margin: 0 auto; }
 
-    .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--sp-4); flex-wrap:wrap; gap:var(--sp-3); }
-    .header-left { display:flex; align-items:center; gap:14px; }
-    .header-icon { width:48px; height:48px; border-radius:var(--r-lg); display:flex; align-items:center; justify-content:center; mat-icon { color:white; font-size:24px; } }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0; }
-    .page-sub { font-size:13px; color:var(--c-text-3); margin:2px 0 0; }
 
     .tab-switch { display:flex; gap:4px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:var(--r-lg); padding:3px; }
-    .tab-btn { padding:7px 14px; border:none; background:transparent; border-radius:var(--r-md); font-size:12.5px; font-weight:700; color:var(--c-text-3); cursor:pointer; transition:all var(--t-fast); &.active { background:var(--brand); color:white; } }
+    .tab-btn { padding:7px 14px; border:none; background:transparent; border-radius:var(--r-md); font-size:12.5px; font-weight:700; color:var(--c-text-3); cursor:pointer; transition:all var(--t-fast); &.active { background:var(--brand-dark, #4f46e5); color:white; } }
 
-    .date-bar { display:flex; align-items:center; gap:10px; padding:var(--sp-2) var(--sp-3); margin-bottom:var(--sp-3); }
-    .date-input { max-width:180px; }
+    .date-bar { flex-wrap:wrap; display:flex; align-items:center; gap:10px; padding:var(--sp-2) var(--sp-3); margin-bottom:var(--sp-3); }
+    .date-input { width:auto; flex:0 1 180px; min-width:0; }
     .month-label { font-size:14px; font-weight:700; color:var(--c-text); min-width:140px; text-align:center; }
     .btn-sm { padding:6px 12px; font-size:12px; }
 
-    .stats-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:var(--sp-3); margin-bottom:var(--sp-3); }
-    .stats-grid-4 { grid-template-columns:repeat(4,1fr); }
-    .stat-card { display:flex; align-items:center; gap:12px; padding:var(--sp-3); background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-lg); }
-    .stat-icon { width:44px; height:44px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { color:white; font-size:22px; } }
-    .stat-num { font-size:24px; font-weight:800; color:var(--c-text); line-height:1; }
-    .stat-label { font-size:12px; color:var(--c-text-3); margin-top:3px; }
 
-    .data-table { width:100%; border-collapse:collapse; }
-    .data-table th { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--c-text-3); padding:10px 12px; border-bottom:1px solid var(--c-border); text-align:left; }
-    .data-table td { padding:10px 12px; border-bottom:1px solid var(--c-border); font-size:13px; color:var(--c-text); vertical-align:middle; }
     .emp-name { font-weight:600; color:var(--c-text); }
     .emp-sub { font-size:11px; color:var(--c-text-3); margin-top:2px; }
 
-    .status-pill { font-size:11px; font-weight:700; padding:3px 10px; border-radius:var(--r-full); white-space:nowrap; }
     .status-pill.unmarked { background:var(--c-surface-2); color:var(--c-text-3); }
 
     .mark-buttons { display:flex; gap:4px; }
-    .mark-btn { width:30px; height:26px; border-radius:var(--r-md); border:1.5px solid var(--c-border); background:var(--c-surface); font-size:10.5px; font-weight:800; color:var(--c-text-3); cursor:pointer; transition:all var(--t-fast); &:hover { border-color:var(--mc); color:var(--mc); } &.active { background:var(--mc); border-color:var(--mc); color:white; } &:disabled { opacity:0.5; cursor:not-allowed; } }
-
-    .icon-btn { background:none; border:none; cursor:pointer; color:var(--c-text-3); display:inline-flex; align-items:center; padding:4px; border-radius:var(--r-md); &:hover { background:var(--c-surface-2); color:var(--c-text); } &.danger:hover { color:var(--danger); } }
-
-    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; display:flex; align-items:center; justify-content:center; padding:var(--sp-4); }
-    .modal-panel { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); width:100%; max-width:480px; max-height:90vh; overflow-y:auto; }
-    .modal-header { display:flex; align-items:center; justify-content:space-between; padding:var(--sp-3) var(--sp-4); border-bottom:1px solid var(--c-border); h3 { font-size:15px; font-weight:700; margin:0; } }
-    .modal-body { padding:var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-3); }
-    .modal-footer { display:flex; justify-content:flex-end; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--c-border); }
-
-    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
-    .form-group { display:flex; flex-direction:column; gap:6px; label { font-size:12px; font-weight:700; color:var(--c-text-2); text-transform:uppercase; letter-spacing:0.5px; } }
-    .form-control { padding:9px 12px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-text); font-size:13px; outline:none; width:100%; box-sizing:border-box; transition:border-color var(--t-fast); &:focus { border-color:var(--brand); } }
-
-    @media (max-width: 900px) {
-      .stats-grid, .stats-grid-4 { grid-template-columns: 1fr 1fr; }
-      .data-table { display:block; overflow-x:auto; }
-    }
+    .mark-btn { width:34px; height:32px; border-radius:var(--r-md); border:1.5px solid var(--c-border); background:var(--c-surface); font-size:11px; font-weight:800; color:var(--c-text-2); cursor:pointer; transition:all var(--t-fast); &:hover { border-color:var(--mc); color:var(--mc); } &.active { background:color-mix(in srgb, var(--mc) 62%, black); border-color:transparent; color:white; } &:disabled { opacity:0.5; cursor:not-allowed; } }
   `]
 })
 export class AttendanceComponent implements OnInit {

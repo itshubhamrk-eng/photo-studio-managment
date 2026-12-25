@@ -21,4 +21,6 @@ public interface AssetMaintenanceRepository extends JpaRepository<AssetMaintenan
 
     @Query("SELECT COALESCE(SUM(m.amount), 0) FROM AssetMaintenance m WHERE m.asset.id = :assetId")
     BigDecimal sumMaintenanceCostByAsset(Long assetId);
+
+    boolean existsByAssetId(Long assetId);
 }

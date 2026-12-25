@@ -2,16 +2,15 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
 import { ApiService } from '../../../core/services/api.service';
 import { AssetDashboardStats } from '../../../shared/models/asset.models';
 
 @Component({
   selector: 'app-asset-dashboard',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, RouterLink, MatIconModule, MatButtonModule],
+  imports: [CommonModule, CurrencyPipe, RouterLink, MatIconModule],
   template: `
-    <div class="page-container">
+    <div class="page-wrapper">
 
       <!-- Header -->
       <div class="page-header">
@@ -19,8 +18,8 @@ import { AssetDashboardStats } from '../../../shared/models/asset.models';
           <h1 class="page-title">Asset Dashboard</h1>
           <p class="page-subtitle">Overview of all studio equipment and inventory</p>
         </div>
-        <div class="header-actions">
-          <a routerLink="/assets/new" mat-flat-button color="primary">
+        <div class="page-actions">
+          <a class="btn-primary" routerLink="/assets/new">
             <mat-icon>add</mat-icon> Add Asset
           </a>
         </div>
@@ -140,26 +139,22 @@ import { AssetDashboardStats } from '../../../shared/models/asset.models';
     </div>
   `,
   styles: [`
-    .page-container { padding: var(--sp-4); max-width: 1400px; margin: 0 auto; }
-    .page-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:var(--sp-5); flex-wrap:wrap; gap:var(--sp-3); }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0 0 4px; }
-    .page-subtitle { font-size:13px; color:var(--c-text-3); margin:0; }
-    .header-actions { display:flex; gap:var(--sp-2); align-items:center; }
 
-    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:var(--sp-3); margin-bottom:var(--sp-5); }
-    .kpi-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); padding:var(--sp-4); display:flex; align-items:center; gap:var(--sp-3); transition:transform var(--t-fast),box-shadow var(--t-fast); &:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); } }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:var(--sp-3); margin-bottom:var(--sp-5); }
+    .kpi-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); padding:var(--sp-3); display:flex; align-items:center; gap:var(--sp-2); transition:transform var(--t-fast),box-shadow var(--t-fast); &:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); } }
     .kpi-icon { width:44px; height:44px; border-radius:var(--r-lg); display:flex; align-items:center; justify-content:center; flex-shrink:0; background:var(--c-surface-2); mat-icon { font-size:22px; width:22px; height:22px; color:var(--c-text-2); } }
     .kpi-label { font-size:11px; font-weight:600; color:var(--c-text-3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
     .kpi-value { font-size:24px; font-weight:800; color:var(--c-text); line-height:1; }
-    .kpi-brand .kpi-icon { background:var(--brand-alpha); mat-icon { color:var(--brand); } }
-    .kpi-green .kpi-icon { background:rgba(16,185,129,0.12); mat-icon { color:#10b981; } }
-    .kpi-blue .kpi-icon  { background:rgba(59,130,246,0.12); mat-icon { color:#3b82f6; } }
-    .kpi-orange .kpi-icon{ background:rgba(245,158,11,0.12); mat-icon { color:#f59e0b; } }
-    .kpi-red .kpi-icon   { background:rgba(239,68,68,0.12);  mat-icon { color:#ef4444; } }
-    .kpi-gray .kpi-icon  { background:rgba(100,116,139,0.12);mat-icon { color:#64748b; } }
-    .kpi-purple .kpi-icon{ background:rgba(168,85,247,0.12); mat-icon { color:#a855f7; } }
-    .kpi-warn .kpi-icon  { background:rgba(239,68,68,0.12);  mat-icon { color:#ef4444; } }
-    .kpi-warn .kpi-value { color:#ef4444; }
+    .kpi-brand .kpi-icon { background:var(--brand-alpha); mat-icon { color:var(--brand-text); } }
+    .kpi-green .kpi-icon { background:rgba(16,185,129,0.12); mat-icon { color:var(--success-text); } }
+    .kpi-blue .kpi-icon  { background:rgba(59,130,246,0.12); mat-icon { color:var(--info-text); } }
+    .kpi-orange .kpi-icon{ background:rgba(245,158,11,0.12); mat-icon { color:var(--warning-text); } }
+    .kpi-red .kpi-icon   { background:rgba(239,68,68,0.12);  mat-icon { color:var(--danger-text); } }
+    .kpi-gray .kpi-icon  { background:rgba(100,116,139,0.12);mat-icon { color:var(--c-text-2); } }
+    .kpi-purple .kpi-icon{ background:rgba(168,85,247,0.12); mat-icon { color:var(--brand-text); } }
+    .kpi-warn .kpi-icon  { background:rgba(239,68,68,0.12);  mat-icon { color:var(--danger-text); } }
+    .kpi-warn .kpi-value { color:var(--danger-text); }
+    @media (max-width:600px) { .kpi-grid, .quick-actions-grid { grid-template-columns:1fr 1fr; gap:var(--sp-1); } .kpi-card { padding:12px; } .kpi-icon { width:36px; height:36px; } .kpi-value { font-size:19px; } }
     .skeleton-card { min-height:88px; }
 
     .section-title { font-size:15px; font-weight:700; color:var(--c-text); margin:0 0 var(--sp-3); }

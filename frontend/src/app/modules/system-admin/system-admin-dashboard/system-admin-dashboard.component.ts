@@ -44,7 +44,7 @@ Chart.register(...registerables);
       </div>
       <div class="grid-5 stagger-children animate-fade-up" style="margin-bottom:var(--sp-3)">
 
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#6366f1 0%,#8b5cf6 100%)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%)">
           <div class="kpi-top">
             <div class="kpi-icon"><mat-icon>business</mat-icon></div>
             <span class="kpi-badge">All</span>
@@ -54,7 +54,7 @@ Chart.register(...registerables);
           <div class="kpi-decor"></div>
         </div>
 
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#10b981 0%,#059669 100%)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#047857 0%,#065f46 100%)">
           <div class="kpi-top">
             <div class="kpi-icon"><mat-icon>check_circle</mat-icon></div>
             <span class="kpi-badge">Live</span>
@@ -73,7 +73,7 @@ Chart.register(...registerables);
           <div class="kpi-decor"></div>
         </div>
 
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#f59e0b 0%,#f97316 100%)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#b45309 0%,#c2410c 100%)">
           <div class="kpi-top">
             <div class="kpi-icon"><mat-icon>science</mat-icon></div>
             <span class="kpi-badge">Trial</span>
@@ -83,7 +83,7 @@ Chart.register(...registerables);
           <div class="kpi-decor"></div>
         </div>
 
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#ef4444 0%,#dc2626 100%)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#dc2626 0%,#b91c1c 100%)">
           <div class="kpi-top">
             <div class="kpi-icon"><mat-icon>block</mat-icon></div>
           </div>
@@ -101,7 +101,7 @@ Chart.register(...registerables);
       </div>
       <div class="grid-5 stagger-children animate-fade-up" style="margin-bottom:var(--sp-4)">
 
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#3b82f6 0%,#6366f1 100%)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#2563eb 0%,#4f46e5 100%)">
           <div class="kpi-top">
             <div class="kpi-icon"><mat-icon>badge</mat-icon></div>
           </div>
@@ -110,7 +110,7 @@ Chart.register(...registerables);
           <div class="kpi-decor"></div>
         </div>
 
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#06b6d4 0%,#3b82f6 100%)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#0e7490 0%,#2563eb 100%)">
           <div class="kpi-top">
             <div class="kpi-icon"><mat-icon>assignment</mat-icon></div>
             <span class="kpi-badge">{{ stats?.activeOrders ?? 0 }} active</span>
@@ -120,7 +120,7 @@ Chart.register(...registerables);
           <div class="kpi-decor"></div>
         </div>
 
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#10b981 0%,#0d9488 100%)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#047857 0%,#0f766e 100%)">
           <div class="kpi-top">
             <div class="kpi-icon"><mat-icon>currency_rupee</mat-icon></div>
             <span class="kpi-badge">This month</span>
@@ -130,7 +130,7 @@ Chart.register(...registerables);
           <div class="kpi-decor"></div>
         </div>
 
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#a855f7 0%,#ec4899 100%)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#9333ea 0%,#be185d 100%)">
           <div class="kpi-top">
             <div class="kpi-icon"><mat-icon>storage</mat-icon></div>
           </div>
@@ -139,7 +139,7 @@ Chart.register(...registerables);
           <div class="kpi-decor"></div>
         </div>
 
-        <div class="kpi-card" style="--bg:linear-gradient(135deg,#f43f5e 0%,#e11d48 100%)">
+        <div class="kpi-card" style="--bg:linear-gradient(135deg,#be123c 0%,#9f1239 100%)">
           <div class="kpi-top">
             <div class="kpi-icon"><mat-icon>schedule</mat-icon></div>
             <span class="kpi-badge kpi-badge-warn">Expiring</span>
@@ -200,7 +200,7 @@ Chart.register(...registerables);
         <div class="card" style="padding:var(--card-pad)">
           <div class="flex-between mb-3">
             <div class="heading-sm">Studio Overview</div>
-            <a routerLink="/system-admin/studios" class="btn-ghost btn-sm" style="color:var(--brand)">
+            <a routerLink="/system-admin/studios" class="btn-ghost btn-sm" style="color:var(--brand-text)">
               View all <mat-icon>arrow_forward</mat-icon>
             </a>
           </div>
@@ -246,13 +246,13 @@ Chart.register(...registerables);
           <div class="card sub-card">
             <div class="flex-between mb-2">
               <div class="heading-sm">Subscriptions</div>
-              <a routerLink="/system-admin/subscriptions" class="btn-ghost btn-sm" style="color:var(--brand)">Manage</a>
+              <a routerLink="/system-admin/subscriptions" class="btn-ghost btn-sm" style="color:var(--brand-text)">Manage</a>
             </div>
             @for (plan of subscriptionPlans; track plan.name) {
               <div class="plan-row">
                 <div class="plan-dot" [style.background]="plan.color"></div>
                 <div class="plan-name">{{ plan.name }}</div>
-                <div class="plan-badge" [style.background]="plan.color + '22'" [style.color]="plan.color">
+                <div class="plan-badge tone" [style.--tone]="plan.color">
                   {{ plan.count }}
                 </div>
               </div>
@@ -268,7 +268,7 @@ Chart.register(...registerables);
             <div style="padding:var(--card-pad)">
               <div class="flex-between mb-2">
                 <div class="heading-sm">Storage Usage</div>
-                <a routerLink="/system-admin/storage" class="btn-ghost btn-sm" style="color:var(--brand)">Details</a>
+                <a routerLink="/system-admin/storage" class="btn-ghost btn-sm" style="color:var(--brand-text)">Details</a>
               </div>
               <div class="storage-nums">
                 <span class="storage-used">{{ (stats?.totalStorageUsedGb ?? 0) | number:'1.1-1' }} GB</span>
@@ -313,7 +313,7 @@ Chart.register(...registerables);
   styles: [`
     /* Hero */
     .dash-hero { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:var(--sp-2); margin-bottom:var(--sp-4); }
-    .hero-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(99,102,241,0.1); color:var(--brand); border:1px solid rgba(99,102,241,0.2); border-radius:var(--r-full); padding:4px 12px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px; mat-icon { font-size:14px; width:14px; height:14px; } }
+    .hero-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(99,102,241,0.1); color:var(--brand-text); border:1px solid rgba(99,102,241,0.2); border-radius:var(--r-full); padding:4px 12px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px; mat-icon { font-size:14px; width:14px; height:14px; } }
     .hero-title { font-size:clamp(22px,2.5vw,30px); font-weight:800; letter-spacing:-0.5px; color:var(--c-text); margin-bottom:4px; }
     .hero-sub { font-size:13px; color:var(--c-text-2); }
     .hero-actions { display:flex; gap:var(--sp-1); align-items:center; flex-wrap:wrap; }
@@ -321,16 +321,16 @@ Chart.register(...registerables);
     /* 5-column KPI grid */
     .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:var(--sp-2); }
     @media (max-width:1200px) { .grid-5 { grid-template-columns:repeat(3,1fr); } }
-    @media (max-width:700px) { .grid-5 { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:700px) { .grid-5 { grid-template-columns:repeat(2,1fr); } .grid-5 > :last-child:nth-child(odd) { grid-column:1 / -1; } }
 
     /* KPI cards */
     .kpi-card { background:var(--bg); border-radius:var(--card-radius); padding:var(--card-pad); color:white; position:relative; overflow:hidden; transition:transform var(--t-base),box-shadow var(--t-base); &:hover { transform:translateY(-3px) scale(1.01); box-shadow:0 16px 40px rgba(0,0,0,0.2); } }
     .kpi-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--sp-2); }
     .kpi-icon { width:40px; height:40px; border-radius:var(--r-md); background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; mat-icon { font-size:20px; } }
-    .kpi-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:var(--r-full); background:rgba(255,255,255,0.2); white-space:nowrap; }
+    .kpi-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:var(--r-full); background:rgba(0,0,0,.2); white-space:nowrap; }
     .kpi-badge-warn { background:rgba(251,191,36,0.3) !important; }
     .kpi-num { font-size:clamp(18px,2.2vw,24px); font-weight:800; letter-spacing:-0.6px; line-height:1; margin-bottom:5px; }
-    .kpi-label { font-size:11px; opacity:0.8; font-weight:500; }
+    .kpi-label { font-size:12px; font-weight:500; }
     .kpi-decor { position:absolute; right:-18px; bottom:-18px; width:90px; height:90px; border-radius:50%; background:rgba(255,255,255,0.08); }
 
     /* Charts */
@@ -353,7 +353,7 @@ Chart.register(...registerables);
 
     /* User stat */
     .user-stat-row { display:flex; align-items:center; gap:10px; }
-    .us-icon { width:36px; height:36px; border-radius:var(--r-md); background:var(--brand-alpha); display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { font-size:18px; color:var(--brand); } }
+    .us-icon { width:36px; height:36px; border-radius:var(--r-md); background:var(--brand-alpha); display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { font-size:18px; color:var(--brand-text); } }
     .us-info { flex:1; }
     .us-num { font-size:18px; font-weight:800; color:var(--c-text); }
     .us-label { font-size:11px; color:var(--c-text-2); margin-top:1px; }
@@ -365,7 +365,7 @@ Chart.register(...registerables);
     .plan-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
     .plan-name { font-size:13px; color:var(--c-text-2); flex:1; font-weight:500; }
     .plan-badge { font-size:12px; font-weight:700; padding:2px 10px; border-radius:var(--r-full); }
-    .plan-warning { display:flex; align-items:center; gap:6px; margin-top:10px; padding:8px 10px; border-radius:var(--r-md); background:rgba(239,68,68,0.08); color:var(--danger); font-size:12px; font-weight:600; mat-icon { font-size:16px; width:16px; height:16px; } }
+    .plan-warning { display:flex; align-items:center; gap:6px; margin-top:10px; padding:8px 10px; border-radius:var(--r-md); background:rgba(239,68,68,0.08); color:var(--danger-text); font-size:12px; font-weight:600; mat-icon { font-size:16px; width:16px; height:16px; } }
 
     /* Storage */
     .storage-nums { display:flex; align-items:baseline; gap:4px; }
@@ -375,9 +375,9 @@ Chart.register(...registerables);
     .storage-pct { font-size:12px; }
 
     /* Module cards */
-    .module-card { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:var(--r-xl); background:var(--c-surface); border:1px solid var(--c-border); text-decoration:none; color:var(--c-text); transition:all var(--t-fast); &:hover { box-shadow:var(--shadow-md); transform:translateY(-2px); border-color:var(--c-border-2); } }
+    .module-card { min-width:0; display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:var(--r-xl); background:var(--c-surface); border:1px solid var(--c-border); text-decoration:none; color:var(--c-text); transition:all var(--t-fast); &:hover { box-shadow:var(--shadow-md); transform:translateY(-2px); border-color:var(--c-border-2); } }
     .mc-icon { width:42px; height:42px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { font-size:20px; color:white; } }
-    .mc-info { flex:1; min-width:0; }
+    .mc-info { flex:1; min-width:0; overflow-wrap:anywhere; }
     .mc-label { font-size:13px; font-weight:700; color:var(--c-text); }
     .mc-desc { font-size:11px; color:var(--c-text-2); margin-top:2px; }
     .mc-arrow { color:var(--c-text-3); font-size:18px; }

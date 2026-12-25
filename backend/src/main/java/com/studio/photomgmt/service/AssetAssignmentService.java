@@ -1,5 +1,6 @@
 package com.studio.photomgmt.service;
 
+import com.studio.photomgmt.exception.BusinessException;
 import com.studio.photomgmt.dto.AssetAssignmentDto;
 import com.studio.photomgmt.entity.Asset;
 import com.studio.photomgmt.entity.AssetAssignment;
@@ -50,6 +51,9 @@ public class AssetAssignmentService {
 
     @Transactional(readOnly = true)
     public PageResponse<AssetAssignmentDto.Response> getByEmployee(Long employeeId, int page, int size) {
+        Employee employee = employeeRepository.findById(employeeId)
+            .orElseThrow(() -> new ResourceNotFoundException("Employee", employeeId));
+        enforceStudio(employee.getStudio().getId());
         var pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
         return PageResponse.from(
             assignmentRepository.findByEmployeeIdOrderByCreatedAtDesc(employeeId, pageable)
@@ -63,10 +67,12 @@ public class AssetAssignmentService {
 
         Asset asset = assetService.findById(req.getAssetId());
         if (asset.getAssetStatus() != Asset.AssetStatus.AVAILABLE) {
-            throw new IllegalStateException("Asset is not available for assignment. Current status: " + asset.getAssetStatus());
+            throw new BusinessException("This asset is not available to assign (status: "
+                + asset.getAssetStatus().name().toLowerCase().replace('_', ' ') + ")");
         }
 
         Employee employee = employeeRepository.findById(req.getEmployeeId())
+            .filter(e -> studioId.equals(e.getStudio().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("Employee", req.getEmployeeId()));
 
         AssetAssignment assignment = AssetAssignment.builder()
@@ -94,7 +100,7 @@ public class AssetAssignmentService {
         enforceStudio(assignment.getStudio().getId());
 
         if (assignment.getAssignmentStatus() != AssetAssignment.AssignmentStatus.ACTIVE) {
-            throw new IllegalStateException("Assignment is not active");
+            throw new BusinessException("Assignment is not active");
         }
 
         assignment.setActualReturnDate(req.getActualReturnDate());

@@ -1,5 +1,6 @@
 package com.studio.photomgmt.service;
 
+import com.studio.photomgmt.exception.BusinessException;
 import com.studio.photomgmt.dto.EmployeeDto;
 import com.studio.photomgmt.entity.Employee;
 import com.studio.photomgmt.entity.Role;
@@ -77,6 +78,13 @@ public class EmployeeService {
                 throw new DuplicateResourceException("Username already taken: " + req.getUsername());
             }
 
+            if (userRepository.existsByEmail(req.getEmail())) {
+                throw new DuplicateResourceException("Email already registered: " + req.getEmail());
+            }
+            if (req.getPassword() == null || req.getPassword().length() < 6) {
+                throw new BusinessException("Password must be at least 6 characters");
+            }
+
             Role.RoleName roleName = mapEmployeeRoleToUserRole(req.getRole());
             Set<Role> roles = new HashSet<>();
             roles.add(roleRepository.findByName(roleName)
@@ -127,7 +135,16 @@ public class EmployeeService {
         if (req.getName()        != null) emp.setName(req.getName());
         if (req.getMobile()      != null) emp.setMobile(req.getMobile());
         if (req.getEmail()       != null) emp.setEmail(req.getEmail());
-        if (req.getRole()        != null) emp.setRole(req.getRole());
+        if (req.getRole() != null && req.getRole() != emp.getRole()) {
+            emp.setRole(req.getRole());
+            // Access follows the job: keep the login's role in step
+            if (emp.getUser() != null) {
+                Role.RoleName roleName = mapEmployeeRoleToUserRole(req.getRole());
+                emp.getUser().setRoles(new HashSet<>(Set.of(roleRepository.findByName(roleName)
+                    .orElseThrow(() -> new ResourceNotFoundException("Role not found: " + roleName)))));
+                userRepository.save(emp.getUser());
+            }
+        }
         if (req.getJoiningDate() != null) emp.setJoiningDate(req.getJoiningDate());
         if (req.getSalary()      != null) emp.setSalary(req.getSalary());
         if (req.getNotes()       != null) emp.setNotes(req.getNotes());
@@ -172,7 +189,10 @@ public class EmployeeService {
         prefix = prefix.length() >= 3 ? prefix.substring(0, 3) : prefix;
         String roleCode = role.name().substring(0, 2).toUpperCase();
         long count = employeeRepository.countByStudioIdAndStatus(studio.getId(), Employee.EmployeeStatus.ACTIVE) + 1;
-        return prefix + "-" + roleCode + "-" + String.format("%04d", count);
+        // Codes are unique across the platform, and staff may have left since the last one was issued
+        String base = prefix + "-" + roleCode + "-";
+        while (employeeRepository.findByEmployeeCode(base + String.format("%04d", count)).isPresent()) count++;
+        return base + String.format("%04d", count);
     }
 
     private Role.RoleName mapEmployeeRoleToUserRole(Employee.EmployeeRole role) {

@@ -62,7 +62,7 @@ import { Studio } from '../../../../shared/models/studio.models';
                 <div class="info-item" style="grid-column:1/-1"><span class="info-label">Address</span><span class="info-val">{{ studio.address || '—' }}</span></div>
                 <div class="info-item"><span class="info-label">Created</span><span class="info-val">{{ studio.createdAt | date:'d MMM y' }}</span></div>
                 <div class="info-item"><span class="info-label">Status</span>
-                  <span class="badge" [class]="statusBadge(studio.status)">{{ studio.status | titlecase }}</span>
+                  <span style="justify-self:start;align-self:flex-start" class="badge" [class]="statusBadge(studio.status)">{{ studio.status | titlecase }}</span>
                 </div>
               </div>
             </div>

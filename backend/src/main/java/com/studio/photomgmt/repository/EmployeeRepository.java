@@ -27,6 +27,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     long countByStudioIdAndStatus(Long studioId, Employee.EmployeeStatus status);
 
+    long countByStudioIdAndStatusAndRole(Long studioId, Employee.EmployeeStatus status, Employee.EmployeeRole role);
+
     @Query("""
         SELECT e FROM Employee e
         WHERE e.studio.id = :studioId

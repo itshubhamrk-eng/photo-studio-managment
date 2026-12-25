@@ -22,7 +22,7 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
       <!-- Header -->
       <div class="page-header">
         <div>
-          <h1 class="page-title">Orders</h1>
+          <h1 class="page-title">Bookings</h1>
           <p class="page-subtitle">{{ totalElements }} total bookings</p>
         </div>
         <a routerLink="new" class="btn-primary">
@@ -34,7 +34,7 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
       <div class="filter-bar animate-fade-up">
         <div class="search-wrap">
           <mat-icon class="search-ic">search</mat-icon>
-          <input class="search-input" [formControl]="searchCtrl" placeholder="Search orders…">
+          <input aria-label="Search bookings" class="search-input" [formControl]="searchCtrl" placeholder="Search bookings…">
         </div>
 
         <div class="filter-chips-wrap">
@@ -47,15 +47,10 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
           }
         </div>
 
-        <mat-form-field appearance="outline" class="event-select">
-          <mat-label>Event type</mat-label>
-          <mat-select [formControl]="eventTypeCtrl">
-            <mat-option value="">All types</mat-option>
-            @for (t of eventTypes; track t) {
-              <mat-option [value]="t">{{ t | humanize }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+        <select class="filter-select" aria-label="Filter by event type" [formControl]="eventTypeCtrl">
+          <option value="">All event types</option>
+          @for (t of eventTypes; track t) { <option [value]="t">{{ t | humanize }}</option> }
+        </select>
       </div>
 
       <!-- Loading skeletons -->
@@ -93,7 +88,7 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
       @else if (orders.length === 0) {
         <div class="empty-state animate-fade-up">
           <div class="empty-icon"><mat-icon>assignment_turned_in</mat-icon></div>
-          <h3>No orders found</h3>
+          <h3>No bookings found</h3>
           <p>Create your first booking to get started.</p>
           <a routerLink="new" class="btn-primary" style="margin-top:12px">
             <mat-icon>add</mat-icon> New Booking
@@ -158,18 +153,20 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
                 <!-- Footer: amount + actions -->
                 <div class="order-footer">
                   <div class="order-amount">
-                    <div class="amt-total">{{ order.totalAmount | currency:'INR':'₹':'1.0-0' }}</div>
-                    @if ((order.pendingAmount || 0) > 0) {
+                    <div class="amt-total">{{ (order.totalAmount || 0) | currency:'INR':'₹':'1.0-0' }}</div>
+                    @if (!order.totalAmount) {
+                      <div class="amt-due">Price not set</div>
+                    } @else if ((order.pendingAmount || 0) > 0) {
                       <div class="amt-due">₹{{ order.pendingAmount | number:'1.0-0' }} due</div>
                     } @else {
                       <div class="amt-paid"><mat-icon>check_circle</mat-icon> Fully paid</div>
                     }
                   </div>
                   <div class="order-actions">
-                    <a [routerLink]="[order.id]" class="act-btn" title="View details">
+                    <a [routerLink]="[order.id]" class="act-btn" title="View details" aria-label="View details">
                       <mat-icon>open_in_new</mat-icon>
                     </a>
-                    <a [routerLink]="[order.id, 'edit']" class="act-btn" title="Edit">
+                    <a [routerLink]="[order.id, 'edit']" class="act-btn" title="Edit" aria-label="Edit">
                       <mat-icon>edit</mat-icon>
                     </a>
                   </div>
@@ -182,7 +179,7 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
         <!-- Pagination -->
         @if (totalPages > 1) {
           <div class="pagination">
-            <button class="pg-btn" (click)="onPage(page-1)" [disabled]="page===0">
+            <button class="pg-btn" (click)="onPage(page-1)" [disabled]="page===0" aria-label="Previous">
               <mat-icon>chevron_left</mat-icon>
             </button>
             @for (p of pageRange; track p) {
@@ -190,7 +187,7 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
                 {{ p + 1 }}
               </button>
             }
-            <button class="pg-btn" (click)="onPage(page+1)" [disabled]="page===totalPages-1">
+            <button class="pg-btn" (click)="onPage(page+1)" [disabled]="page===totalPages-1" aria-label="Next">
               <mat-icon>chevron_right</mat-icon>
             </button>
           </div>
@@ -200,10 +197,6 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
   `,
   styles: [`
     /* Filter bar — inherits global .filter-bar + extra */
-    .event-select {
-      width: 145px; flex-shrink: 0;
-      @media (max-width: 600px) { width: 100%; }
-    }
     .filter-chips-wrap { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
 
     /* Order card */
@@ -271,11 +264,11 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
     .order-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: var(--sp-1); }
     .amt-total { font-size: 17px; font-weight: 800; color: var(--c-text); letter-spacing: -0.3px; }
     .amt-due {
-      font-size: 11px; color: var(--warning); font-weight: 600; margin-top: 2px;
+      font-size: 11px; color: var(--warning-text); font-weight: 600; margin-top: 2px;
     }
     .amt-paid {
       display: flex; align-items: center; gap: 3px;
-      font-size: 11px; color: var(--success); font-weight: 600; margin-top: 2px;
+      font-size: 11px; color: var(--success-text); font-weight: 600; margin-top: 2px;
       mat-icon { font-size: 12px; width: 12px; height: 12px; }
     }
 
@@ -287,7 +280,7 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
       text-decoration: none; color: var(--c-text-2);
       transition: all var(--t-fast); cursor: pointer;
       mat-icon { font-size: 16px; width: 16px; height: 16px; }
-      &:hover { background: var(--brand-alpha); color: var(--brand); border-color: rgba(99,102,241,0.3); }
+      &:hover { background: var(--brand-alpha); color: var(--brand-text); border-color: rgba(99,102,241,0.3); }
     }
   `]
 })
@@ -365,7 +358,7 @@ export class OrdersListComponent implements OnInit {
   eventIcon(t: string): string {
     const m: Record<string,string> = {
       WEDDING:'favorite', ENGAGEMENT:'diamond', PRE_WEDDING:'photo_camera',
-      BIRTHDAY:'cake', MATERNITY:'pregnant_woman', CORPORATE:'business', OTHER:'event'
+      BIRTHDAY:'cake', MATERNITY:'pregnant_woman', CORPORATE: 'business', PORTRAIT: 'portrait', OTHER:'event'
     };
     return m[t] || 'event';
   }

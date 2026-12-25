@@ -25,7 +25,7 @@ interface NavSection {
     <nav class="sidebar" [class.mini]="mini">
 
       <!-- Logo -->
-      <div class="sidebar-logo" [routerLink]="homePath">
+      <a class="sidebar-logo" [routerLink]="homePath" aria-label="Dashboard" (click)="mobile && navSelected.emit()">
         <div class="logo-icon" [class.logo-sysadmin]="auth.isSystemAdmin()">
           <mat-icon>{{ auth.isSystemAdmin() ? 'admin_panel_settings' : 'photo_camera' }}</mat-icon>
           <div class="logo-glow"></div>
@@ -36,7 +36,7 @@ interface NavSection {
             <span class="logo-tagline">{{ auth.isSystemAdmin() ? 'Platform Admin' : 'Photography Suite' }}</span>
           </div>
         }
-      </div>
+      </a>
 
       <!-- Scroll area -->
       <div class="sidebar-scroll">
@@ -51,7 +51,7 @@ interface NavSection {
             <div class="user-info">
               <div class="user-name truncate">{{ auth.currentUser()?.fullName }}</div>
               <div class="user-role">
-                <span class="role-pill" [class.role-sysadmin]="auth.isSystemAdmin()" [class.role-studioadmin]="!auth.isSystemAdmin() && auth.isStudioAdmin()">
+                <span class="role-pill" [class.role-studioadmin]="!auth.isSystemAdmin() && auth.isStudioAdmin()">
                   {{ roleLabel }}
                 </span>
               </div>
@@ -83,7 +83,7 @@ interface NavSection {
                 [routerLink]="item.route"
                 routerLinkActive="active"
                 [routerLinkActiveOptions]="{exact: false}"
-                [matTooltip]="mini ? item.label : ''"
+                [matTooltip]="mini ? item.label : ''" [attr.aria-label]="item.label"
                 matTooltipPosition="right"
                 (click)="mobile && navSelected.emit()">
                 <div class="nav-icon" [style.background]="item.color">
@@ -102,14 +102,14 @@ interface NavSection {
       <div class="sidebar-bottom">
         <div class="mini-divider"></div>
         <button class="nav-item logout-btn"
-          (click)="auth.logout()"
+          aria-label="Sign out" (click)="auth.logout()"
           [matTooltip]="mini ? 'Sign out' : ''" matTooltipPosition="right">
           <div class="nav-icon logout-icon"><mat-icon>logout</mat-icon></div>
           @if (!mini) { <span class="nav-label">Sign out</span> }
         </button>
         @if (!mobile) {
           <button class="collapse-btn" (click)="toggleMini.emit()"
-            [matTooltip]="mini ? 'Expand' : 'Collapse'" matTooltipPosition="right">
+            [matTooltip]="mini ? 'Expand' : 'Collapse'" matTooltipPosition="right" [attr.aria-label]="mini ? 'Expand' : 'Collapse'">
             <mat-icon>{{ mini ? 'chevron_right' : 'chevron_left' }}</mat-icon>
           </button>
         }
@@ -127,12 +127,12 @@ interface NavSection {
     }
 
     /* Logo */
-    .sidebar-logo { display:flex; align-items:center; gap:10px; padding:16px 14px; cursor:pointer; min-height:62px; flex-shrink:0; transition:opacity var(--t-fast); &:hover { opacity:0.85; } }
+    .sidebar-logo { display:flex; text-decoration:none; align-items:center; gap:10px; padding:16px 14px; cursor:pointer; min-height:62px; flex-shrink:0; transition:opacity var(--t-fast); &:hover { opacity:0.85; } }
     .logo-icon { width:36px; height:36px; border-radius:var(--r-lg); background:var(--grad-brand); display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; box-shadow:0 4px 12px rgba(99,102,241,0.35); mat-icon { font-size:20px; width:20px; height:20px; color:white; z-index:1; position:relative; } }
     .logo-icon.logo-sysadmin { background:linear-gradient(135deg,#1e1b4b,#312e81); box-shadow:0 4px 12px rgba(30,27,75,0.5); }
     .logo-glow { position:absolute; inset:-4px; border-radius:calc(var(--r-lg) + 4px); background:var(--grad-brand); opacity:0.15; filter:blur(8px); }
     .logo-name { font-size:16px; font-weight:800; display:block; color:var(--c-text); letter-spacing:-0.3px; }
-    .logo-tagline { font-size:10px; color:var(--c-text-3); font-weight:500; letter-spacing:0.4px; display:block; margin-top:1px; }
+    .logo-tagline { font-size:11px; color:var(--c-text-3); font-weight:500; letter-spacing:0.4px; display:block; margin-top:1px; }
 
     /* Scroll */
     .sidebar-scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding:0 0 8px; &::-webkit-scrollbar { width:0; } }
@@ -143,10 +143,9 @@ interface NavSection {
     .user-info { flex:1; min-width:0; }
     .user-name { font-size:13px; font-weight:700; color:var(--c-text); line-height:1.3; }
     .user-role { margin-top:2px; }
-    .role-pill { font-size:9.5px; font-weight:700; padding:2px 7px; border-radius:var(--r-full); background:var(--brand-alpha); color:var(--brand); }
-    .role-sysadmin { background:rgba(30,27,75,0.2); color:#818cf8; }
-    .role-studioadmin { background:rgba(16,185,129,0.12); color:#10b981; }
-    .studio-tag { font-size:9.5px; font-weight:600; padding:2px 7px; background:var(--brand-alpha); color:var(--brand); border-radius:var(--r-full); width:100%; }
+    .role-pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:var(--r-full); background:var(--c-surface); color:var(--brand-text); }
+    .role-studioadmin { background:var(--c-surface); color:var(--success-text); }
+    .studio-tag { font-size:11px; font-weight:600; padding:2px 7px; background:var(--brand-alpha); color:var(--brand-text); border-radius:var(--r-full); width:100%; }
     .mini-avatar-wrap { display:flex; justify-content:center; padding:8px 0 4px; }
     .mini-divider { height:1px; background:var(--c-border); margin:8px 10px; }
 
@@ -168,18 +167,17 @@ interface NavSection {
       &:hover { background:var(--c-surface-2); color:var(--c-text); .nav-icon { transform:scale(1.05); } }
     }
     .nav-item.active {
-      background:rgba(99,102,241,0.08); color:var(--brand); font-weight:700;
+      background:rgba(99,102,241,0.08); color:var(--brand-text); font-weight:700;
       .nav-icon { box-shadow:0 4px 12px rgba(99,102,241,0.3); }
       .nav-active-bar { opacity:1; }
     }
     .nav-active-bar { position:absolute; left:0; top:20%; bottom:20%; width:3px; border-radius:0 var(--r-full) var(--r-full) 0; background:var(--grad-brand); opacity:0; transition:opacity var(--t-fast); }
-    .nav-icon { width:32px; height:32px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; flex-shrink:0; background:transparent; transition:all var(--t-base); mat-icon { font-size:18px; width:18px; height:18px; } }
-    .nav-item.active .nav-icon { mat-icon { color:white; } }
-    .nav-label { flex:1; }
+    .nav-icon { width:32px; height:32px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; flex-shrink:0; background:transparent; transition:all var(--t-base); mat-icon { font-size:18px; width:18px; height:18px; color:white; } }
+    .nav-label { flex:1; text-align:left; }
 
     /* Logout */
-    .logout-btn { margin:0 6px; .nav-icon { background:transparent !important; } &:hover { background:rgba(239,68,68,0.08) !important; color:var(--danger) !important; .logout-icon { background:rgba(239,68,68,0.12) !important; } } }
-    .logout-icon { mat-icon { color:var(--danger) !important; } }
+    .logout-btn { margin:0 var(--sp-1); width:calc(100% - 16px); .nav-icon { background:transparent !important; } &:hover { background:rgba(239,68,68,0.08) !important; color:var(--danger-text) !important; .logout-icon { background:rgba(239,68,68,0.12) !important; } } }
+    .logout-icon { mat-icon { color:var(--danger-text) !important; } }
 
     /* Bottom */
     .sidebar-bottom { padding:4px 0 8px; flex-shrink:0; }
@@ -210,6 +208,9 @@ export class SidebarComponent {
   get visibleSections(): NavSection[] {
     if (this.auth.isSystemAdmin()) return this.systemAdminSections;
     if (this.auth.isStudioAdmin()) return this.studioAdminSections;
+    if (!this.auth.studioId) {
+      return [{ label: 'Account', items: this.employeeSections.flatMap(s => s.items).filter(i => ['/dashboard', '/settings'].includes(i.route)) }];
+    }
     return this.employeeSections.filter(s => s.items.length > 0);
   }
 
@@ -316,7 +317,7 @@ export class SidebarComponent {
   private get employeeSections(): NavSection[] {
     const canPhotos = this.auth.isPhotographer() || this.auth.isVideographer() || this.auth.isEditor() || this.auth.isManager();
     const canAlbums = this.auth.isAlbumDesigner() || this.auth.isManager();
-    const canFinance = this.auth.isAccountant();
+    const canFinance = this.auth.isAccountant() || this.auth.isManager();
 
     return [
       {
@@ -340,8 +341,13 @@ export class SidebarComponent {
         ]
       },
       {
-        label: 'Finance',
+        label: this.auth.isManager() ? 'Business' : 'Finance',
         items: [
+          ...(this.auth.isManager() ? [
+            { icon: 'contacts',     label: 'Leads',         route: '/leads',      color: 'linear-gradient(135deg,#f43f5e,#f97316)' },
+            { icon: 'people',       label: 'Clients',       route: '/clients',    color: 'linear-gradient(135deg,#3b82f6,#6366f1)' },
+            { icon: 'badge',        label: 'Employees',     route: '/employees',  color: 'linear-gradient(135deg,#3b82f6,#10b981)' },
+          ] : []),
           ...(canFinance ? [
             { icon: 'payment',      label: 'Payments',      route: '/payments',   color: 'linear-gradient(135deg,#10b981,#059669)' },
             { icon: 'receipt_long', label: 'Expenses',      route: '/expenses',   color: 'linear-gradient(135deg,#f59e0b,#f97316)' },

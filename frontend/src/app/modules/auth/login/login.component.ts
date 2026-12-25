@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../core/services/auth.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -35,15 +36,6 @@ import { AuthService } from '../../../core/services/auth.service';
           <p class="visual-desc">
             The premium photography studio management platform for modern creative professionals and agencies.
           </p>
-
-          <div class="visual-stats">
-            @for (s of stats; track s.label) {
-              <div class="vs-item">
-                <div class="vs-num">{{ s.value }}</div>
-                <div class="vs-label">{{ s.label }}</div>
-              </div>
-            }
-          </div>
         </div>
 
         <!-- Floating notification cards -->
@@ -96,10 +88,10 @@ import { AuthService } from '../../../core/services/auth.service';
             <form [formGroup]="form" (ngSubmit)="submit()">
 
               <div class="field-group" [class.has-error]="form.get('username')?.invalid && form.get('username')?.touched">
-                <label class="field-label">Username or Email</label>
+                <label class="field-label" for="login-username-or-email">Username or Email</label>
                 <div class="field-wrap">
                   <mat-icon class="field-icon">person_outline</mat-icon>
-                  <input class="field-input" formControlName="username"
+                  <input id="login-username-or-email" class="field-input" formControlName="username"
                     placeholder="Enter your username" autocomplete="username">
                 </div>
                 @if (form.get('username')?.hasError('required') && form.get('username')?.touched) {
@@ -109,16 +101,16 @@ import { AuthService } from '../../../core/services/auth.service';
 
               <div class="field-group" style="margin-top:16px"
                 [class.has-error]="form.get('password')?.invalid && form.get('password')?.touched">
-                <label class="field-label">
+                <label class="field-label" for="login-password">
                   Password
                   <a routerLink="/auth/forgot-password" class="forgot-link">Forgot password?</a>
                 </label>
                 <div class="field-wrap">
                   <mat-icon class="field-icon">lock_outline</mat-icon>
-                  <input class="field-input" [type]="showPwd ? 'text' : 'password'"
+                  <input id="login-password" class="field-input" [type]="showPwd ? 'text' : 'password'"
                     formControlName="password" placeholder="Enter your password"
                     autocomplete="current-password">
-                  <button type="button" class="eye-btn" (click)="showPwd = !showPwd">
+                  <button type="button" class="eye-btn" (click)="showPwd = !showPwd" aria-label="Show or hide password">
                     <mat-icon>{{ showPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
                 </div>
@@ -144,22 +136,24 @@ import { AuthService } from '../../../core/services/auth.service';
               <a routerLink="/auth/register" class="footer-link">Create account</a>
             </div>
 
-            <!-- Demo credentials -->
+            <!-- Demo credentials (never in a production build) -->
+            @if (showDemo) {
             <div class="demo-box">
               <div class="demo-label">
                 <mat-icon>info</mat-icon> Demo credentials
               </div>
-              <div class="cred-row" (click)="fillDemo('admin','admin@123')">
+              <button type="button" class="cred-row" (click)="fillDemo('admin','admin@123')">
                 <span class="cred-tag">Studio Admin</span>
                 <code class="cred-val">admin / admin&#64;123</code>
                 <mat-icon class="cred-copy">content_copy</mat-icon>
-              </div>
-              <div class="cred-row" (click)="fillDemo('sysadmin','sysadmin@123')">
-                <span class="cred-tag" style="background:rgba(239,68,68,0.12);color:#ef4444">Sys Admin</span>
+              </button>
+              <button type="button" class="cred-row" (click)="fillDemo('sysadmin','sysadmin@123')">
+                <span class="cred-tag" style="background:rgba(239,68,68,0.08);color:var(--danger-text)">Sys Admin</span>
                 <code class="cred-val">sysadmin / sysadmin&#64;123</code>
                 <mat-icon class="cred-copy">content_copy</mat-icon>
-              </div>
+              </button>
             </div>
+            }
 
           </div>
         </div>
@@ -234,12 +228,10 @@ import { AuthService } from '../../../core/services/auth.service';
 
     .visual-desc {
       color: rgba(255,255,255,0.5); font-size: 15px; line-height: 1.75;
-      margin-bottom: 44px; max-width: 360px;
+      max-width: 360px;
     }
 
-    .visual-stats { display: flex; gap: 40px; }
     .vs-num  { font-size: 30px; font-weight: 800; color: white; letter-spacing: -0.5px; }
-    .vs-label{ font-size: 12px; color: rgba(255,255,255,0.45); font-weight: 500; margin-top: 3px; }
 
     /* Floating cards */
     .float-card {
@@ -297,7 +289,7 @@ import { AuthService } from '../../../core/services/auth.service';
       font-size: 13px; font-weight: 600; color: var(--c-text);
       display: flex; justify-content: space-between; align-items: center;
     }
-    .forgot-link { font-size: 12px; color: var(--brand); font-weight: 500; text-decoration: none; &:hover { text-decoration: underline; } }
+    .forgot-link { font-size: 12px; color: var(--brand-text); font-weight: 500; text-decoration: none; &:hover { text-decoration: underline; } }
     .field-wrap { position: relative; }
     .field-icon {
       position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
@@ -319,7 +311,7 @@ import { AuthService } from '../../../core/services/auth.service';
       &:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(99,102,241,0.12); background: var(--c-surface); }
     }
     .has-error .field-input { border-color: var(--danger) !important; box-shadow: 0 0 0 3px rgba(239,68,68,0.1) !important; }
-    .field-error { font-size: 11px; color: var(--danger); font-weight: 500; }
+    .field-error { font-size: 11px; color: var(--danger-text); font-weight: 500; }
 
     /* Submit */
     .submit-btn {
@@ -343,7 +335,7 @@ import { AuthService } from '../../../core/services/auth.service';
       font-size: 13px; color: var(--c-text-2);
       display: flex; gap: 6px; justify-content: center; align-items: center;
     }
-    .footer-link { color: var(--brand); font-weight: 600; text-decoration: none; &:hover { text-decoration: underline; } }
+    .footer-link { color: var(--brand-text); font-weight: 600; text-decoration: none; &:hover { text-decoration: underline; } }
 
     /* Demo box */
     .demo-box {
@@ -358,13 +350,14 @@ import { AuthService } from '../../../core/services/auth.service';
       mat-icon { font-size: 14px; width: 14px; height: 14px; }
     }
     .cred-row {
+      width: 100%; border: none; background: none; font: inherit; color: inherit; text-align: left;
       display: flex; align-items: center; gap: 10px; cursor: pointer;
       padding: 6px 8px; border-radius: var(--r-md); transition: background var(--t-fast);
       &:hover { background: var(--c-surface-3); .cred-copy { opacity: 1; } }
     }
     .cred-tag {
       font-size: 10px; font-weight: 700; padding: 2px 8px;
-      background: var(--brand-alpha); color: var(--brand);
+      background: var(--brand-alpha); color: var(--brand-text);
       border-radius: var(--r-full);
     }
     .cred-val { font-size: 12px; font-weight: 600; color: var(--c-text-2); font-family: monospace; flex: 1; }
@@ -376,11 +369,8 @@ export class LoginComponent {
   loading = false;
   showPwd = false;
 
-  stats = [
-    { value: '2.4k+', label: 'Studios' },
-    { value: '180k+', label: 'Events' },
-    { value: '4.9★',  label: 'Rating' }
-  ];
+  /** Sample logins are a convenience for local development only. */
+  readonly showDemo = !environment.production;
 
   constructor(
     private fb: FormBuilder,

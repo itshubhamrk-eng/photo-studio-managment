@@ -48,7 +48,7 @@ public class StudioService {
 
     @Transactional(readOnly = true)
     public StudioDto.Response getById(Long id) {
-        return toResponse(findById(id));
+        return toResponse(findOwn(id));
     }
 
     /* - Create - */
@@ -119,7 +119,13 @@ public class StudioService {
     /* - Update - */
 
     public StudioDto.Response update(Long id, StudioDto.UpdateRequest req) {
-        Studio studio = findById(id);
+        Studio studio = findOwn(id);
+        if (!tenant.isSystemAdmin()) {
+            // Plan, storage and status are set by the platform, never by the studio itself
+            req.setStatus(null);
+            req.setSubscriptionPlan(null);
+            req.setStorageLimitGb(null);
+        }
         if (req.getStudioName() != null)      studio.setStudioName(req.getStudioName());
         if (req.getOwnerName()  != null)      studio.setOwnerName(req.getOwnerName());
         if (req.getEmail()      != null)      studio.setEmail(req.getEmail());
@@ -155,6 +161,14 @@ public class StudioService {
     }
 
     /* - Helpers - */
+
+    /** A studio admin can only open their own studio. */
+    private Studio findOwn(Long id) {
+        if (!tenant.isSystemAdmin() && !id.equals(tenant.studioId())) {
+            throw new SecurityException("Access denied to another studio");
+        }
+        return findById(id);
+    }
 
     private Studio findById(Long id) {
         return studioRepository.findById(id)

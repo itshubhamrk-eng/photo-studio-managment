@@ -9,11 +9,12 @@ import { MatInputModule } from '@angular/material/input';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../../../../core/services/api.service';
 import { Studio, SubscriptionPlan } from '../../../../shared/models/studio.models';
+import { FieldErrorComponent } from '../../../../shared/components/field-error/field-error.component';
 
 @Component({
   selector: 'app-studio-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule,
+  imports: [FieldErrorComponent, CommonModule, ReactiveFormsModule, RouterLink, MatIconModule,
     MatSelectModule, MatFormFieldModule, MatInputModule],
   template: `
     <div class="page-wrapper">
@@ -38,35 +39,38 @@ import { Studio, SubscriptionPlan } from '../../../../shared/models/studio.model
 
           <div class="form-grid-2">
             <div class="field-group">
-              <label class="field-label">Studio Name *</label>
-              <input class="input-premium" formControlName="studioName" placeholder="e.g. Shutter & Soul Studio">
+              <label class="field-label" for="studio-form-studio-name">Studio Name *</label>
+              <input id="studio-form-studio-name" class="input-premium" formControlName="studioName" placeholder="e.g. Shutter & Soul Studio">
               @if (f['studioName'].invalid && f['studioName'].touched) {
                 <span class="field-error">Studio name is required</span>
               }
             </div>
             <div class="field-group">
-              <label class="field-label">Owner Name *</label>
-              <input class="input-premium" formControlName="ownerName" placeholder="Full name">
+              <label class="field-label" for="studio-form-owner-name">Owner Name *</label>
+              <input id="studio-form-owner-name" class="input-premium" formControlName="ownerName" placeholder="Full name">
+              <app-field-error [field]="form.get('ownerName')" label="Owner name" />
             </div>
             <div class="field-group">
-              <label class="field-label">Email *</label>
-              <input class="input-premium" formControlName="email" type="email" placeholder="studio@example.com">
+              <label class="field-label" for="studio-form-email">Email *</label>
+              <input id="studio-form-email" class="input-premium" formControlName="email" type="email" placeholder="studio@example.com">
+              <app-field-error [field]="form.get('email')" label="Email" />
             </div>
             <div class="field-group">
-              <label class="field-label">Mobile *</label>
-              <input class="input-premium" formControlName="mobile" placeholder="+91 98765 43210">
+              <label class="field-label" for="studio-form-mobile">Mobile *</label>
+              <input id="studio-form-mobile" class="input-premium" formControlName="mobile" placeholder="+91 98765 43210">
+              <app-field-error [field]="form.get('mobile')" label="Mobile" hint="Enter a 10-digit mobile number" />
             </div>
             <div class="field-group">
-              <label class="field-label">City</label>
-              <input class="input-premium" formControlName="city" placeholder="Mumbai">
+              <label class="field-label" for="studio-form-city">City</label>
+              <input id="studio-form-city" class="input-premium" formControlName="city" placeholder="Mumbai">
             </div>
             <div class="field-group">
-              <label class="field-label">State</label>
-              <input class="input-premium" formControlName="state" placeholder="Maharashtra">
+              <label class="field-label" for="studio-form-state">State</label>
+              <input id="studio-form-state" class="input-premium" formControlName="state" placeholder="Maharashtra">
             </div>
             <div class="field-group" style="grid-column:1/-1">
-              <label class="field-label">Address</label>
-              <input class="input-premium" formControlName="address" placeholder="Street, Area">
+              <label class="field-label" for="studio-form-address">Address</label>
+              <input id="studio-form-address" class="input-premium" formControlName="address" placeholder="Street, Area">
             </div>
           </div>
 
@@ -88,8 +92,9 @@ import { Studio, SubscriptionPlan } from '../../../../shared/models/studio.model
               </mat-form-field>
             </div>
             <div class="field-group">
-              <label class="field-label">Storage Limit (GB)</label>
-              <input class="input-premium" formControlName="storageLimitGb" type="number" min="1" placeholder="50">
+              <label class="field-label" for="studio-form-storage-limit-gb">Storage Limit (GB)</label>
+              <input id="studio-form-storage-limit-gb" class="input-premium" formControlName="storageLimitGb" type="number" min="1" placeholder="50">
+              <app-field-error [field]="form.get('storageLimitGb')" label="Storage limit" />
             </div>
           </div>
 
@@ -105,8 +110,8 @@ import { Studio, SubscriptionPlan } from '../../../../shared/models/studio.model
             </div>
             <div class="form-grid-2">
               <div class="field-group">
-                <label class="field-label">Admin Username *</label>
-                <input class="input-premium" formControlName="adminUsername" placeholder="e.g. shutterstudio_admin">
+                <label class="field-label" for="studio-form-admin-username">Admin Username *</label>
+                <input id="studio-form-admin-username" class="input-premium" formControlName="adminUsername" placeholder="e.g. shutterstudio_admin">
                 @if (f['adminUsername'].invalid && f['adminUsername'].touched) {
                   <span class="field-error">Username is required</span>
                 }
@@ -114,12 +119,13 @@ import { Studio, SubscriptionPlan } from '../../../../shared/models/studio.model
               <div class="field-group">
                 <label class="field-label">Admin Password *</label>
                 <div style="position:relative">
-                  <input class="input-premium" [type]="showPwd ? 'text' : 'password'"
+                  <input aria-label="Min 6 characters" class="input-premium" [type]="showPwd ? 'text' : 'password'"
                     formControlName="adminPassword" placeholder="Min 6 characters">
-                  <button type="button" class="eye-btn" (click)="showPwd=!showPwd">
+                  <button type="button" class="eye-btn" (click)="showPwd=!showPwd" aria-label="Show or hide password">
                     <mat-icon>{{ showPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
                 </div>
+                <app-field-error [field]="form.get('adminPassword')" label="Password" />
               </div>
             </div>
           }
@@ -141,7 +147,7 @@ import { Studio, SubscriptionPlan } from '../../../../shared/models/studio.model
         <div class="creds-card animate-scale-in">
           <div class="creds-icon"><mat-icon>check_circle</mat-icon></div>
           <div class="creds-body">
-            <div class="heading-sm" style="color:var(--success);margin-bottom:8px">
+            <div class="heading-sm" style="color:var(--success-text);margin-bottom:8px">
               Studio created successfully!
             </div>
             <p class="text-sm muted mb-2">
@@ -158,10 +164,10 @@ import { Studio, SubscriptionPlan } from '../../../../shared/models/studio.model
     </div>
   `,
   styles: [`
-    .admin-hint { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--brand-alpha); border-radius: var(--r-lg); font-size: 13px; color: var(--brand); margin-bottom: var(--sp-2); mat-icon { font-size: 18px; } }
+    .admin-hint { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--brand-alpha); border-radius: var(--r-lg); font-size: 13px; color: var(--brand-text); margin-bottom: var(--sp-2); mat-icon { font-size: 18px; } }
     .eye-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--c-text-3); display: flex; align-items: center; mat-icon { font-size: 18px; } }
     .creds-card { display: flex; align-items: flex-start; gap: 16px; background: var(--c-surface); border: 2px solid var(--success); border-radius: var(--r-2xl); padding: var(--card-pad); margin-top: var(--sp-3); max-width: 560px; }
-    .creds-icon { mat-icon { font-size: 36px; color: var(--success); } }
+    .creds-icon { mat-icon { font-size: 36px; color: var(--success-text); } }
     .creds-body { flex: 1; min-width: 0; }
     .cred-line { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; span { color: var(--c-text-2); font-weight: 600; width: 80px; } code { background: var(--c-surface-2); padding: 3px 10px; border-radius: var(--r-sm); font-size: 13px; color: var(--c-text); } }
   `]

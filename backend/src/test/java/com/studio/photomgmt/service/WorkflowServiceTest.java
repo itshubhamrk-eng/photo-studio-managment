@@ -33,7 +33,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 @DataJpaTest(properties = "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect")
-@Import({WorkflowService.class, OrderService.class, PhotoSelectionService.class, AlbumService.class})
+@Import({WorkflowService.class, OrderService.class, OrderNumberGenerator.class, PhotoSelectionService.class, AlbumService.class})
 class WorkflowServiceTest {
 
     @Autowired WorkflowService workflow;

@@ -30,7 +30,7 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
       <div class="toolbar animate-fade-up">
         <div class="search-wrap">
           <mat-icon class="search-ic">search</mat-icon>
-          <input class="search-input" [formControl]="searchCtrl" placeholder="Search packages by name…">
+          <input aria-label="Search packages by name" class="search-input" [formControl]="searchCtrl" placeholder="Search packages by name…">
         </div>
         @if (searchCtrl.value) {
           <button class="btn-ghost btn-sm" (click)="searchCtrl.setValue('')">
@@ -109,10 +109,10 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
               </div>
 
               <div class="pkg-card-actions">
-                <a [routerLink]="[p.id, 'edit']" class="icon-action" title="Edit">
+                <a [routerLink]="[p.id, 'edit']" class="icon-action" title="Edit" aria-label="Edit">
                   <mat-icon>edit</mat-icon>
                 </a>
-                <button class="icon-action danger" (click)="delete(p)" title="Delete">
+                <button class="icon-action danger" (click)="delete(p)" title="Delete" aria-label="Delete">
                   <mat-icon>delete_outline</mat-icon>
                 </button>
               </div>
@@ -126,13 +126,13 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
               Showing {{ page * pageSize + 1 }}–{{ min((page + 1) * pageSize, totalElements) }} of {{ totalElements }}
             </span>
             <div class="pagination">
-              <button class="pg-btn" (click)="onPage(page - 1)" [disabled]="page === 0">
+              <button class="pg-btn" (click)="onPage(page - 1)" [disabled]="page === 0" aria-label="Previous">
                 <mat-icon>chevron_left</mat-icon>
               </button>
               @for (p of pageRange; track p) {
                 <button class="pg-btn" [class.active]="p === page" (click)="onPage(p)">{{ p + 1 }}</button>
               }
-              <button class="pg-btn" (click)="onPage(page + 1)" [disabled]="page === totalPages - 1">
+              <button class="pg-btn" (click)="onPage(page + 1)" [disabled]="page === totalPages - 1" aria-label="Next">
                 <mat-icon>chevron_right</mat-icon>
               </button>
             </div>
@@ -145,20 +145,20 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
     <!-- New Package Modal -->
     @if (showNewForm) {
       <div class="modal-overlay" (click)="showNewForm=false">
-        <div class="modal-panel" (click)="$event.stopPropagation()">
+        <div class="modal-panel" style="max-width:620px" (click)="$event.stopPropagation()">
           <div class="modal-header">
             <h3>Add New Package</h3>
-            <button class="icon-action" (click)="showNewForm=false"><mat-icon>close</mat-icon></button>
+            <button class="icon-action" (click)="showNewForm=false" aria-label="Close"><mat-icon>close</mat-icon></button>
           </div>
           <div class="modal-body">
             <div class="form-row">
               <div class="form-group">
-                <label>Package Name *</label>
-                <input class="form-control" [(ngModel)]="newPackage.name" placeholder="e.g. Premium Wedding">
+                <label for="packages-list-package-name">Package Name *</label>
+                <input id="packages-list-package-name" class="form-control" [(ngModel)]="newPackage.name" placeholder="e.g. Premium Wedding">
               </div>
               <div class="form-group">
-                <label>Event Type</label>
-                <select class="form-control" [(ngModel)]="newPackage.eventType">
+                <label for="packages-list-event-type">Event Type</label>
+                <select id="packages-list-event-type" class="form-control" [(ngModel)]="newPackage.eventType">
                   <option [ngValue]="null">Any</option>
                   @for (t of eventTypes; track t) {
                     <option [ngValue]="t">{{ t | humanize }}</option>
@@ -168,35 +168,35 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Price (₹) *</label>
-                <input class="form-control" [(ngModel)]="newPackage.price" type="number" min="0" placeholder="Amount">
+                <label for="packages-list-price">Price (₹) *</label>
+                <input id="packages-list-price" class="form-control" [(ngModel)]="newPackage.price" type="number" min="0" placeholder="Amount">
               </div>
               <div class="form-group">
-                <label>Suggested Advance (₹)</label>
-                <input class="form-control" [(ngModel)]="newPackage.advanceAmount" type="number" min="0" placeholder="Amount">
+                <label for="packages-list-suggested-advance">Suggested Advance (₹)</label>
+                <input id="packages-list-suggested-advance" class="form-control" [(ngModel)]="newPackage.advanceAmount" type="number" min="0" placeholder="Amount">
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Duration</label>
-                <input class="form-control" [(ngModel)]="newPackage.durationLabel" placeholder="e.g. Full Day, 8 Hours">
+                <label for="packages-list-duration">Duration</label>
+                <input id="packages-list-duration" class="form-control" [(ngModel)]="newPackage.durationLabel" placeholder="e.g. Full Day, 8 Hours">
               </div>
               <div class="form-group">
-                <label>Status</label>
-                <select class="form-control" [(ngModel)]="newPackage.active">
+                <label for="packages-list-status">Status</label>
+                <select id="packages-list-status" class="form-control" [(ngModel)]="newPackage.active">
                   <option [ngValue]="true">Active</option>
                   <option [ngValue]="false">Inactive</option>
                 </select>
               </div>
             </div>
             <div class="form-group">
-              <label>Deliverables</label>
-              <textarea class="form-control" rows="3" [(ngModel)]="newPackage.deliverables"
+              <label for="packages-list-deliverables">Deliverables</label>
+              <textarea id="packages-list-deliverables" class="form-control" rows="3" [(ngModel)]="newPackage.deliverables"
                 placeholder="e.g. 500 edited photos, 1 premium album, USB delivery"></textarea>
             </div>
             <div class="form-group">
-              <label>Description</label>
-              <textarea class="form-control" rows="3" [(ngModel)]="newPackage.description" placeholder="Notes about this package..."></textarea>
+              <label for="packages-list-description">Description</label>
+              <textarea id="packages-list-description" class="form-control" rows="3" [(ngModel)]="newPackage.description" placeholder="Notes about this package..."></textarea>
             </div>
           </div>
           <div class="modal-footer">
@@ -211,9 +211,6 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
   `,
   styles: [`
     .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: var(--sp-3); }
-    .search-wrap { position: relative; flex: 1; max-width: 400px; }
-    .search-ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--c-text-3); pointer-events: none; }
-    .search-input { width: 100%; padding: 8px 12px 8px 38px; background: var(--c-surface); border: 1.5px solid var(--c-border); border-radius: var(--r-lg); font-size: 13px; color: var(--c-text); outline: none; font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; transition: border-color var(--t-fast); &:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-alpha); } }
 
     .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-3); }
     .pkg-card { display: flex; flex-direction: column; padding: var(--card-pad); position: relative; overflow: hidden; }
@@ -223,9 +220,9 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
     .pkg-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; margin-top: 4px; }
     .pkg-icon { width: 38px; height: 38px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; color: white; background: linear-gradient(135deg, var(--pkg-c1, #6366f1), var(--pkg-c2, #8b5cf6)); box-shadow: 0 4px 10px -2px var(--pkg-c1, #6366f1); flex-shrink: 0; mat-icon { font-size: 19px; width: 19px; height: 19px; } }
 
-    .pkg-name { font-weight: 700; font-size: 15px; color: var(--c-text); text-decoration: none; &:hover { color: var(--brand); text-decoration: underline; } }
+    .pkg-name { font-weight: 700; font-size: 15px; color: var(--c-text); text-decoration: none; &:hover { color: var(--brand-text); text-decoration: underline; } }
     .pkg-sub-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
-    .pkg-chip { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 100px; color: var(--pkg-c2, #6366f1); background: var(--pkg-tint, rgba(99,102,241,0.12)); }
+    .pkg-chip { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 100px; color: color-mix(in srgb, var(--pkg-c2, #6366f1) 45%, var(--c-text)); background: var(--pkg-tint, rgba(99,102,241,0.12)); }
     .pkg-sub { font-size: 12.5px; color: var(--c-text-3); }
 
     .pkg-desc { font-size: 12.5px; color: var(--c-text-2); line-height: 1.5; margin: 10px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -235,8 +232,8 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
     .pkg-price-row { display: flex; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--c-border); }
     .pkg-price-box { flex: 1; border-radius: var(--r-md); padding: 8px 10px; &.price { background: rgba(16,185,129,0.10); } &.advance { background: rgba(59,130,246,0.10); } }
     .pkg-price-label { font-size: 10.5px; font-weight: 700; color: var(--c-text-3); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; }
-    .pkg-price-box.price .pkg-price { color: #059669; }
-    .pkg-price-box.advance .pkg-price { color: #2563eb; }
+    .pkg-price-box.price .pkg-price { color: var(--success-text); }
+    .pkg-price-box.advance .pkg-price { color: var(--info-text); }
     .pkg-price { font-family: monospace; font-size: 14px; font-weight: 700; color: var(--c-text); }
 
     .pkg-card-actions { display: flex; gap: 4px; justify-content: flex-end; margin-top: 14px; }
@@ -244,29 +241,14 @@ import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
     .badge { cursor: pointer; border: none; }
     .badge-gray { background: var(--c-surface-2); color: var(--c-text-3); }
 
-    .icon-action { width: 30px; height: 30px; border-radius: var(--r-md); background: transparent; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--c-text-3); text-decoration: none; transition: all var(--t-fast); mat-icon { font-size: 16px; width: 16px; height: 16px; } &:hover { background: var(--c-surface-2); color: var(--brand); } &.danger:hover { background: rgba(239,68,68,0.08); color: var(--danger); } }
 
     .row-skeleton { border-radius: 4px; background: var(--c-border); animation: shimmer 1.5s infinite; }
     @keyframes shimmer { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
     .table-footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border: 1px solid var(--c-border); border-radius: var(--card-radius); background: var(--c-surface-2); }
     .pg-info { font-size: 12.5px; color: var(--c-text-2); }
-    .pagination { display: flex; gap: 4px; }
-    .pg-btn { min-width: 32px; height: 32px; border-radius: var(--r-md); border: 1px solid var(--c-border); background: var(--c-surface); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--c-text-2); display: flex; align-items: center; justify-content: center; padding: 0 6px; transition: all var(--t-fast); mat-icon { font-size: 18px; } &:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); background: var(--brand-alpha); } &.active { background: var(--brand); color: white; border-color: var(--brand); } &:disabled { opacity: 0.3; cursor: not-allowed; } }
 
     /* New Package Modal */
-    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; display:flex; align-items:center; justify-content:center; padding:var(--sp-4); }
-    .modal-panel { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); width:100%; max-width:620px; max-height:90vh; overflow-y:auto; }
-    .modal-header { display:flex; align-items:center; justify-content:space-between; padding:var(--sp-3) var(--sp-4); border-bottom:1px solid var(--c-border); h3 { font-size:16px; font-weight:700; margin:0; } }
-    .modal-body { padding:var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-3); }
-    .modal-footer { display:flex; justify-content:flex-end; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--c-border); }
-    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
-    .form-group { display:flex; flex-direction:column; gap:6px; label { font-size:12px; font-weight:700; color:var(--c-text-2); text-transform:uppercase; letter-spacing:0.5px; } }
-    .form-control { padding:9px 12px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-text); font-size:13px; outline:none; width:100%; box-sizing:border-box; transition:border-color var(--t-fast); &:focus { border-color:var(--brand); } }
-    textarea.form-control { resize:vertical; }
-    @media (max-width: 600px) {
-      .form-row { grid-template-columns: 1fr; }
-    }
   `]
 })
 export class PackagesListComponent implements OnInit {

@@ -14,7 +14,7 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, MatIconModule, MatTooltipModule],
   template: `
-    <div class="detail-wrap">
+    <div class="page-wrapper">
 
       <!-- Back -->
       <a routerLink="/leads" class="back-link">
@@ -58,11 +58,7 @@ import {
           <div class="lead-actions">
             <!-- Status Selector -->
             <div class="status-wrap">
-              <span class="status-pill" [style.background]="statusColor(lead.status)+'18'"
-                [style.color]="statusColor(lead.status)">
-                {{ statusLabels[lead.status] }}
-              </span>
-              <select class="status-select" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
+              <select aria-label="Lead status" class="status-select" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
                 @for (s of statuses; track s.value) {
                   <option [value]="s.value">{{ s.label }}</option>
                 }
@@ -96,7 +92,7 @@ import {
                 </div>
                 <div class="info-item">
                   <span class="info-label">Event Date</span>
-                  <span class="info-val">{{ lead.eventDate ? (lead.eventDate | date:'dd MMM yyyy') : '—' }}</span>
+                  <span class="info-val">{{ lead.eventDate ? (lead.eventDate | date:'d MMM y') : '—' }}</span>
                 </div>
                 <div class="info-item">
                   <span class="info-label">Location</span>
@@ -108,7 +104,7 @@ import {
                 </div>
                 <div class="info-item">
                   <span class="info-label">Received</span>
-                  <span class="info-val">{{ lead.createdAt | date:'dd MMM yyyy, h:mm a' }}</span>
+                  <span class="info-val">{{ lead.createdAt | date:'d MMM y, h:mm a' }}</span>
                 </div>
                 <div class="info-item">
                   <span class="info-label">Lead Source</span>
@@ -133,9 +129,9 @@ import {
                   </div>
                   <div>
                     <div class="info-val">{{ lead.assignedToName }}</div>
-                    <div class="info-label">Assigned {{ lead.assignedAt | date:'dd MMM' }}</div>
+                    <div class="info-label">Assigned {{ lead.assignedAt | date:'d MMM' }}</div>
                   </div>
-                  <button class="icon-btn" (click)="lead.assignedToName=''">
+                  <button class="icon-btn" (click)="lead.assignedToName=''" aria-label="Close">
                     <mat-icon>close</mat-icon>
                   </button>
                 </div>
@@ -164,19 +160,18 @@ import {
                       <div class="tl-body">
                         <div class="tl-header">
                           <span class="tl-by">{{ f.createdByName }}</span>
-                          <span class="tl-date">{{ f.createdAt | date:'dd MMM, h:mm a' }}</span>
+                          <span class="tl-date">{{ f.createdAt | date:'d MMM, h:mm a' }}</span>
                         </div>
                         <p class="tl-notes">{{ f.notes }}</p>
                         @if (f.statusAfter) {
-                          <span class="status-pill sm" [style.background]="statusColor(f.statusAfter)+'18'"
-                            [style.color]="statusColor(f.statusAfter)">
+                          <span class="status-pill sm tone" [style.--tone]="statusColor(f.statusAfter)">
                             → {{ statusLabels[f.statusAfter] }}
                           </span>
                         }
                         @if (f.nextFollowUpDate) {
                           <div class="tl-next">
                             <mat-icon>schedule</mat-icon>
-                            Next follow-up: {{ f.nextFollowUpDate | date:'dd MMM yyyy' }}
+                            Next follow-up: {{ f.nextFollowUpDate | date:'d MMM y' }}
                           </div>
                         }
                       </div>
@@ -199,21 +194,21 @@ import {
     <!-- Follow-up modal -->
     @if (showFollowUp) {
       <div class="modal-overlay" (click)="showFollowUp=false">
-        <div class="modal-panel" (click)="$event.stopPropagation()">
+        <div class="modal-panel" style="max-width:540px" (click)="$event.stopPropagation()">
           <div class="modal-header">
             <h3>Add Follow-Up</h3>
-            <button class="icon-btn" (click)="showFollowUp=false"><mat-icon>close</mat-icon></button>
+            <button class="icon-btn" (click)="showFollowUp=false" aria-label="Close"><mat-icon>close</mat-icon></button>
           </div>
           <div class="modal-body">
             <div class="form-group">
-              <label>Notes *</label>
-              <textarea class="form-control" rows="4" [(ngModel)]="followUp.notes"
+              <label for="lead-detail-notes">Notes *</label>
+              <textarea id="lead-detail-notes" class="form-control" rows="4" [(ngModel)]="followUp.notes"
                 placeholder="What happened? What was discussed?"></textarea>
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Update Status</label>
-                <select class="form-control" [(ngModel)]="followUp.statusAfter">
+                <label for="lead-detail-update-status">Update Status</label>
+                <select id="lead-detail-update-status" class="form-control" [(ngModel)]="followUp.statusAfter">
                   <option value="">Keep current status</option>
                   @for (s of statuses; track s.value) {
                     <option [value]="s.value">{{ s.label }}</option>
@@ -221,8 +216,8 @@ import {
                 </select>
               </div>
               <div class="form-group">
-                <label>Next Follow-Up Date</label>
-                <input class="form-control" type="date" [(ngModel)]="followUp.nextFollowUpDate">
+                <label for="lead-detail-next-follow-up-date">Next Follow-Up Date</label>
+                <input id="lead-detail-next-follow-up-date" class="form-control" type="date" [(ngModel)]="followUp.nextFollowUpDate">
               </div>
             </div>
           </div>
@@ -242,7 +237,7 @@ import {
         <div class="modal-panel confirm-panel" (click)="$event.stopPropagation()">
           <div class="modal-header">
             <h3>Convert to Booking</h3>
-            <button class="icon-btn" (click)="showConvertConfirm=false"><mat-icon>close</mat-icon></button>
+            <button class="icon-btn" (click)="showConvertConfirm=false" aria-label="Close"><mat-icon>close</mat-icon></button>
           </div>
           <div class="modal-body">
             <div class="confirm-info">
@@ -267,30 +262,29 @@ import {
     }
   `,
   styles: [`
-    .detail-wrap { padding:var(--sp-4); max-width:1200px; margin:0 auto; }
-    .back-link { display:inline-flex; align-items:center; gap:4px; color:var(--c-text-3); text-decoration:none; font-size:13px; font-weight:600; margin-bottom:var(--sp-3); &:hover { color:var(--brand); } mat-icon { font-size:18px; } }
+    .back-link { display:inline-flex; align-items:center; gap:4px; color:var(--c-text-3); text-decoration:none; font-size:13px; font-weight:600; margin-bottom:var(--sp-3); &:hover { color:var(--brand-text); } mat-icon { font-size:18px; } }
 
     .lead-header { display:flex; align-items:flex-start; gap:var(--sp-3); padding:var(--sp-4); margin-bottom:var(--sp-3); flex-wrap:wrap; }
     .lead-avatar { width:64px; height:64px; border-radius:50%; background:var(--grad-brand); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; color:white; flex-shrink:0; }
     .lead-meta { flex:1; min-width:200px; }
     .lead-name { font-size:22px; font-weight:800; color:var(--c-text); margin:0 0 8px; }
     .lead-contacts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
-    .contact-chip { display:inline-flex; align-items:center; gap:4px; padding:5px 12px; border-radius:var(--r-full); background:var(--c-surface-2); border:1px solid var(--c-border); font-size:12px; font-weight:600; color:var(--c-text-2); text-decoration:none; &:hover { border-color:var(--brand); color:var(--brand); } mat-icon { font-size:14px; width:14px; height:14px; } }
+    .contact-chip { display:inline-flex; align-items:center; gap:4px; padding:5px 12px; border-radius:var(--r-full); background:var(--c-surface-2); border:1px solid var(--c-border); font-size:12px; font-weight:600; color:var(--c-text-2); text-decoration:none; &:hover { border-color:var(--brand); color:var(--brand-text); } mat-icon { font-size:14px; width:14px; height:14px; } }
     .contact-chip.whatsapp:hover { border-color:#25d366; color:#25d366; }
     .lead-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
     .source-tag { font-size:11px; font-weight:600; padding:3px 10px; border-radius:var(--r-full); background:var(--c-surface-2); color:var(--c-text-2); border:1px solid var(--c-border); }
-    .badge { font-size:11px; font-weight:700; padding:3px 10px; border-radius:var(--r-full); background:var(--brand-alpha); color:var(--brand); }
+    .badge { font-size:11px; font-weight:700; padding:3px 10px; border-radius:var(--r-full); background:var(--brand-alpha); color:var(--brand-text); }
     .loc-tag { display:inline-flex; align-items:center; gap:2px; font-size:11px; color:var(--c-text-3); mat-icon { font-size:13px; } }
+    @media (max-width:600px) { .lead-header { padding:var(--sp-2); gap:var(--sp-2); } .lead-avatar { width:48px; height:48px; font-size:20px; } .lead-meta { flex:1 1 calc(100% - 64px); min-width:0; } }
     .lead-actions { display:flex; align-items:center; gap:var(--sp-2); flex-wrap:wrap; }
     .status-wrap { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
-    .status-pill { font-size:11px; font-weight:700; padding:4px 12px; border-radius:var(--r-full); }
     .status-pill.sm { font-size:10px; padding:2px 8px; }
-    .status-select { padding:6px 10px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-text); font-size:12px; cursor:pointer; }
-    .convert-btn { background:linear-gradient(135deg,#10b981,#059669) !important; }
+    .status-select { padding:8px 12px; min-height:38px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface); color:var(--c-text); font-size:13px; cursor:pointer; }
+    .convert-btn { background:linear-gradient(135deg,#047857,#065f46) !important; }
 
     .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
     .detail-section { padding:var(--sp-3); }
-    .section-title { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:var(--c-text); margin:0 0 var(--sp-3); mat-icon { font-size:18px; color:var(--brand); } }
+    .section-title { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:var(--c-text); margin:0 0 var(--sp-3); mat-icon { font-size:18px; color:var(--brand-text); } }
 
     .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2); }
     .info-item { display:flex; flex-direction:column; gap:3px; }
@@ -313,25 +307,16 @@ import {
     .tl-notes { font-size:13px; color:var(--c-text-2); margin:0 0 6px; line-height:1.5; }
     .tl-next { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--c-text-3); margin-top:6px; mat-icon { font-size:13px; } }
 
-    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; display:flex; align-items:center; justify-content:center; padding:var(--sp-4); }
-    .modal-panel { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); width:100%; max-width:540px; max-height:90vh; overflow-y:auto; }
-    .modal-header { display:flex; align-items:center; justify-content:space-between; padding:var(--sp-3) var(--sp-4); border-bottom:1px solid var(--c-border); h3 { font-size:16px; font-weight:700; margin:0; } }
-    .modal-body { padding:var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-3); }
-    .modal-footer { display:flex; justify-content:flex-end; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--c-border); }
 
-    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2); }
-    .form-group { display:flex; flex-direction:column; gap:6px; label { font-size:12px; font-weight:700; color:var(--c-text-2); text-transform:uppercase; letter-spacing:0.5px; } }
-    .form-control { padding:9px 12px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-text); font-size:13px; outline:none; width:100%; box-sizing:border-box; &:focus { border-color:var(--brand); } }
 
     .confirm-panel { max-width:420px; }
     .confirm-info { text-align:center; }
-    .confirm-icon { font-size:48px; width:48px; height:48px; color:var(--brand); margin-bottom:var(--sp-2); }
+    .confirm-icon { font-size:48px; width:48px; height:48px; color:var(--brand-text); margin-bottom:var(--sp-2); }
     .confirm-info p { font-size:14px; color:var(--c-text-2); }
     .confirm-info ul { text-align:left; font-size:13px; color:var(--c-text-2); line-height:1.8; }
     .confirm-note { font-size:12px; color:var(--c-text-3); margin-top:var(--sp-2); }
 
     .empty-state { display:flex; flex-direction:column; align-items:center; gap:var(--sp-2); mat-icon { font-size:36px; color:var(--c-text-3); opacity:0.5; } p { font-size:13px; color:var(--c-text-3); margin:0; } }
-    .icon-btn { background:none; border:none; cursor:pointer; color:var(--c-text-3); display:flex; align-items:center; padding:4px; border-radius:var(--r-md); &:hover { background:var(--c-surface-2); color:var(--c-text); } }
 
     @media (max-width: 768px) {
       .detail-grid { grid-template-columns: 1fr; }

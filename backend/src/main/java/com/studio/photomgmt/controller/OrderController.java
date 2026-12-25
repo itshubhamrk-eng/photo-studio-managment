@@ -34,9 +34,11 @@ public class OrderController {
             @RequestParam(required = false) Order.OrderStatus status,
             @RequestParam(required = false) Order.EventType eventType,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam(required = false) Long clientId,
+            @RequestParam(required = false) String search) {
         return ResponseEntity.ok(ApiResponse.success(
-            orderService.getAll(page, size, status, eventType, startDate, endDate)));
+            orderService.getAll(page, size, status, eventType, startDate, endDate, clientId, search)));
     }
 
     @GetMapping("/{id}")

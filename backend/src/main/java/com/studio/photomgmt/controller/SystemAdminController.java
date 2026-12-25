@@ -28,7 +28,6 @@ public class SystemAdminController {
     private final UserRepository    userRepository;
     private final OrderRepository   orderRepository;
     private final EmployeeRepository employeeRepository;
-    private final PaymentRepository paymentRepository;
     private final StudioSubscriptionRepository studioSubscriptionRepository;
 
     /* ── Platform Dashboard ─────────────────────────────────── */
@@ -49,7 +48,7 @@ public class SystemAdminController {
         stats.setActiveUsers(userRepository.countByEnabledTrue());
 
         LocalDate now  = LocalDate.now();
-        BigDecimal rev = paymentRepository.sumMonthlyRevenue(now.getMonthValue(), now.getYear());
+        BigDecimal rev = studioSubscriptionRepository.sumRevenueByYearMonth(now.getYear(), now.getMonthValue());
         stats.setMonthlyRevenue(rev != null ? rev : BigDecimal.ZERO);
 
         stats.setTrialStudios(studioSubscriptionRepository.countByStatus(
@@ -70,9 +69,13 @@ public class SystemAdminController {
         stats.setStudioGrowthMonths(months);
         stats.setStudioGrowthCounts(growthCounts);
 
-        DashboardDto.RevenueChart chart = dashboardService.getRevenueChart(now.getYear());
-        stats.setRevenueMonths(chart.getMonths());
-        stats.setRevenueTrend(chart.getRevenue());
+        // The platform earns from subscriptions; what studios collect from their clients is not its revenue
+        java.util.List<BigDecimal> subscriptionRevenue = new java.util.ArrayList<>();
+        for (int m = 1; m <= 12; m++) {
+            subscriptionRevenue.add(studioSubscriptionRepository.sumRevenueByYearMonth(now.getYear(), m));
+        }
+        stats.setRevenueMonths(months);
+        stats.setRevenueTrend(subscriptionRevenue);
 
         return ResponseEntity.ok(ApiResponse.success(stats));
     }

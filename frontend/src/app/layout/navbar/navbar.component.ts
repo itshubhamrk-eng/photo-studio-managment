@@ -21,7 +21,7 @@ import { ThemeService } from '../../core/services/theme.service';
       <!-- Left: menu toggle + page title -->
       <div class="navbar-left">
         <button class="nav-icon-btn" (click)="menuToggle.emit()"
-          [matTooltip]="mini ? 'Expand menu' : 'Collapse menu'">
+          [matTooltip]="mini ? 'Expand menu' : 'Collapse menu'" [attr.aria-label]="mini ? 'Expand menu' : 'Collapse menu'">
           <mat-icon>{{ isMobile ? 'menu' : (mini ? 'menu_open' : 'menu') }}</mat-icon>
         </button>
 
@@ -36,28 +36,13 @@ import { ThemeService } from '../../core/services/theme.service';
       <!-- Right: actions -->
       <div class="navbar-right">
 
-        <!-- Search trigger -->
-        <button class="search-trigger" matTooltip="Quick search">
-          <mat-icon>search</mat-icon>
-          @if (!isMobile) {
-            <span class="search-hint">Search…</span>
-            <kbd class="kbd">⌘K</kbd>
-          }
-        </button>
-
         <!-- Theme toggle -->
         <button class="nav-icon-btn theme-btn" (click)="theme.toggleTheme()"
-          [matTooltip]="theme.isDark ? 'Switch to light' : 'Switch to dark'">
+          [matTooltip]="theme.isDark ? 'Switch to light' : 'Switch to dark'" aria-label="Switch light or dark theme">
           <div class="theme-icon-wrap" [class.dark]="theme.isDark">
             <mat-icon class="sun">light_mode</mat-icon>
             <mat-icon class="moon">dark_mode</mat-icon>
           </div>
-        </button>
-
-        <!-- Notifications -->
-        <button class="nav-icon-btn notif-btn" matTooltip="Notifications">
-          <mat-icon>notifications</mat-icon>
-          <span class="notif-dot"></span>
         </button>
 
         <!-- Impersonation badge -->
@@ -69,7 +54,7 @@ import { ThemeService } from '../../core/services/theme.service';
         }
 
         <!-- User menu -->
-        <button class="user-pill" [matMenuTriggerFor]="userMenu">
+        <button class="user-pill" aria-label="Account menu" [matMenuTriggerFor]="userMenu">
           <div class="user-av avatar-gradient" style="font-size:11px;font-weight:800">
             {{ initials }}
           </div>
@@ -91,10 +76,7 @@ import { ThemeService } from '../../core/services/theme.service';
           </div>
           <mat-divider />
           <button mat-menu-item routerLink="/settings">
-            <mat-icon>settings</mat-icon> Settings
-          </button>
-          <button mat-menu-item>
-            <mat-icon>person_outline</mat-icon> Profile
+            <mat-icon>settings</mat-icon> Profile & settings
           </button>
           <mat-divider />
           <button mat-menu-item (click)="auth.logout()" class="menu-logout">
@@ -108,7 +90,7 @@ import { ThemeService } from '../../core/services/theme.service';
     .navbar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 var(--sp-3); height: 64px;   /* 64 = 8×8, always a clean 8px multiple */
-      position: sticky; top: 0; z-index: 50;
+      position: relative;
       border-bottom: 1px solid var(--c-border);
       border-radius: 0;
       flex-shrink: 0;
@@ -142,29 +124,6 @@ import { ThemeService } from '../../core/services/theme.service';
       font-size: 15px; font-weight: 700; color: var(--c-text); letter-spacing: -0.2px;
     }
 
-    /* Search */
-    .search-trigger {
-      display: flex; align-items: center; gap: 8px;
-      padding: 7px 12px; border-radius: var(--r-full);
-      border: 1.5px solid var(--c-border);
-      background: var(--c-surface-2);
-      cursor: pointer; color: var(--c-text-2);
-      transition: all var(--t-fast); font-family: 'Plus Jakarta Sans', sans-serif;
-      mat-icon { font-size: 16px; width: 16px; height: 16px; }
-      &:hover { border-color: var(--brand); background: var(--brand-alpha); color: var(--brand); }
-    }
-    .search-hint {
-      font-size: 12.5px; font-weight: 500; color: var(--c-text-3);
-      @media (max-width: 900px) { display: none; }
-    }
-    .kbd {
-      font-size: 10px; font-weight: 600;
-      background: var(--c-surface); border: 1px solid var(--c-border);
-      border-radius: 4px; padding: 1px 5px; color: var(--c-text-3);
-      font-family: monospace;
-      @media (max-width: 900px) { display: none; }
-    }
-
     /* Theme toggle */
     .theme-icon-wrap {
       position: relative; width: 20px; height: 20px;
@@ -178,16 +137,6 @@ import { ThemeService } from '../../core/services/theme.service';
         .sun  { opacity: 0; transform: rotate(90deg) scale(0.6); }
         .moon { opacity: 1; transform: rotate(0deg) scale(1); }
       }
-    }
-
-    /* Notifications */
-    .notif-btn { position: relative; }
-    .notif-dot {
-      position: absolute; top: 7px; right: 7px;
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--danger);
-      border: 2px solid var(--c-surface);
-      animation: pulse-brand 2s ease-in-out infinite;
     }
 
     /* User pill */
@@ -220,7 +169,7 @@ import { ThemeService } from '../../core/services/theme.service';
     .menu-user-info { min-width: 0; }
     .menu-user-name  { font-size: 14px; font-weight: 700; color: var(--c-text); }
     .menu-user-email { font-size: 12px; color: var(--c-text-2); margin-top: 1px; }
-    .menu-logout { color: var(--danger) !important; mat-icon { color: var(--danger) !important; } }
+    .menu-logout { color: var(--danger-text) !important; mat-icon { color: var(--danger-text) !important; } }
 
     /* Impersonation mode */
     .navbar-impersonating {
@@ -229,7 +178,7 @@ import { ThemeService } from '../../core/services/theme.service';
     }
     .imp-badge {
       display: flex; align-items: center; gap: 5px;
-      background: linear-gradient(135deg,#f59e0b,#f97316);
+      background: #92400e;
       color: white; border-radius: 999px; padding: 4px 10px;
       font-size: 11.5px; font-weight: 700;
       mat-icon { font-size: 14px; width: 14px; height: 14px; }
@@ -237,8 +186,8 @@ import { ThemeService } from '../../core/services/theme.service';
 
     /* Mobile */
     @media (max-width: 600px) {
-      .page-title { display: none; }
-      .page-icon  { display: none; }
+      .page-icon { display: none; }
+      .page-title { font-size: 14px; }
     }
   `]
 })
@@ -256,7 +205,7 @@ export class NavbarComponent {
 
   private get routeKey(): string {
     const parts = window.location.pathname.replace(/^\//, '').split('/');
-    if (parts[0] === 'system-admin' && parts[1]) return parts[1];
+    if (parts[0] === 'system-admin' && parts[1] && parts[1] !== 'dashboard') return parts[1];
     return parts[0];
   }
 
@@ -288,6 +237,14 @@ export class NavbarComponent {
     employees:       { label: 'Employees',            icon: 'badge',               color: 'linear-gradient(135deg,#3b82f6,#10b981)' },
     vendors:         { label: 'Vendors',              icon: 'storefront',          color: 'linear-gradient(135deg,#06b6d4,#3b82f6)' },
     tasks:           { label: 'Tasks',                icon: 'task_alt',            color: 'linear-gradient(135deg,#f59e0b,#f97316)' },
+    leads:           { label: 'Leads',                icon: 'contacts',            color: 'linear-gradient(135deg,#f43f5e,#f97316)' },
+    packages:        { label: 'Packages',             icon: 'card_giftcard',       color: 'linear-gradient(135deg,#f97316,#f43f5e)' },
+    'highlight-reels': { label: 'Highlight Reels',    icon: 'movie',               color: 'linear-gradient(135deg,#ec4899,#f97316)' },
+    attendance:      { label: 'Attendance',           icon: 'fact_check',          color: 'linear-gradient(135deg,#3b82f6,#10b981)' },
+    assets:          { label: 'Assets',               icon: 'inventory_2',         color: 'linear-gradient(135deg,#8b5cf6,#6366f1)' },
+    website:         { label: 'Website',              icon: 'language',            color: 'linear-gradient(135deg,#06b6d4,#3b82f6)' },
+    subscription:    { label: 'Subscription',         icon: 'card_membership',     color: 'linear-gradient(135deg,#10b981,#059669)' },
+    'support-center': { label: 'Support',             icon: 'support_agent',       color: 'linear-gradient(135deg,#f59e0b,#f97316)' },
     // System Admin routes
     'system-admin':  { label: 'Platform Admin',       icon: 'admin_panel_settings',color: 'linear-gradient(135deg,#1e1b4b,#312e81)' },
     studios:         { label: 'Studios',              icon: 'business',            color: 'linear-gradient(135deg,#6366f1,#8b5cf6)' },

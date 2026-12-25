@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 import { ToastrService } from 'ngx-toastr';
 import { Subscription, interval } from 'rxjs';
 import { switchMap, takeWhile } from 'rxjs/operators';
@@ -21,9 +22,9 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
 @Component({
   selector: 'app-highlight-reels',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatIconModule, HumanizePipe],
   template: `
-    <div class="reels-wrap">
+    <div class="page-wrapper">
 
       <div class="page-header">
         <div class="header-left">
@@ -32,7 +33,7 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
           </div>
           <div>
             <h1 class="page-title">Highlight Reels</h1>
-            <p class="page-sub">{{ orderId ? orderLabel : 'AI-assembled highlight videos from your event footage' }}</p>
+            <p class="page-subtitle">{{ orderId ? orderLabel : 'AI-assembled highlight videos from your event footage' }}</p>
           </div>
         </div>
         @if (orderId) {
@@ -57,12 +58,12 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
             </div>
           } @else {
             @for (o of orders; track o.id) {
-              <div class="order-pick-card" (click)="selectOrder(o.id)">
+              <div class="order-pick-card" role="button" tabindex="0" (keydown.enter)="selectOrder(o.id)" (click)="selectOrder(o.id)">
                 <div class="stat-icon" style="background:linear-gradient(135deg,#ec4899,#f97316)"><mat-icon>movie</mat-icon></div>
                 <div class="opc-info">
                   <div class="opc-num">{{ o.orderNumber }}</div>
                   <div class="opc-client">{{ o.clientName }}</div>
-                  <div class="opc-meta">{{ o.eventType }} · {{ o.eventDate }}</div>
+                  <div class="opc-meta">{{ o.eventType | humanize }} · {{ o.eventDate | date:'d MMM y' }}</div>
                 </div>
                 <mat-icon class="opc-arrow">chevron_right</mat-icon>
               </div>
@@ -124,7 +125,7 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
                       @if (clip.fileSize) { <span>{{ (clip.fileSize / 1024 / 1024) | number:'1.0-1' }} MB</span> }
                     </div>
                   </div>
-                  <button class="icon-btn" (click)="deleteClip(clip)" matTooltip="Delete">
+                  <button class="icon-btn" (click)="deleteClip(clip)" matTooltip="Delete" aria-label="Delete">
                     <mat-icon>delete</mat-icon>
                   </button>
                 </div>
@@ -200,12 +201,12 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
               @for (reel of reels; track reel.id) {
                 <div class="reel-row">
                   <div class="reel-row-head">
-                    <span class="status-pill" [style.background]="statusColor(reel.status) + '22'" [style.color]="statusColor(reel.status)">
+                    <span class="status-pill tone" [style.--tone]="statusColor(reel.status)">
                       {{ statusLabel(reel.status) }}
                     </span>
                     <span class="row-sub">{{ reel.targetDurationSeconds }}s target</span>
                     @if (reel.musicTrackName) { <span class="row-sub">🎵 {{ reel.musicTrackName }}</span> }
-                    <button class="icon-btn" style="margin-left:auto" (click)="deleteReel(reel)" matTooltip="Delete">
+                    <button class="icon-btn" style="margin-left:auto" (click)="deleteReel(reel)" matTooltip="Delete" aria-label="Delete">
                       <mat-icon>delete</mat-icon>
                     </button>
                   </div>
@@ -244,16 +245,16 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
       <!-- Music library modal -->
       @if (musicLibraryOpen) {
         <div class="modal-overlay" (click)="musicLibraryOpen = false">
-          <div class="modal-panel" (click)="$event.stopPropagation()">
+          <div class="modal-panel" style="max-width:560px" (click)="$event.stopPropagation()">
             <div class="modal-header">
               <h3>Music Library</h3>
-              <button class="icon-btn" (click)="musicLibraryOpen = false"><mat-icon>close</mat-icon></button>
+              <button class="icon-btn" (click)="musicLibraryOpen = false" aria-label="Close"><mat-icon>close</mat-icon></button>
             </div>
             <div class="modal-body">
               <div class="form-row" style="grid-template-columns:1fr auto">
                 <div class="form-group">
-                  <label>Track Name</label>
-                  <input class="form-control" [(ngModel)]="newTrackName" placeholder="e.g. Uplifting Acoustic">
+                  <label for="highlight-reels-track-name">Track Name</label>
+                  <input id="highlight-reels-track-name" class="form-control" [(ngModel)]="newTrackName" placeholder="e.g. Uplifting Acoustic">
                 </div>
                 <div class="form-group">
                   <label>&nbsp;</label>
@@ -279,7 +280,7 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
                         <div class="row-title">{{ t.trackName }}</div>
                         <audio [src]="t.fileUrl" controls style="height:28px;margin-top:4px"></audio>
                       </div>
-                      <button class="icon-btn" (click)="deleteMusicTrack(t)" matTooltip="Delete">
+                      <button class="icon-btn" (click)="deleteMusicTrack(t)" matTooltip="Delete" aria-label="Delete">
                         <mat-icon>delete</mat-icon>
                       </button>
                     </div>
@@ -296,22 +297,11 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
     </div>
   `,
   styles: [`
-    .reels-wrap { padding: var(--sp-4); max-width: 1400px; margin: 0 auto; }
 
-    .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--sp-4); flex-wrap:wrap; gap:var(--sp-2); }
-    .header-left { display:flex; align-items:center; gap:14px; }
-    .header-icon { width:48px; height:48px; border-radius:var(--r-lg); display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { color:white; font-size:24px; } }
     .header-actions { display:flex; gap:10px; }
-    .page-title { font-size:22px; font-weight:800; color:var(--c-text); margin:0; }
-    .page-sub { font-size:13px; color:var(--c-text-3); margin:2px 0 0; }
 
     .section-title { font-size:13px; font-weight:700; color:var(--c-text-2); text-transform:uppercase; letter-spacing:0.5px; margin:0 0 10px; }
 
-    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--sp-3); margin-bottom:var(--sp-4); }
-    .stat-card { display:flex; align-items:center; gap:12px; padding:var(--sp-3); background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-lg); }
-    .stat-icon { width:44px; height:44px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; flex-shrink:0; mat-icon { color:white; font-size:22px; } }
-    .stat-num { font-size:24px; font-weight:800; color:var(--c-text); line-height:1; }
-    .stat-label { font-size:12px; color:var(--c-text-3); margin-top:3px; }
 
     .order-picker-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; }
     .order-pick-card {
@@ -323,20 +313,18 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
     }
     .opc-info { flex: 1; min-width: 0; }
     .opc-num { font-size: 14px; font-weight: 700; color: var(--c-text); }
-    .opc-client { font-size: 13px; color: var(--c-text-2); margin-top: 1px; }
+    .opc-client { overflow-wrap: anywhere; font-size: 13px; color: var(--c-text-2); margin-top: 1px; }
     .opc-meta { font-size: 11px; color: var(--c-text-3); margin-top: 2px; }
     .opc-arrow { color: var(--c-text-3); font-size: 20px; flex-shrink: 0; }
 
     .filter-bar { display:flex; align-items:center; gap:var(--sp-2); flex-wrap:wrap; }
-    .filter-select { padding:7px 12px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-text); font-size:13px; cursor:pointer; }
 
     .row-list { display:flex; flex-direction:column; }
     .data-row { display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid var(--c-border); &:last-child { border-bottom:none; } }
-    .row-ic { color:var(--brand); flex-shrink:0; }
+    .row-ic { color:var(--brand-text); flex-shrink:0; }
     .row-body { flex:1; min-width:0; }
     .row-title { font-size:13px; font-weight:600; color:var(--c-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .row-sub { font-size:11px; color:var(--c-text-3); margin-right:10px; }
-    .icon-btn { background:none; border:none; cursor:pointer; color:var(--c-text-3); display:flex; align-items:center; padding:6px; border-radius:var(--r-md); flex-shrink:0; &:hover { background:var(--c-surface-2); color:#dc2626; } }
 
     .photo-thumb-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:10px; }
     .photo-thumb {
@@ -345,7 +333,6 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
       img { width: 100%; height: 100%; object-fit: cover; display: block; }
     }
 
-    .status-pill { font-size:11px; font-weight:700; padding:3px 10px; border-radius:var(--r-full); white-space:nowrap; }
 
     .reel-row { padding:12px 4px; border-bottom:1px solid var(--c-border); &:last-child { border-bottom:none; } }
     .reel-row-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
@@ -353,23 +340,9 @@ const STATUS_COLORS: Record<ReelStatus, string> = {
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .reel-player { width:100%; max-width:480px; border-radius:var(--r-lg); display:block; margin-bottom:10px; }
     .reel-actions { display:flex; align-items:center; gap:12px; }
-    .reel-error { display:flex; align-items:center; gap:8px; font-size:13px; color:#dc2626; }
+    .reel-error { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--danger-text); }
 
     .empty-state { text-align:center; padding:40px 20px; color:var(--c-text-3); mat-icon { font-size:36px; width:36px; height:36px; opacity:0.4; margin-bottom:8px; } p { font-size:13px; margin:8px 0 12px; } }
-
-    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; display:flex; align-items:center; justify-content:center; padding:var(--sp-4); }
-    .modal-panel { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); width:100%; max-width:560px; max-height:90vh; overflow-y:auto; }
-    .modal-header { display:flex; align-items:center; justify-content:space-between; padding:var(--sp-3) var(--sp-4); border-bottom:1px solid var(--c-border); h3 { font-size:16px; font-weight:700; margin:0; } }
-    .modal-body { padding:var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-3); }
-    .modal-footer { display:flex; justify-content:flex-end; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--c-border); }
-
-    .form-row { display:grid; gap:var(--sp-3); align-items:end; }
-    .form-group { display:flex; flex-direction:column; gap:6px; label { font-size:12px; font-weight:700; color:var(--c-text-2); text-transform:uppercase; letter-spacing:0.5px; } }
-    .form-control { padding:9px 12px; border:1px solid var(--c-border); border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-text); font-size:13px; outline:none; width:100%; box-sizing:border-box; transition:border-color var(--t-fast); &:focus { border-color:var(--brand); } }
-
-    @media (max-width: 768px) {
-      .stats-grid { grid-template-columns: 1fr 1fr; }
-    }
   `]
 })
 export class HighlightReelsComponent implements OnInit, OnDestroy {

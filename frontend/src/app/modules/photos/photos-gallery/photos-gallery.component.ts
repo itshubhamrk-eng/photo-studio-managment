@@ -33,7 +33,7 @@ const BATCH_SIZE = 15;
         <div class="page-header">
           <div>
             <h1 class="page-title">Photo Gallery</h1>
-            <p class="page-subtitle">Select an order to manage photos</p>
+            <p class="page-subtitle">Select a booking to manage its photos</p>
           </div>
         </div>
 
@@ -41,7 +41,7 @@ const BATCH_SIZE = 15;
           @if (orders.length === 0) {
             <div class="empty-state">
               <div class="empty-icon"><mat-icon>photo_library</mat-icon></div>
-              <h3>No orders yet</h3>
+              <h3>No bookings yet</h3>
               <p>Create a booking first to start uploading photos.</p>
               <a routerLink="/orders/new" class="btn-primary" style="margin-top:12px">
                 <mat-icon>add</mat-icon> Create Booking
@@ -49,14 +49,14 @@ const BATCH_SIZE = 15;
             </div>
           } @else {
             @for (o of orders; track o.id) {
-              <div class="order-pick-card animate-fade-up" (click)="selectOrder(o.id)">
+              <div class="order-pick-card animate-fade-up" role="button" tabindex="0" (keydown.enter)="selectOrder(o.id)" (click)="selectOrder(o.id)">
                 <div class="opc-icon" [class]="'et-' + o.eventType.toLowerCase()">
                   <mat-icon>{{ eventIcon(o.eventType) }}</mat-icon>
                 </div>
                 <div class="opc-info">
                   <div class="opc-num">{{ o.orderNumber }}</div>
                   <div class="opc-client">{{ o.clientName }}</div>
-                  <div class="opc-meta">{{ o.eventType | humanize }} · {{ o.eventDate }}</div>
+                  <div class="opc-meta">{{ o.eventType | humanize }} · {{ o.eventDate | date:'d MMM y' }}</div>
                 </div>
                 <mat-icon class="opc-arrow">chevron_right</mat-icon>
               </div>
@@ -74,27 +74,23 @@ const BATCH_SIZE = 15;
           </div>
           <div class="gallery-actions">
             <div class="view-toggle">
-              <button class="vt-btn" [class.active]="viewMode==='masonry'" (click)="setViewMode('masonry')" matTooltip="Masonry view">
+              <button class="vt-btn" [class.active]="viewMode==='masonry'" (click)="setViewMode('masonry')" matTooltip="Masonry view" aria-label="Masonry view">
                 <mat-icon>dashboard</mat-icon>
               </button>
-              <button class="vt-btn" [class.active]="viewMode==='grid'" (click)="setViewMode('grid')" matTooltip="Grid view">
+              <button class="vt-btn" [class.active]="viewMode==='grid'" (click)="setViewMode('grid')" matTooltip="Grid view" aria-label="Grid view">
                 <mat-icon>grid_view</mat-icon>
               </button>
-              <button class="vt-btn" [class.active]="viewMode==='list'" (click)="setViewMode('list')" matTooltip="List view">
+              <button class="vt-btn" [class.active]="viewMode==='list'" (click)="setViewMode('list')" matTooltip="List view" aria-label="List view">
                 <mat-icon>view_list</mat-icon>
               </button>
             </div>
 
-            <mat-form-field appearance="outline" style="width:130px">
-              <mat-label>Upload as</mat-label>
-              <mat-select [formControl]="uploadTypeCtrl">
-                <mat-option value="RAW">RAW</mat-option>
-                <mat-option value="PREVIEW">Preview</mat-option>
-                <mat-option value="EDITED">Edited</mat-option>
-                <mat-option value="ALBUM">Album</mat-option>
-              </mat-select>
-            </mat-form-field>
-
+            <select class="filter-select" aria-label="Upload photos as" [formControl]="uploadTypeCtrl">
+              <option value="RAW">Upload as RAW</option>
+              <option value="PREVIEW">Upload as Preview</option>
+              <option value="EDITED">Upload as Edited</option>
+              <option value="ALBUM">Upload as Album</option>
+            </select>
             <div class="folder-field" matTooltip="Optional. Groups photos into tabs on the client's selection page, e.g. Haldi, Mehendi, Wedding">
               <input id="upload-folder" list="upload-folder-options" [formControl]="uploadFolderCtrl"
                 placeholder="Folder (e.g. Haldi)" aria-label="Folder for uploaded photos" maxlength="100">
@@ -135,7 +131,7 @@ const BATCH_SIZE = 15;
         <div class="filter-bar animate-fade-up">
           <div class="search-wrap">
             <mat-icon class="search-ic">search</mat-icon>
-            <input class="search-input" [formControl]="searchCtrl" placeholder="Search by file name…">
+            <input aria-label="Search by file name" class="search-input" [formControl]="searchCtrl" placeholder="Search by file name…">
           </div>
 
           <div class="filter-chips-row">
@@ -182,34 +178,22 @@ const BATCH_SIZE = 15;
         }
 
         <!-- Stats row -->
-        <div class="grid-4 animate-fade-up" style="margin-bottom:var(--sp-3)">
-          <div class="stat-card-premium">
-            <div class="stat-icon-wrap bg-amber">
-              <mat-icon style="color:white;font-size:22px;width:22px;height:22px">camera_alt</mat-icon>
-            </div>
-            <div class="stat-num">{{ stats.rawCount }}</div>
-            <div class="stat-lbl">RAW Files</div>
+        <div class="stats-grid animate-fade-up">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--grad-amber)"><mat-icon>camera_alt</mat-icon></div>
+            <div class="stat-body"><div class="stat-num">{{ stats.rawCount }}</div><div class="stat-label">RAW files</div></div>
           </div>
-          <div class="stat-card-premium">
-            <div class="stat-icon-wrap bg-blue">
-              <mat-icon style="color:white;font-size:22px;width:22px;height:22px">photo</mat-icon>
-            </div>
-            <div class="stat-num">{{ stats.previewCount }}</div>
-            <div class="stat-lbl">Previews</div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--grad-blue)"><mat-icon>photo</mat-icon></div>
+            <div class="stat-body"><div class="stat-num">{{ stats.previewCount }}</div><div class="stat-label">Previews</div></div>
           </div>
-          <div class="stat-card-premium">
-            <div class="stat-icon-wrap bg-rose">
-              <mat-icon style="color:white;font-size:22px;width:22px;height:22px">favorite</mat-icon>
-            </div>
-            <div class="stat-num">{{ stats.selectedCount }}</div>
-            <div class="stat-lbl">Selected</div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--grad-rose)"><mat-icon>favorite</mat-icon></div>
+            <div class="stat-body"><div class="stat-num">{{ stats.selectedCount }}</div><div class="stat-label">Selected</div></div>
           </div>
-          <div class="stat-card-premium">
-            <div class="stat-icon-wrap bg-brand">
-              <mat-icon style="color:white;font-size:22px;width:22px;height:22px">auto_fix_high</mat-icon>
-            </div>
-            <div class="stat-num">{{ stats.editedCount }}</div>
-            <div class="stat-lbl">Edited</div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--grad-brand)"><mat-icon>auto_fix_high</mat-icon></div>
+            <div class="stat-body"><div class="stat-num">{{ stats.editedCount }}</div><div class="stat-label">Edited</div></div>
           </div>
         </div>
 
@@ -273,17 +257,17 @@ const BATCH_SIZE = 15;
                       <span class="badge badge-blue" style="font-size:9px;backdrop-filter:blur(8px)">Duplicate</span>
                     }
                     @if (photo.markedForAlbum) {
-                      <mat-icon style="font-size:16px;width:16px;height:16px;color:#f59e0b">bookmark</mat-icon>
+                      <mat-icon style="font-size:16px;width:16px;height:16px;color:var(--warning-text)">bookmark</mat-icon>
                     }
                   </div>
                 </div>
 
                 <!-- Actions on hover -->
                 <div class="photo-actions" (click)="$event.stopPropagation()">
-                  <button class="ph-action-btn ph-view-btn" (click)="openLightbox(photo)" matTooltip="View">
+                  <button class="ph-action-btn ph-view-btn" (click)="openLightbox(photo)" matTooltip="View" aria-label="View">
                     <mat-icon>visibility</mat-icon>
                   </button>
-                  <button class="ph-action-btn" (click)="deletePhoto(photo)" matTooltip="Delete">
+                  <button class="ph-action-btn" (click)="deletePhoto(photo)" matTooltip="Delete" aria-label="Delete">
                     <mat-icon>delete</mat-icon>
                   </button>
                 </div>
@@ -328,10 +312,10 @@ const BATCH_SIZE = 15;
                 }
 
                 <div class="photo-actions" (click)="$event.stopPropagation()">
-                  <button class="ph-action-btn ph-view-btn" (click)="openLightbox(photo)" matTooltip="View">
+                  <button class="ph-action-btn ph-view-btn" (click)="openLightbox(photo)" matTooltip="View" aria-label="View">
                     <mat-icon>visibility</mat-icon>
                   </button>
-                  <button class="ph-action-btn" (click)="deletePhoto(photo)" matTooltip="Delete">
+                  <button class="ph-action-btn" (click)="deletePhoto(photo)" matTooltip="Delete" aria-label="Delete">
                     <mat-icon>delete</mat-icon>
                   </button>
                 </div>
@@ -356,18 +340,18 @@ const BATCH_SIZE = 15;
                     @if (photo.blurry) { <span class="badge badge-amber">Blurry</span> }
                     @if (photo.duplicateGroupId) { <span class="badge badge-blue">Duplicate</span> }
                     @if (photo.fileSize) { <span>{{ (photo.fileSize / 1024 / 1024) | number:'1.1-1' }} MB</span> }
-                    @if (photo.createdAt) { <span>{{ photo.createdAt | date:'medium' }}</span> }
+                    @if (photo.createdAt) { <span>{{ photo.createdAt | date:'d MMM y, h:mm a' }}</span> }
                   </div>
                 </div>
                 <div class="list-flags">
-                  @if (photo.selectedByClient) { <mat-icon style="color:var(--brand)">check_circle</mat-icon> }
+                  @if (photo.selectedByClient) { <mat-icon style="color:var(--brand-text)">check_circle</mat-icon> }
                   @if (photo.markedForAlbum) { <mat-icon style="color:#f59e0b">bookmark</mat-icon> }
                 </div>
                 <div class="list-actions" (click)="$event.stopPropagation()">
-                  <button class="ph-action-btn ph-view-btn" (click)="openLightbox(photo)" matTooltip="View">
+                  <button class="ph-action-btn ph-view-btn" (click)="openLightbox(photo)" matTooltip="View" aria-label="View">
                     <mat-icon>visibility</mat-icon>
                   </button>
-                  <button class="ph-action-btn" (click)="deletePhoto(photo)" matTooltip="Delete">
+                  <button class="ph-action-btn" (click)="deletePhoto(photo)" matTooltip="Delete" aria-label="Delete">
                     <mat-icon>delete</mat-icon>
                   </button>
                 </div>
@@ -380,7 +364,7 @@ const BATCH_SIZE = 15;
         @if (lightboxPhoto) {
           <div class="lightbox-overlay" (click)="closeLightbox()">
             <div class="lightbox-topbar" (click)="$event.stopPropagation()">
-              <button class="lb-icon-btn" (click)="closeLightbox()" matTooltip="Close (Esc)">
+              <button class="lb-icon-btn" (click)="closeLightbox()" matTooltip="Close (Esc)" aria-label="Close (Esc)">
                 <mat-icon>close</mat-icon>
               </button>
               <div class="lb-title">
@@ -389,24 +373,24 @@ const BATCH_SIZE = 15;
               </div>
               <div class="lb-actions">
                 <button class="lb-icon-btn" [class.active]="lightboxPhoto.selectedByClient"
-                  (click)="toggleSelect(lightboxPhoto)" matTooltip="Toggle select">
+                  (click)="toggleSelect(lightboxPhoto)" matTooltip="Toggle select" aria-label="Toggle select">
                   <mat-icon>{{ lightboxPhoto.selectedByClient ? 'favorite' : 'favorite_border' }}</mat-icon>
                 </button>
-                <a class="lb-icon-btn" [href]="lightboxPhoto.previewUrl" target="_blank" matTooltip="Open original">
+                <a class="lb-icon-btn" [href]="lightboxPhoto.previewUrl" target="_blank" matTooltip="Open original" aria-label="Open original">
                   <mat-icon>open_in_new</mat-icon>
                 </a>
-                <button class="lb-icon-btn" (click)="deletePhotoFromLightbox(lightboxPhoto)" matTooltip="Delete">
+                <button class="lb-icon-btn" (click)="deletePhotoFromLightbox(lightboxPhoto)" matTooltip="Delete" aria-label="Delete">
                   <mat-icon>delete</mat-icon>
                 </button>
               </div>
             </div>
 
             <div class="lightbox-stage" (click)="$event.stopPropagation()">
-              <button class="lb-nav lb-nav-prev" (click)="lightboxPrev()" [disabled]="visiblePhotos.length < 2">
+              <button class="lb-nav lb-nav-prev" (click)="lightboxPrev()" [disabled]="visiblePhotos.length < 2" aria-label="Previous">
                 <mat-icon>chevron_left</mat-icon>
               </button>
               <img [src]="lightboxPhoto.previewUrl" [alt]="lightboxPhoto.fileName" (error)="onImgError($event)">
-              <button class="lb-nav lb-nav-next" (click)="lightboxNext()" [disabled]="visiblePhotos.length < 2">
+              <button class="lb-nav lb-nav-next" (click)="lightboxNext()" [disabled]="visiblePhotos.length < 2" aria-label="Next">
                 <mat-icon>chevron_right</mat-icon>
               </button>
             </div>
@@ -436,7 +420,7 @@ const BATCH_SIZE = 15;
                   <h3>AI Photo Review</h3>
                   <p class="muted text-sm">{{ selectedForRemoval.size }} of {{ stats.suggestedRemovalCount }} selected for removal</p>
                 </div>
-                <button class="lb-icon-btn" (click)="closeAiReview()" matTooltip="Close">
+                <button class="lb-icon-btn" (click)="closeAiReview()" matTooltip="Close" aria-label="Close">
                   <mat-icon>close</mat-icon>
                 </button>
               </div>
@@ -548,16 +532,17 @@ const BATCH_SIZE = 15;
     .et-birthday   { background: var(--grad-amber); }
     .et-maternity  { background: var(--grad-green); }
     .et-corporate  { background: var(--grad-blue); }
+    .et-portrait   { background: var(--grad-teal, linear-gradient(135deg,#0d9488,#0e7490)); }
     .et-other      { background: linear-gradient(135deg,#64748b,#94a3b8); }
 
     .opc-info { flex: 1; min-width: 0; }
     .opc-num    { font-size: 14px; font-weight: 700; color: var(--c-text); }
-    .opc-client { font-size: 13px; color: var(--c-text-2); margin-top: 1px; }
+    .opc-client { overflow-wrap: anywhere; font-size: 13px; color: var(--c-text-2); margin-top: 1px; }
     .opc-meta   { font-size: 11px; color: var(--c-text-3); margin-top: 2px; }
     .opc-arrow  { color: var(--c-text-3); font-size: 20px; flex-shrink: 0; }
 
     /* Gallery header */
-    .gallery-actions { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+    .gallery-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
     /* View toggle */
     .view-toggle {
@@ -570,7 +555,7 @@ const BATCH_SIZE = 15;
       color: var(--c-text-2); transition: all var(--t-fast);
       border-right: 1px solid var(--c-border);
       &:last-child { border-right: none; }
-      &:hover { background: var(--brand-alpha); color: var(--brand); }
+      &:hover { background: var(--brand-alpha); color: var(--brand-text); }
       &.active { background: var(--brand); color: white; }
       mat-icon { font-size: 19px; width: 19px; height: 19px; }
     }
@@ -589,7 +574,7 @@ const BATCH_SIZE = 15;
       &:hover .photo-actions { opacity: 1; }
     }
     .square-fav-icon {
-      position: absolute; top: 6px; right: 6px; color: #f59e0b;
+      position: absolute; top: 6px; right: 6px; color: var(--warning-text);
       font-size: 18px; width: 18px; height: 18px;
       filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6));
     }
@@ -604,7 +589,7 @@ const BATCH_SIZE = 15;
       display: flex; align-items: center; gap: 12px;
       background: var(--brand-alpha); border: 1px solid rgba(99,102,241,0.25);
       border-radius: var(--r-lg); padding: 12px 16px; margin-bottom: var(--sp-3);
-      > mat-icon:first-child { color: var(--brand); flex-shrink: 0; }
+      > mat-icon:first-child { color: var(--brand-text); flex-shrink: 0; }
     }
     .arb-text { flex: 1; font-size: 13px; color: var(--c-text-2); }
 
@@ -686,7 +671,7 @@ const BATCH_SIZE = 15;
       border-radius: var(--r-lg); padding: 12px 16px; margin-bottom: 20px;
       .upb-label {
         display: flex; align-items: center; gap: 8px;
-        font-size: 13px; font-weight: 600; color: var(--brand); margin-bottom: 8px;
+        font-size: 13px; font-weight: 600; color: var(--brand-text); margin-bottom: 8px;
         mat-icon { font-size: 18px; width: 18px; height: 18px; }
       }
     }
@@ -809,7 +794,7 @@ const BATCH_SIZE = 15;
       &:hover { background: rgba(255,255,255,0.2); }
     }
     .sel-btn-primary {
-      background: var(--brand); color: white;
+      background: var(--brand-dark); color: white;
       &:hover { background: var(--brand-dark); }
     }
   `]
@@ -940,7 +925,8 @@ export class PhotosGalleryComponent implements OnInit {
     const qp = this.route.snapshot.queryParams;
     if (qp['orderId']) {
       this.orderId = +qp['orderId'];
-      this.orderLabel = qp['orderLabel'] || `Order #${this.orderId}`;
+      this.orderLabel = qp['orderLabel'] || '';
+      if (!this.orderLabel) this.api.getOrder(this.orderId!).subscribe(o => this.orderLabel = `${o.orderNumber} — ${o.client.name}`);
       this.loadPhotos(); this.loadStats();
     } else {
       this.api.getOrders({ page: 0, size: 50 }).subscribe(r => this.orders = r.content);
@@ -1135,7 +1121,7 @@ export class PhotosGalleryComponent implements OnInit {
   eventIcon(type: string): string {
     const m: Record<string, string> = {
       WEDDING: 'favorite', ENGAGEMENT: 'diamond', PRE_WEDDING: 'photo_camera',
-      BIRTHDAY: 'cake', MATERNITY: 'pregnant_woman', CORPORATE: 'business', OTHER: 'event'
+      BIRTHDAY: 'cake', MATERNITY: 'pregnant_woman', CORPORATE: 'business', PORTRAIT: 'portrait', OTHER: 'event'
     };
     return m[type] || 'photo_camera';
   }

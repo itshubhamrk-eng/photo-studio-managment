@@ -21,7 +21,8 @@ public class WebsiteService {
     private final StudioRepository        studioRepository;
     private final TenantContext           tenant;
 
-    @Transactional(readOnly = true)
+    /** Not read-only: the first visit saves the default website settings. */
+    @Transactional
     public WebsiteConfigDto.Response getForCurrentStudio() {
         Long studioId = tenant.resolveStudio(null);
         WebsiteConfig cfg = websiteConfigRepository.findByStudioId(studioId)

@@ -5,11 +5,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../../../core/services/api.service';
+import { FieldErrorComponent } from '../../../shared/components/field-error/field-error.component';
 
 @Component({
   selector: 'app-client-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule],
+  imports: [FieldErrorComponent, CommonModule, ReactiveFormsModule, RouterLink, MatIconModule],
   template: `
     <div class="page-wrapper">
       <div class="page-header animate-fade-up">
@@ -26,41 +27,44 @@ import { ApiService } from '../../../core/services/api.service';
         <form [formGroup]="form" (ngSubmit)="submit()">
           <div class="form-row">
             <div class="form-group">
-              <label>Full Name *</label>
-              <input class="form-control" formControlName="name" placeholder="Client full name">
+              <label for="client-form-full-name">Full Name *</label>
+              <input id="client-form-full-name" class="form-control" formControlName="name" placeholder="Client full name">
+              <app-field-error [field]="form.get('name')" label="Full name" />
             </div>
             <div class="form-group">
-              <label>Mobile *</label>
-              <input class="form-control" formControlName="mobile" type="tel" placeholder="10-digit mobile">
+              <label for="client-form-mobile">Mobile *</label>
+              <input id="client-form-mobile" class="form-control" formControlName="mobile" type="tel" placeholder="10-digit mobile">
+              <app-field-error [field]="form.get('mobile')" label="Mobile" hint="Enter a 10-digit mobile number" />
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label>Email</label>
-              <input class="form-control" formControlName="email" type="email" placeholder="Email address">
+              <label for="client-form-email">Email</label>
+              <input id="client-form-email" class="form-control" formControlName="email" type="email" placeholder="Email address">
+              <app-field-error [field]="form.get('email')" label="Email" />
             </div>
             <div class="form-group">
-              <label>City</label>
-              <input class="form-control" formControlName="city" placeholder="City">
+              <label for="client-form-city">City</label>
+              <input id="client-form-city" class="form-control" formControlName="city" placeholder="City">
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label>State</label>
-              <input class="form-control" formControlName="state" placeholder="State">
+              <label for="client-form-state">State</label>
+              <input id="client-form-state" class="form-control" formControlName="state" placeholder="State">
             </div>
             <div class="form-group">
-              <label>Pincode</label>
-              <input class="form-control" formControlName="pincode" placeholder="Pincode">
+              <label for="client-form-pincode">Pincode</label>
+              <input id="client-form-pincode" class="form-control" formControlName="pincode" placeholder="Pincode">
             </div>
           </div>
           <div class="form-group">
-            <label>Address</label>
-            <textarea class="form-control" formControlName="address" rows="2" placeholder="Street address"></textarea>
+            <label for="client-form-address">Address</label>
+            <textarea id="client-form-address" class="form-control" formControlName="address" rows="2" placeholder="Street address"></textarea>
           </div>
           <div class="form-group">
-            <label>Notes</label>
-            <textarea class="form-control" formControlName="notes" rows="3" placeholder="Notes about this client..."></textarea>
+            <label for="client-form-notes">Notes</label>
+            <textarea id="client-form-notes" class="form-control" formControlName="notes" rows="3" placeholder="Notes about this client..."></textarea>
           </div>
           <div class="form-actions">
             <button type="button" class="btn-secondary" (click)="router.navigate(['/clients'])">Cancel</button>

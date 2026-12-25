@@ -25,7 +25,7 @@ import { SubscriptionStatusInfo, UsageInfo } from '../../shared/models/subscript
             </div>
           }
         </div>
-        <a routerLink="/subscription" class="widget-link">
+        <a routerLink="/subscription" class="widget-link" aria-label="Open">
           <mat-icon>open_in_new</mat-icon>
         </a>
       </div>
@@ -97,20 +97,20 @@ import { SubscriptionStatusInfo, UsageInfo } from '../../shared/models/subscript
     .widget-danger { border-color:var(--danger); }
 
     .widget-header { display:flex;align-items:center;gap:var(--sp-2); }
-    .widget-icon { width:36px;height:36px;background:var(--c-surface-2);border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center; mat-icon{font-size:18px;color:var(--brand);} }
+    .widget-icon { width:36px;height:36px;background:var(--c-surface-2);border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center; mat-icon{font-size:18px;color:var(--brand-text);} }
     .widget-title-group { flex:1; }
     .widget-title { font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--c-text-3); }
     .widget-badge { display:inline-block;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:700;margin-top:2px; }
-    .badge-active { background:rgba(16,185,129,.15);color:#059669; }
-    .badge-trial { background:rgba(99,102,241,.15);color:var(--brand); }
-    .badge-expired { background:rgba(239,68,68,.15);color:var(--danger); }
+    .badge-active { background:rgba(16,185,129,.15);color:var(--success-text); }
+    .badge-trial { background:rgba(99,102,241,.15);color:var(--brand-text); }
+    .badge-expired { background:rgba(239,68,68,.15);color:var(--danger-text); }
     .badge-suspended,.badge-cancelled,.badge-none { background:var(--c-surface-2);color:var(--c-text-3); }
-    .widget-link { display:flex;align-items:center;color:var(--c-text-3);transition:color var(--t-fast); &:hover{color:var(--brand);} mat-icon{font-size:16px;} }
+    .widget-link { display:flex;align-items:center;color:var(--c-text-3);transition:color var(--t-fast); &:hover{color:var(--brand-text);} mat-icon{font-size:16px;} }
 
     .widget-plan { font-size:20px;font-weight:900;color:var(--c-text); }
     .widget-expiry { display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600; mat-icon{font-size:14px;} }
-    .text-danger { color:var(--danger); }
-    .text-warn { color:var(--warning); }
+    .text-danger { color:var(--danger-text); }
+    .text-warn { color:var(--warning-text); }
 
     .widget-usage { display:flex;flex-direction:column;gap:4px;padding:var(--sp-2) 0;border-top:1px solid var(--c-border);border-bottom:1px solid var(--c-border); }
     .usage-row { display:flex;align-items:center;justify-content:space-between; }

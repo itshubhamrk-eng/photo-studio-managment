@@ -12,15 +12,19 @@ import java.util.Optional;
 @Repository
 public interface ClientRepository extends JpaRepository<Client, Long> {
 
-    Optional<Client> findByMobile(String mobile);
     Optional<Client> findByEmail(String email);
-    boolean existsByMobile(String mobile);
 
     /* ── Tenant-scoped ─────────────────────────────────────── */
 
     Page<Client> findByStudioId(Long studioId, Pageable pageable);
 
     long countByStudioId(Long studioId);
+
+    Optional<Client> findFirstByStudioIdAndMobile(Long studioId, String mobile);
+
+    boolean existsByStudioIdAndMobile(Long studioId, String mobile);
+
+    boolean existsByStudioIdAndMobileAndIdNot(Long studioId, String mobile, Long id);
 
     @Query("""
         SELECT c FROM Client c

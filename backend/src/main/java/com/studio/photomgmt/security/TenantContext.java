@@ -36,10 +36,15 @@ public class TenantContext {
 
     /**
      * Returns the studioId for tenant isolation.
-     * SYSTEM_ADMINs have no studio (returns null — callers must handle).
+     * SYSTEM_ADMINs have no studio (returns null, meaning "all studios" to callers). Anyone else
+     * without a studio, such as a public sign-up, is refused here: null would let them see everything.
      */
     public Long studioId() {
-        return currentUser().getStudioId();
+        Long own = currentUser().getStudioId();
+        if (own == null && !isSystemAdmin()) {
+            throw new SecurityException("User has no associated studio");
+        }
+        return own;
     }
 
     /** True when the caller is a SYSTEM_ADMIN (sees all studios). */
@@ -73,11 +78,7 @@ public class TenantContext {
      */
     public Long resolveStudio(Long studioIdParam) {
         if (isSystemAdmin() && studioIdParam != null) return studioIdParam;
-        Long own = studioId();
-        if (own == null && !isSystemAdmin()) {
-            throw new SecurityException("User has no associated studio");
-        }
-        return own;
+        return studioId();
     }
 
     /** True when the caller is a customer using the client portal, not studio staff. */

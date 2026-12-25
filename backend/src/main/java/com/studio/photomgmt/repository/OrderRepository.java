@@ -17,6 +17,15 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Optional<Order> findByOrderNumber(String orderNumber);
     Page<Order> findByClientId(Long clientId, Pageable pageable);
+    long countByClientId(Long clientId);
+
+    /** Order numbers with the given prefix, highest first. */
+    @Query("""
+        SELECT o.orderNumber FROM Order o
+        WHERE o.orderNumber LIKE CONCAT(:prefix, '%')
+        ORDER BY LENGTH(o.orderNumber) DESC, o.orderNumber DESC
+        """)
+    List<String> findNumbersByPrefix(String prefix, Pageable pageable);
     List<Order> findByEventDateBetween(LocalDate start, LocalDate end);
 
     /* ── Tenant-scoped filters ─────────────────────────────── */
@@ -28,18 +37,25 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
           AND (:eventType IS NULL OR o.eventType = :eventType)
           AND (:startDate IS NULL OR o.eventDate >= :startDate)
           AND (:endDate   IS NULL OR o.eventDate <= :endDate)
+          AND (:clientId  IS NULL OR o.client.id = :clientId)
+          AND (:search    IS NULL OR LOWER(o.orderNumber) LIKE LOWER(CONCAT('%', :search, '%'))
+               OR LOWER(o.client.name) LIKE LOWER(CONCAT('%', :search, '%'))
+               OR o.client.mobile LIKE CONCAT('%', :search, '%'))
         """)
     Page<Order> filterByStudio(Long studioId,
                                Order.OrderStatus status,
                                Order.EventType eventType,
                                LocalDate startDate,
                                LocalDate endDate,
+                               Long clientId,
+                               String search,
                                Pageable pageable);
 
     @Query("""
         SELECT o FROM Order o
         WHERE o.studio.id = :studioId
           AND o.eventDate BETWEEN :today AND :upcoming
+          AND o.status <> 'CANCELLED'
         ORDER BY o.eventDate ASC
         """)
     List<Order> findUpcomingByStudio(Long studioId, LocalDate today, LocalDate upcoming);
@@ -64,6 +80,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     long countByStudioId(Long studioId);
 
+    long countByStudioIdAndEventDateAndStatusNot(Long studioId, LocalDate eventDate, Order.OrderStatus status);
+
+    long countByEventDateAndStatusNot(LocalDate eventDate, Order.OrderStatus status);
+
     /* ── Platform-wide (SYSTEM_ADMIN) ──────────────────────── */
 
     @Query("""
@@ -72,11 +92,16 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
           AND (:eventType IS NULL OR o.eventType = :eventType)
           AND (:startDate IS NULL OR o.eventDate >= :startDate)
           AND (:endDate   IS NULL OR o.eventDate <= :endDate)
+          AND (:clientId  IS NULL OR o.client.id = :clientId)
+          AND (:search    IS NULL OR LOWER(o.orderNumber) LIKE LOWER(CONCAT('%', :search, '%'))
+               OR LOWER(o.client.name) LIKE LOWER(CONCAT('%', :search, '%'))
+               OR o.client.mobile LIKE CONCAT('%', :search, '%'))
         """)
     Page<Order> filterOrders(Order.OrderStatus status, Order.EventType eventType,
-                              LocalDate startDate, LocalDate endDate, Pageable pageable);
+                              LocalDate startDate, LocalDate endDate,
+                              Long clientId, String search, Pageable pageable);
 
-    @Query("SELECT o FROM Order o WHERE o.eventDate BETWEEN :today AND :upcoming ORDER BY o.eventDate ASC")
+    @Query("SELECT o FROM Order o WHERE o.eventDate BETWEEN :today AND :upcoming AND o.status <> 'CANCELLED' ORDER BY o.eventDate ASC")
     List<Order> findUpcomingEvents(LocalDate today, LocalDate upcoming);
 
     @Query("SELECT COUNT(o) FROM Order o WHERE o.status NOT IN ('DELIVERED', 'CANCELLED')")

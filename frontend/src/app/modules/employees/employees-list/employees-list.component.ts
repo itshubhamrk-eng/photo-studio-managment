@@ -33,7 +33,7 @@ import { Employee, EmployeeStatus, EmployeeRole } from '../../../shared/models/s
       <div class="filter-bar animate-fade-up">
         <div class="search-wrap">
           <mat-icon class="search-ic">search</mat-icon>
-          <input class="search-input" [formControl]="searchCtrl" placeholder="Search employees…">
+          <input aria-label="Search employees" class="search-input" [formControl]="searchCtrl" placeholder="Search employees…">
         </div>
 
         @for (f of statusFilters; track f.value) {
@@ -116,11 +116,11 @@ import { Employee, EmployeeStatus, EmployeeRole } from '../../../shared/models/s
 
               @if (canManage) {
                 <div class="emp-actions">
-                  <a [routerLink]="[e.id, 'edit']" class="act-btn" title="Edit">
+                  <a [routerLink]="[e.id, 'edit']" class="act-btn" title="Edit" aria-label="Edit">
                     <mat-icon>edit</mat-icon>
                   </a>
                   <button class="act-btn" [class.act-danger]="e.status === 'ACTIVE'"
-                    (click)="toggleStatus(e)" [title]="e.status === 'ACTIVE' ? 'Deactivate' : 'Activate'">
+                    (click)="toggleStatus(e)" [title]="e.status === 'ACTIVE' ? 'Deactivate' : 'Activate'" [attr.aria-label]="e.status === 'ACTIVE' ? 'Deactivate' : 'Activate'">
                     <mat-icon>{{ e.status === 'ACTIVE' ? 'person_off' : 'person' }}</mat-icon>
                   </button>
                 </div>
@@ -131,13 +131,13 @@ import { Employee, EmployeeStatus, EmployeeRole } from '../../../shared/models/s
 
         @if (totalPages > 1) {
           <div class="pagination">
-            <button class="pg-btn" (click)="onPage(page-1)" [disabled]="page===0">
+            <button class="pg-btn" (click)="onPage(page-1)" [disabled]="page===0" aria-label="Previous">
               <mat-icon>chevron_left</mat-icon>
             </button>
             @for (p of pageRange; track p) {
               <button class="pg-btn" [class.active]="p===page" (click)="onPage(p)">{{ p+1 }}</button>
             }
-            <button class="pg-btn" (click)="onPage(page+1)" [disabled]="page===totalPages-1">
+            <button class="pg-btn" (click)="onPage(page+1)" [disabled]="page===totalPages-1" aria-label="Next">
               <mat-icon>chevron_right</mat-icon>
             </button>
           </div>
@@ -174,8 +174,8 @@ import { Employee, EmployeeStatus, EmployeeRole } from '../../../shared/models/s
       text-decoration: none; color: var(--c-text-2); cursor: pointer;
       transition: all var(--t-fast);
       mat-icon { font-size: 16px; }
-      &:hover { background: var(--brand-alpha); color: var(--brand); border-color: rgba(99,102,241,0.3); }
-      &.act-danger:hover { background: rgba(239,68,68,0.1); color: var(--danger); border-color: rgba(239,68,68,0.3); }
+      &:hover { background: var(--brand-alpha); color: var(--brand-text); border-color: rgba(99,102,241,0.3); }
+      &.act-danger:hover { background: rgba(239,68,68,0.1); color: var(--danger-text); border-color: rgba(239,68,68,0.3); }
     }
   `]
 })

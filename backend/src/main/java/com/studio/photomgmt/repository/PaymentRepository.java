@@ -10,11 +10,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     List<Payment> findByOrderId(Long orderId);
+    Optional<Payment> findFirstByOrderIdAndNotes(Long orderId, String notes);
     List<Payment> findByStatusAndDueDateBefore(Payment.PaymentStatus status, LocalDate date);
 
     @Query("SELECT SUM(p.amount) FROM Payment p WHERE p.order.id = :orderId AND p.status = 'PAID'")

@@ -1,5 +1,7 @@
 package com.studio.photomgmt.service;
 
+import com.studio.photomgmt.repository.OrderRepository;
+import com.studio.photomgmt.exception.BusinessException;
 import com.studio.photomgmt.dto.ClientDto;
 import com.studio.photomgmt.entity.Client;
 import com.studio.photomgmt.entity.Studio;
@@ -22,6 +24,7 @@ public class ClientService {
 
     private final ClientRepository clientRepository;
     private final StudioRepository studioRepository;
+    private final OrderRepository  orderRepository;
     private final TenantContext    tenant;
 
     @Transactional(readOnly = true)
@@ -46,7 +49,7 @@ public class ClientService {
         Studio studio = studioRepository.findById(studioId)
             .orElseThrow(() -> new ResourceNotFoundException("Studio", studioId));
 
-        if (clientRepository.existsByMobile(request.getMobile())) {
+        if (clientRepository.existsByStudioIdAndMobile(studioId, request.getMobile())) {
             throw new DuplicateResourceException("Client with mobile " + request.getMobile() + " already exists");
         }
         Client client = Client.builder()
@@ -66,6 +69,10 @@ public class ClientService {
 
     public ClientDto.Response update(Long id, ClientDto.UpdateRequest request) {
         Client client = findById(id);
+        if (request.getMobile() != null && clientRepository.existsByStudioIdAndMobileAndIdNot(
+                client.getStudio().getId(), request.getMobile(), id)) {
+            throw new DuplicateResourceException("Client with mobile " + request.getMobile() + " already exists");
+        }
         if (request.getName()    != null) client.setName(request.getName());
         if (request.getMobile()  != null) client.setMobile(request.getMobile());
         if (request.getEmail()   != null) client.setEmail(request.getEmail());
@@ -78,7 +85,13 @@ public class ClientService {
     }
 
     public void delete(Long id) {
-        clientRepository.delete(findById(id));
+        Client client = findById(id);
+        long bookings = orderRepository.countByClientId(id);
+        if (bookings > 0) {
+            throw new BusinessException("This client has " + bookings + (bookings == 1 ? " booking" : " bookings")
+                + ", so the record cannot be deleted.");
+        }
+        clientRepository.delete(client);
     }
 
     private Client findById(Long id) {

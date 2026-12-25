@@ -44,17 +44,17 @@ import { PublicWebsite } from '../../shared/models/lead.models';
               }
               <div class="social-links">
                 @if (website.whatsappNumber) {
-                  <a [href]="'https://wa.me/91'+website.whatsappNumber" target="_blank" class="social-btn wa">
+                  <a [href]="'https://wa.me/91'+website.whatsappNumber" target="_blank" class="social-btn wa" aria-label="WhatsApp">
                     <mat-icon>chat</mat-icon>
                   </a>
                 }
                 @if (website.instagramUrl) {
-                  <a [href]="website.instagramUrl" target="_blank" class="social-btn ig">
+                  <a [href]="website.instagramUrl" target="_blank" class="social-btn ig" aria-label="Instagram">
                     <mat-icon>photo_camera</mat-icon>
                   </a>
                 }
                 @if (website.facebookUrl) {
-                  <a [href]="website.facebookUrl" target="_blank" class="social-btn fb">
+                  <a [href]="website.facebookUrl" target="_blank" class="social-btn fb" aria-label="Facebook">
                     <mat-icon>thumb_up</mat-icon>
                   </a>
                 }
@@ -106,22 +106,22 @@ import { PublicWebsite } from '../../shared/models/lead.models';
                   <div class="form-body">
                     <div class="field-row">
                       <div class="field-group">
-                        <label>Your Name *</label>
-                        <input class="field-input" [(ngModel)]="form.name" placeholder="Full name">
+                        <label for="studio-inquiry-your-name">Your Name *</label>
+                        <input id="studio-inquiry-your-name" class="field-input" [(ngModel)]="form.name" placeholder="Full name">
                       </div>
                       <div class="field-group">
-                        <label>Mobile Number *</label>
-                        <input class="field-input" [(ngModel)]="form.mobile" placeholder="10-digit number" maxlength="10">
+                        <label for="studio-inquiry-mobile-number">Mobile Number *</label>
+                        <input id="studio-inquiry-mobile-number" class="field-input" [(ngModel)]="form.mobile" placeholder="10-digit number" maxlength="10">
                       </div>
                     </div>
                     <div class="field-group">
-                      <label>Email Address</label>
-                      <input class="field-input" type="email" [(ngModel)]="form.email" placeholder="your@email.com">
+                      <label for="studio-inquiry-email-address">Email Address</label>
+                      <input id="studio-inquiry-email-address" class="field-input" type="email" [(ngModel)]="form.email" placeholder="your@email.com">
                     </div>
                     <div class="field-row">
                       <div class="field-group">
-                        <label>Event Type</label>
-                        <select class="field-input" [(ngModel)]="form.eventType">
+                        <label for="studio-inquiry-event-type">Event Type</label>
+                        <select id="studio-inquiry-event-type" class="field-input" [(ngModel)]="form.eventType">
                           <option value="">Select event type</option>
                           <option value="WEDDING">Wedding</option>
                           <option value="ENGAGEMENT">Engagement</option>
@@ -134,23 +134,23 @@ import { PublicWebsite } from '../../shared/models/lead.models';
                         </select>
                       </div>
                       <div class="field-group">
-                        <label>Event Date</label>
-                        <input class="field-input" type="date" [(ngModel)]="form.eventDate">
+                        <label for="studio-inquiry-event-date">Event Date</label>
+                        <input id="studio-inquiry-event-date" class="field-input" type="date" [(ngModel)]="form.eventDate">
                       </div>
                     </div>
                     <div class="field-row">
                       <div class="field-group">
-                        <label>Location / Venue</label>
-                        <input class="field-input" [(ngModel)]="form.location" placeholder="City or venue name">
+                        <label for="studio-inquiry-location-venue">Location / Venue</label>
+                        <input id="studio-inquiry-location-venue" class="field-input" [(ngModel)]="form.location" placeholder="City or venue name">
                       </div>
                       <div class="field-group">
-                        <label>Budget (₹)</label>
-                        <input class="field-input" type="number" [(ngModel)]="form.budget" placeholder="Your approx. budget">
+                        <label for="studio-inquiry-budget">Budget (₹)</label>
+                        <input id="studio-inquiry-budget" class="field-input" type="number" [(ngModel)]="form.budget" placeholder="Your approx. budget">
                       </div>
                     </div>
                     <div class="field-group">
-                      <label>Message</label>
-                      <textarea class="field-input" rows="4" [(ngModel)]="form.message"
+                      <label for="studio-inquiry-message">Message</label>
+                      <textarea id="studio-inquiry-message" class="field-input" rows="4" [(ngModel)]="form.message"
                         placeholder="Tell us about your event, any special requirements..."></textarea>
                     </div>
 
@@ -252,8 +252,8 @@ import { PublicWebsite } from '../../shared/models/lead.models';
     .success-sub { font-size:13px; }
     .wa-btn { display:inline-flex; align-items:center; gap:8px; padding:12px 24px; background:#25d366; color:white; border-radius:12px; text-decoration:none; font-weight:700; font-size:14px; margin-top:8px; &:hover { opacity:0.9; } mat-icon { font-size:20px; } }
 
-    .site-footer { text-align:center; padding:var(--sp-4); border-top:1px solid rgba(255,255,255,0.06); color:rgba(255,255,255,0.4); font-size:12px; p { margin:4px 0; } }
-    .powered { color:rgba(255,255,255,0.2); margin-top:12px !important; font-size:11px; }
+    .site-footer { text-align:center; padding:var(--sp-4); border-top:1px solid rgba(255,255,255,0.06); color:rgba(255,255,255,0.65); font-size:12px; p { margin:4px 0; } }
+    .powered { color:rgba(255,255,255,0.6); margin-top:12px !important; font-size:11px; }
 
     @media (max-width: 600px) {
       .studio-name { font-size:28px; }

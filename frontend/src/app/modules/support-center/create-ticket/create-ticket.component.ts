@@ -31,18 +31,18 @@ import { CATEGORY_LABELS, TicketCategory, TicketPriority } from '../../../shared
         <form [formGroup]="form" (ngSubmit)="submit()" class="ticket-form">
 
           <div class="form-row">
-            <label class="form-label">Subject <span class="req">*</span></label>
-            <input class="form-input" formControlName="subject"
+            <label class="form-label" for="create-ticket-subject">Subject <span class="req">*</span></label>
+            <input id="create-ticket-subject" class="form-input" formControlName="subject"
               placeholder="Brief summary of the issue (e.g. Unable to upload photos)" />
             @if (f['subject'].invalid && f['subject'].touched) {
-              <span class="err-msg">Subject is required</span>
+              <span class="err-msg">Subject is required (min 5 characters)</span>
             }
           </div>
 
           <div class="form-row-2">
             <div class="form-row">
-              <label class="form-label">Category <span class="req">*</span></label>
-              <select class="form-select" formControlName="category">
+              <label class="form-label" for="create-ticket-category">Category <span class="req">*</span></label>
+              <select id="create-ticket-category" class="form-select" formControlName="category">
                 <option value="" disabled>Select category</option>
                 @for (cat of categories; track cat.value) {
                   <option [value]="cat.value">{{ cat.label }}</option>
@@ -71,8 +71,8 @@ import { CATEGORY_LABELS, TicketCategory, TicketPriority } from '../../../shared
           </div>
 
           <div class="form-row">
-            <label class="form-label">Description <span class="req">*</span></label>
-            <textarea class="form-textarea" formControlName="description" rows="7"
+            <label class="form-label" for="create-ticket-description">Description <span class="req">*</span></label>
+            <textarea id="create-ticket-description" class="form-textarea" formControlName="description" rows="7"
               placeholder="Provide a detailed description of the issue. Include steps to reproduce, error messages, and screenshots info if applicable."></textarea>
             <div class="char-count">{{ form.value.description?.length || 0 }} / 5000</div>
             @if (f['description'].invalid && f['description'].touched) {
@@ -101,7 +101,7 @@ import { CATEGORY_LABELS, TicketCategory, TicketPriority } from '../../../shared
   styles: [`
     .create-wrap { max-width:760px; margin:0 auto; padding:24px 16px; display:flex; flex-direction:column; gap:20px; }
     .page-header { display:flex; align-items:center; }
-    .back-btn { display:flex; align-items:center; gap:6px; color:var(--c-text-2); font-size:14px; font-weight:600; text-decoration:none; transition:color var(--t-fast); &:hover { color:var(--brand); } mat-icon { font-size:18px; } }
+    .back-btn { display:flex; align-items:center; gap:6px; color:var(--c-text-2); font-size:14px; font-weight:600; text-decoration:none; transition:color var(--t-fast); &:hover { color:var(--brand-text); } mat-icon { font-size:18px; } }
 
     .form-card { padding:28px; }
     .card-header { display:flex; align-items:center; gap:14px; margin-bottom:28px; }
@@ -113,16 +113,16 @@ import { CATEGORY_LABELS, TicketCategory, TicketPriority } from '../../../shared
     .form-row { display:flex; flex-direction:column; gap:6px; }
     .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
     .form-label { font-size:13px; font-weight:700; color:var(--c-text-2); }
-    .req { color:var(--danger); }
+    .req { color:var(--danger-text); }
     .form-input, .form-select, .form-textarea {
-      background:var(--c-surface-2); border:1.5px solid var(--c-border);
+      background:var(--c-surface); border:1.5px solid var(--c-border);
       border-radius:10px; padding:10px 14px; font-size:14px; color:var(--c-text);
       font-family:'Plus Jakarta Sans',sans-serif; transition:border-color var(--t-fast); width:100%; box-sizing:border-box;
       &:focus { outline:none; border-color:var(--brand); }
     }
     .form-textarea { resize:vertical; min-height:140px; }
     .char-count { font-size:11px; color:var(--c-text-3); text-align:right; }
-    .err-msg { font-size:12px; color:var(--danger); }
+    .err-msg { font-size:12px; color:var(--danger-text); }
 
     .priority-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
     .priority-opt {
@@ -135,7 +135,7 @@ import { CATEGORY_LABELS, TicketCategory, TicketPriority } from '../../../shared
       &.selected { border-color:var(--p-color, var(--brand)); background:color-mix(in srgb, var(--p-color, var(--brand)) 8%, transparent); color:var(--c-text); }
     }
 
-    .priority-info { display:flex; align-items:flex-start; gap:8px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:10px; padding:12px 14px; font-size:13px; color:var(--c-text-2); mat-icon { font-size:18px; color:var(--brand); flex-shrink:0; margin-top:1px; } }
+    .priority-info { display:flex; align-items:flex-start; gap:8px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:10px; padding:12px 14px; font-size:13px; color:var(--c-text-2); mat-icon { font-size:18px; color:var(--brand-text); flex-shrink:0; margin-top:1px; } }
 
     .form-actions { display:flex; align-items:center; justify-content:flex-end; gap:12px; padding-top:8px; }
 

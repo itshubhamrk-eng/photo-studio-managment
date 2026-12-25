@@ -2,120 +2,104 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { ToastrService } from 'ngx-toastr';
 import { ThemeService } from '../../core/services/theme.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ApiService } from '../../core/services/api.service';
 import { DriveConnectionStatus } from '../../shared/models/drive.models';
 import { Studio } from '../../shared/models/studio.models';
+import { humanize } from '../../shared/pipes/humanize.pipe';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatButtonModule, MatIconModule,
-    MatSlideToggleModule, MatDividerModule, MatFormFieldModule, MatInputModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatSlideToggleModule],
   template: `
-    <div class="page-header"><h1>Settings</h1></div>
+    <div class="page-wrapper">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Profile & Settings</h1>
+          <p class="page-subtitle">Your account, appearance and studio details</p>
+        </div>
+      </div>
 
-    <div class="settings-grid">
-      <mat-card>
-        <mat-card-header><mat-card-title>Appearance</mat-card-title></mat-card-header>
-        <mat-card-content>
+      <div class="settings-grid">
+        <section class="card card-body">
+          <h2 class="card-title">Account</h2>
+          <dl class="info-list">
+            <div><dt>Name</dt><dd>{{ auth.currentUser()?.fullName }}</dd></div>
+            <div><dt>Email</dt><dd>{{ auth.currentUser()?.email }}</dd></div>
+            <div><dt>Role</dt><dd>{{ roles }}</dd></div>
+            @if (auth.currentUser()?.studioName) { <div><dt>Studio</dt><dd>{{ auth.currentUser()?.studioName }}</dd></div> }
+          </dl>
+          <button class="btn-secondary sign-out" (click)="auth.logout()"><mat-icon>logout</mat-icon> Sign Out</button>
+        </section>
+
+        <section class="card card-body">
+          <h2 class="card-title">Appearance</h2>
           <div class="setting-row">
             <div>
-              <div class="setting-label">Dark Mode</div>
-              <div class="setting-desc">Switch between light and dark theme</div>
+              <div class="setting-label">Dark mode</div>
+              <div class="muted text-sm">Easier on the eyes in a dim editing room</div>
             </div>
-            <mat-slide-toggle [checked]="theme.isDark" (change)="theme.toggleTheme()" />
+            <mat-slide-toggle aria-label="Dark mode" [checked]="theme.isDark" (change)="theme.toggleTheme()" />
           </div>
-        </mat-card-content>
-      </mat-card>
+        </section>
 
-      <mat-card>
-        <mat-card-header><mat-card-title>Account</mat-card-title></mat-card-header>
-        <mat-card-content>
-          <div class="info-row"><strong>Name:</strong> {{ auth.currentUser()?.fullName }}</div>
-          <div class="info-row"><strong>Email:</strong> {{ auth.currentUser()?.email }}</div>
-          <div class="info-row"><strong>Role:</strong> {{ auth.currentUser()?.roles?.join(', ') }}</div>
-          <mat-divider style="margin: 12px 0" />
-          <button mat-stroked-button color="warn" (click)="auth.logout()">
-            <mat-icon>logout</mat-icon> Sign Out
-          </button>
-        </mat-card-content>
-      </mat-card>
-
-      @if (auth.studioId && auth.isStudioAdmin()) {
-        <mat-card>
-          <mat-card-header><mat-card-title>Billing Details (for GST Invoices)</mat-card-title></mat-card-header>
-          <mat-card-content>
-            <div class="billing-fields">
-              <mat-form-field appearance="outline">
-                <mat-label>GST Number (GSTIN)</mat-label>
-                <input matInput [(ngModel)]="studio.gstNumber" maxlength="15" placeholder="22AAAAA0000A1Z5">
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>PAN Number</mat-label>
-                <input matInput [(ngModel)]="studio.panNumber" maxlength="10" placeholder="AAAAA0000A">
-              </mat-form-field>
-            </div>
-            <button mat-raised-button color="primary" [disabled]="studioSaving" (click)="saveBillingDetails()">
-              <mat-icon>save</mat-icon> Save
-            </button>
-          </mat-card-content>
-        </mat-card>
-      }
-
-      <mat-card>
-        <mat-card-header><mat-card-title>Integrations</mat-card-title></mat-card-header>
-        <mat-card-content>
-          <div class="setting-row">
-            <div>
-              <div class="setting-label">Google Drive</div>
-              <div class="setting-desc">
-                @if (driveStatus?.connected) {
-                  Connected as {{ driveStatus?.connectedEmail }}
-                } @else {
-                  Connect your studio's Drive to push order photos and share a link with clients
-                }
+        @if (auth.studioId && auth.isStudioAdmin()) {
+          <section class="card card-body">
+            <h2 class="card-title">Billing Details for GST Invoices</h2>
+            <form #billing="ngForm" (ngSubmit)="saveBillingDetails()">
+              <div class="form-group">
+                <label for="settings-gst">GST number (GSTIN)</label>
+                <input id="settings-gst" name="gst" class="form-control upper" [(ngModel)]="studio.gstNumber" maxlength="15"
+                  pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][0-9A-Za-z]{3}" placeholder="22AAAAA0000A1Z5" #gst="ngModel">
+                @if (gst.invalid && gst.touched) { <div class="field-error">Enter the 15-character GSTIN, for example 22AAAAA0000A1Z5</div> }
               </div>
-            </div>
-            @if (driveStatus?.connected) {
-              <button mat-stroked-button color="warn" [disabled]="driveLoading" (click)="disconnectDrive()">
-                <mat-icon>link_off</mat-icon> Disconnect
-              </button>
-            } @else {
-              <button mat-stroked-button color="primary" [disabled]="driveLoading" (click)="connectDrive()">
-                <mat-icon>add_link</mat-icon> Connect
-              </button>
-            }
-          </div>
-        </mat-card-content>
-      </mat-card>
+              <div class="form-group">
+                <label for="settings-pan">PAN number</label>
+                <input id="settings-pan" name="pan" class="form-control upper" [(ngModel)]="studio.panNumber" maxlength="10"
+                  pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" placeholder="AAAAA0000A" #pan="ngModel">
+                @if (pan.invalid && pan.touched) { <div class="field-error">Enter the 10-character PAN, for example AAAAA0000A</div> }
+              </div>
+              <button type="submit" class="btn-primary" [disabled]="studioSaving || billing.invalid"><mat-icon>save</mat-icon> Save</button>
+            </form>
+          </section>
+        }
 
-      <mat-card>
-        <mat-card-header><mat-card-title>System Info</mat-card-title></mat-card-header>
-        <mat-card-content>
-          <div class="info-row"><strong>Version:</strong> 1.0.0</div>
-          <div class="info-row"><strong>Backend:</strong> Spring Boot 3.3 + PostgreSQL</div>
-          <div class="info-row"><strong>Frontend:</strong> Angular 18 + Material</div>
-        </mat-card-content>
-      </mat-card>
+        @if (auth.studioId && auth.isStudioAdmin()) {
+          <section class="card card-body">
+            <h2 class="card-title">Integrations</h2>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Google Drive</div>
+                <div class="muted text-sm">
+                  @if (driveStatus?.connected) {
+                    Connected as {{ driveStatus?.connectedEmail }}
+                  } @else {
+                    Connect your studio's Drive to send booking photos there and share a link with clients
+                  }
+                </div>
+              </div>
+              @if (driveStatus?.connected) {
+                <button class="btn-secondary" [disabled]="driveLoading" (click)="disconnectDrive()"><mat-icon>link_off</mat-icon> Disconnect</button>
+              } @else {
+                <button class="btn-secondary" [disabled]="driveLoading" (click)="connectDrive()"><mat-icon>add_link</mat-icon> Connect</button>
+              }
+            </div>
+          </section>
+        }
+      </div>
     </div>
   `,
   styles: [`
-    .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-    .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; gap: 12px; }
-    .setting-label { font-weight: 500; }
-    .setting-desc { font-size: 12px; opacity: 0.6; }
-    .info-row { padding: 6px 0; }
-    .billing-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--card-gap); align-items: start; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); }
+    .setting-label { font-weight: 600; color: var(--c-text); }
+    .sign-out { margin-top: var(--sp-3); }
+    .upper { text-transform: uppercase; &::placeholder { text-transform: none; } }
   `]
 })
 export class SettingsComponent implements OnInit {
@@ -142,10 +126,14 @@ export class SettingsComponent implements OnInit {
       this.toastr.error('Could not connect Google Drive. Please try again.');
       this.router.navigate([], { queryParams: {}, replaceUrl: true });
     }
-    this.loadDriveStatus();
     if (this.auth.studioId && this.auth.isStudioAdmin()) {
+      this.loadDriveStatus();
       this.api.getStudio(this.auth.studioId).subscribe(s => this.studio = s);
     }
+  }
+
+  get roles(): string {
+    return (this.auth.currentUser()?.roles ?? []).map(r => humanize(r.replace('ROLE_', ''))).join(', ');
   }
 
   loadDriveStatus(): void {
@@ -156,8 +144,8 @@ export class SettingsComponent implements OnInit {
     if (!this.auth.studioId) return;
     this.studioSaving = true;
     this.api.updateStudio(this.auth.studioId, {
-      gstNumber: this.studio.gstNumber,
-      panNumber: this.studio.panNumber
+      gstNumber: this.studio.gstNumber?.toUpperCase(),
+      panNumber: this.studio.panNumber?.toUpperCase()
     }).subscribe({
       next: s => { this.studio = s; this.studioSaving = false; this.toastr.success('Billing details saved'); },
       error: () => { this.studioSaving = false; }

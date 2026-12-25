@@ -55,45 +55,7 @@ public class AuthService {
             .orElseThrow();
         user.setRefreshToken(refreshToken);
 
-        var roles = authentication.getAuthorities().stream()
-            .map(GrantedAuthority::getAuthority)
-            .collect(Collectors.toSet());
-
-        AuthDto.AuthResponse response = new AuthDto.AuthResponse();
-        response.setAccessToken(accessToken);
-        response.setRefreshToken(refreshToken);
-        response.setUserId(user.getId());
-        response.setUsername(user.getUsername());
-        response.setEmail(user.getEmail());
-        response.setFullName(user.getFullName());
-        response.setRoles(roles);
-
-        /* Multi-tenant context */
-        if (user.getStudio() != null) {
-            response.setStudioId(user.getStudio().getId());
-            response.setStudioName(user.getStudio().getStudioName());
-
-            /* Subscription context — attach for studio users so frontend can act immediately */
-            try {
-                SubscriptionDto.SubscriptionStatusInfo subInfo =
-                    subscriptionService.getStatusInfo(user.getStudio().getId());
-                response.setSubscriptionStatus(subInfo.getStatus());
-                response.setSubscriptionPlan(subInfo.getPlanName());
-                response.setSubscriptionExpiry(
-                    subInfo.getExpiryDate() != null ? subInfo.getExpiryDate().toString() : null);
-                response.setSubscriptionDaysLeft(subInfo.getDaysRemaining());
-                response.setShowTrialBanner(subInfo.isShowTrialBanner());
-                response.setShowExpiryWarning(subInfo.isShowExpiryWarning());
-                response.setSubscriptionBlocked(subInfo.isAccessBlocked());
-            } catch (Exception e) {
-                log.warn("Could not load subscription status for studio {}: {}", user.getStudio().getId(), e.getMessage());
-            }
-        }
-        response.setSystemAdmin(roles.contains("ROLE_SYSTEM_ADMIN"));
-        response.setStudioAdmin(
-            roles.contains("ROLE_STUDIO_ADMIN") || roles.contains("ROLE_ADMIN"));
-
-        return response;
+        return buildResponse(user, accessToken, refreshToken);
     }
 
     public AuthDto.AuthResponse register(AuthDto.RegisterRequest request) {
@@ -104,17 +66,10 @@ public class AuthService {
             throw new DuplicateResourceException("Email already registered: " + request.getEmail());
         }
 
+        // Public sign-up: never trust a role sent by the caller, staff roles are given by an admin
         Set<Role> roles = new HashSet<>();
-        if (request.getRoles() == null || request.getRoles().isEmpty()) {
-            roles.add(roleRepository.findByName(Role.RoleName.ROLE_CLIENT)
-                .orElseThrow(() -> new ResourceNotFoundException("Role not found")));
-        } else {
-            request.getRoles().forEach(roleName -> {
-                Role.RoleName rn = Role.RoleName.valueOf("ROLE_" + roleName.toUpperCase());
-                roles.add(roleRepository.findByName(rn)
-                    .orElseThrow(() -> new ResourceNotFoundException("Role not found: " + roleName)));
-            });
-        }
+        roles.add(roleRepository.findByName(Role.RoleName.ROLE_CLIENT)
+            .orElseThrow(() -> new ResourceNotFoundException("Role not found")));
 
         User user = User.builder()
             .username(request.getUsername())
@@ -152,26 +107,18 @@ public class AuthService {
         String newRefreshToken = jwtTokenProvider.generateRefreshToken(username);
         user.setRefreshToken(newRefreshToken);
 
-        AuthDto.AuthResponse response = new AuthDto.AuthResponse();
-        response.setAccessToken(newAccessToken);
-        response.setRefreshToken(newRefreshToken);
-        response.setUserId(user.getId());
-        response.setUsername(user.getUsername());
-        response.setEmail(user.getEmail());
-        response.setFullName(user.getFullName());
-        return response;
+        return buildResponse(user, newAccessToken, newRefreshToken);
     }
 
     public void forgotPassword(AuthDto.ForgotPasswordRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
-            .orElseThrow(() -> new ResourceNotFoundException("No account found with email: " + request.getEmail()));
-
-        String token = UUID.randomUUID().toString();
-        user.setPasswordResetToken(token);
-        user.setPasswordResetExpiry(LocalDateTime.now().plusHours(1));
-        userRepository.save(user);
-
-        emailService.sendPasswordResetEmail(user.getEmail(), user.getFullName(), token);
+        // Same answer whether or not the address is registered, so accounts cannot be guessed
+        userRepository.findByEmail(request.getEmail()).ifPresent(user -> {
+            String token = UUID.randomUUID().toString();
+            user.setPasswordResetToken(token);
+            user.setPasswordResetExpiry(LocalDateTime.now().plusHours(1));
+            userRepository.save(user);
+            emailService.sendPasswordResetEmail(user.getEmail(), user.getFullName(), token);
+        });
     }
 
     public void resetPassword(AuthDto.ResetPasswordRequest request) {
@@ -197,5 +144,48 @@ public class AuthService {
         }
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
+    }
+
+    /** Session details for login and token refresh alike, so a refreshed session keeps its roles and studio. */
+    private AuthDto.AuthResponse buildResponse(User user, String accessToken, String refreshToken) {
+        Set<String> roles = user.getRoles().stream()
+            .map(role -> role.getName().name())
+            .collect(Collectors.toSet());
+
+        AuthDto.AuthResponse response = new AuthDto.AuthResponse();
+        response.setAccessToken(accessToken);
+        response.setRefreshToken(refreshToken);
+        response.setUserId(user.getId());
+        response.setUsername(user.getUsername());
+        response.setEmail(user.getEmail());
+        response.setFullName(user.getFullName());
+        response.setRoles(roles);
+
+        /* Multi-tenant context */
+        if (user.getStudio() != null) {
+            response.setStudioId(user.getStudio().getId());
+            response.setStudioName(user.getStudio().getStudioName());
+
+            /* Subscription context — attach for studio users so frontend can act immediately */
+            try {
+                SubscriptionDto.SubscriptionStatusInfo subInfo =
+                    subscriptionService.getStatusInfo(user.getStudio().getId());
+                response.setSubscriptionStatus(subInfo.getStatus());
+                response.setSubscriptionPlan(subInfo.getPlanName());
+                response.setSubscriptionExpiry(
+                    subInfo.getExpiryDate() != null ? subInfo.getExpiryDate().toString() : null);
+                response.setSubscriptionDaysLeft(subInfo.getDaysRemaining());
+                response.setShowTrialBanner(subInfo.isShowTrialBanner());
+                response.setShowExpiryWarning(subInfo.isShowExpiryWarning());
+                response.setSubscriptionBlocked(subInfo.isAccessBlocked());
+            } catch (Exception e) {
+                log.warn("Could not load subscription status for studio {}: {}", user.getStudio().getId(), e.getMessage());
+            }
+        }
+        response.setSystemAdmin(roles.contains("ROLE_SYSTEM_ADMIN"));
+        response.setStudioAdmin(
+            roles.contains("ROLE_STUDIO_ADMIN") || roles.contains("ROLE_ADMIN"));
+
+        return response;
     }
 }

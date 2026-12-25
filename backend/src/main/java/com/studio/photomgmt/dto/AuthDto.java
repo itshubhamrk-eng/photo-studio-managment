@@ -33,8 +33,6 @@ public class AuthDto {
         private String fullName;
 
         private String phone;
-
-        private Set<String> roles;
     }
 
     @Data

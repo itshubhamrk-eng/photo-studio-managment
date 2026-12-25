@@ -35,11 +35,11 @@ import {
               <h2 class="ticket-subject">{{ ticket.subject }}</h2>
             </div>
             <div class="th-badges">
-              <span class="priority-badge" [style.color]="priorityColor(ticket.priority)" [style.background]="priorityColor(ticket.priority) + '18'">
+              <span class="priority-badge tone" [style.--tone]="priorityColor(ticket.priority)">
                 <span class="dot" [style.background]="priorityColor(ticket.priority)"></span>
                 {{ ticket.priority }}
               </span>
-              <span class="status-badge" [style.color]="statusColor(ticket.status)" [style.background]="statusColor(ticket.status) + '18'">
+              <span class="status-badge tone" [style.--tone]="statusColor(ticket.status)">
                 {{ statusLabel(ticket.status) }}
               </span>
             </div>
@@ -52,7 +52,7 @@ import {
             </div>
             <div class="meta-item">
               <span class="meta-lbl">Created</span>
-              <span class="meta-val">{{ ticket.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
+              <span class="meta-val">{{ ticket.createdAt | date:'d MMM y, h:mm a' }}</span>
             </div>
             <div class="meta-item">
               <span class="meta-lbl">Assigned To</span>
@@ -61,7 +61,7 @@ import {
             @if (ticket.firstResponseAt) {
               <div class="meta-item">
                 <span class="meta-lbl">First Response</span>
-                <span class="meta-val">{{ ticket.firstResponseAt | date:'dd MMM, HH:mm' }}</span>
+                <span class="meta-val">{{ ticket.firstResponseAt | date:'d MMM, h:mm a' }}</span>
               </div>
             }
           </div>
@@ -105,7 +105,7 @@ import {
                   <div class="msg-header" [class.header-mine]="!reply.systemAdmin">
                     <span class="msg-author">{{ reply.repliedByName }}</span>
                     @if (reply.systemAdmin) { <span class="admin-tag">Support Team</span> }
-                    <span class="msg-time">{{ reply.createdAt | date:'dd MMM, HH:mm' }}</span>
+                    <span class="msg-time">{{ reply.createdAt | date:'d MMM, h:mm a' }}</span>
                   </div>
                   @if (reply.message) {
                     <div class="msg-text">{{ reply.message }}</div>
@@ -142,7 +142,7 @@ import {
             <div class="reply-box">
               <div class="reply-avatar">{{ myInitials }}</div>
               <div class="reply-input-wrap">
-                <textarea class="reply-input" [formControl]="replyCtrl" rows="3"
+                <textarea aria-label="Your reply" class="reply-input" [formControl]="replyCtrl" rows="3"
                   placeholder="Type your reply..." (keydown.control.enter)="sendReply()"></textarea>
 
                 <!-- Staged file previews -->
@@ -153,7 +153,7 @@ import {
                         <mat-icon>{{ isImageFile(f) ? 'image' : isVideoFile(f) ? 'videocam' : 'attach_file' }}</mat-icon>
                         <span class="staged-name">{{ f.name }}</span>
                         <span class="staged-size">({{ (f.size/1024/1024).toFixed(1) }} MB)</span>
-                        <button class="remove-chip" (click)="removeFile(i)"><mat-icon>close</mat-icon></button>
+                        <button class="remove-chip" (click)="removeFile(i)" aria-label="Close"><mat-icon>close</mat-icon></button>
                       </div>
                     }
                   </div>
@@ -162,7 +162,7 @@ import {
                 <div class="reply-footer">
                   <div class="reply-left">
                     <button class="attach-btn" (click)="fileInput.click()" type="button"
-                      matTooltip="Attach photos or videos">
+                      matTooltip="Attach photos or videos" aria-label="Attach photos or videos">
                       <mat-icon>attach_file</mat-icon>
                     </button>
                     <input #fileInput type="file" multiple accept="image/*,video/*,.pdf"
@@ -191,13 +191,13 @@ import {
   `,
   styles: [`
     .detail-wrap { max-width:800px; margin:0 auto; padding:24px 16px; display:flex; flex-direction:column; gap:20px; }
-    .back-btn { display:inline-flex; align-items:center; gap:6px; color:var(--c-text-2); font-size:14px; font-weight:600; text-decoration:none; transition:color var(--t-fast); &:hover { color:var(--brand); } mat-icon { font-size:18px; } }
+    .back-btn { display:inline-flex; align-items:center; gap:6px; color:var(--c-text-2); font-size:14px; font-weight:600; text-decoration:none; transition:color var(--t-fast); &:hover { color:var(--brand-text); } mat-icon { font-size:18px; } }
 
     /* Header card */
     .ticket-header-card { padding:24px; display:flex; flex-direction:column; gap:18px; }
     .th-top { display:flex; align-items:flex-start; gap:12px; justify-content:space-between; flex-wrap:wrap; }
     .th-left { display:flex; flex-direction:column; gap:6px; flex:1; }
-    .ticket-num-badge { font-size:12px; font-weight:700; color:var(--brand); font-family:monospace; }
+    .ticket-num-badge { font-size:12px; font-weight:700; color:var(--brand-text); font-family:monospace; }
     .ticket-subject { font-size:18px; font-weight:800; color:var(--c-text); margin:0; }
     .th-badges { display:flex; gap:8px; align-items:center; flex-shrink:0; flex-wrap:wrap; }
     .priority-badge, .status-badge { font-size:12px; font-weight:700; padding:5px 12px; border-radius:var(--r-full); display:flex; align-items:center; gap:5px; }
@@ -216,7 +216,7 @@ import {
 
     /* Conversation */
     .conversation-card { padding:24px; display:flex; flex-direction:column; gap:0; }
-    .conv-header { display:flex; align-items:center; gap:8px; margin-bottom:20px; mat-icon { color:var(--brand); } h3 { font-size:16px; font-weight:700; color:var(--c-text); margin:0; flex:1; } }
+    .conv-header { display:flex; align-items:center; gap:8px; margin-bottom:20px; mat-icon { color:var(--brand-text); } h3 { font-size:16px; font-weight:700; color:var(--c-text); margin:0; flex:1; } }
     .reply-count { font-size:12px; font-weight:600; color:var(--c-text-3); background:var(--c-surface-2); padding:3px 9px; border-radius:var(--r-full); }
 
     .chat-area { display:flex; flex-direction:column; gap:16px; min-height:80px; margin-bottom:20px; }
@@ -243,22 +243,23 @@ import {
     .reply-avatar { width:36px; height:36px; border-radius:50%; background:var(--grad-brand); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:13px; font-weight:700; color:white; }
     .reply-input-wrap { flex:1; display:flex; flex-direction:column; gap:8px; }
     .reply-input { background:var(--c-surface-2); border:1.5px solid var(--c-border); border-radius:10px; padding:10px 14px; font-size:14px; color:var(--c-text); font-family:'Plus Jakarta Sans',sans-serif; width:100%; box-sizing:border-box; resize:vertical; &:focus { outline:none; border-color:var(--brand); } }
+    @media (max-width:600px) { .reply-hint, .reply-avatar { display:none !important; } }
     .reply-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .reply-left { display:flex; align-items:center; gap:8px; }
     .reply-hint { font-size:11px; color:var(--c-text-3); display:flex; align-items:center; gap:4px; mat-icon { font-size:13px; } }
-    .attach-btn { background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:8px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--c-text-2); transition:all var(--t-fast); &:hover { border-color:var(--brand); color:var(--brand); } mat-icon { font-size:18px; } }
+    .attach-btn { background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:8px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--c-text-2); transition:all var(--t-fast); &:hover { border-color:var(--brand); color:var(--brand-text); } mat-icon { font-size:18px; } }
 
     .staged-files { display:flex; gap:6px; flex-wrap:wrap; padding:6px 0; }
-    .staged-chip { display:flex; align-items:center; gap:5px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:8px; padding:4px 8px; font-size:12px; color:var(--c-text-2); mat-icon { font-size:14px; color:var(--brand); } }
+    .staged-chip { display:flex; align-items:center; gap:5px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:8px; padding:4px 8px; font-size:12px; color:var(--c-text-2); mat-icon { font-size:14px; color:var(--brand-text); } }
     .staged-name { max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .staged-size { color:var(--c-text-3); font-size:10px; }
-    .remove-chip { background:none; border:none; cursor:pointer; padding:1px; display:flex; color:var(--c-text-3); &:hover { color:var(--danger); } mat-icon { font-size:14px; } }
+    .remove-chip { background:none; border:none; cursor:pointer; padding:1px; display:flex; color:var(--c-text-3); &:hover { color:var(--danger-text); } mat-icon { font-size:14px; } }
 
     .attach-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
     .attach-thumb { display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; img { width:120px; height:90px; object-fit:cover; border-radius:8px; border:1px solid var(--c-border); transition:opacity var(--t-fast); &:hover { opacity:0.85; } } }
     .attach-video { display:flex; flex-direction:column; gap:3px; }
     .video-player { max-width:280px; border-radius:8px; border:1px solid var(--c-border); }
-    .attach-file { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:8px; font-size:12px; color:var(--c-text-2); text-decoration:none; &:hover { border-color:var(--brand); color:var(--brand); } mat-icon { font-size:16px; } }
+    .attach-file { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; background:var(--c-surface-2); border:1px solid var(--c-border); border-radius:8px; font-size:12px; color:var(--c-text-2); text-decoration:none; &:hover { border-color:var(--brand); color:var(--brand-text); } mat-icon { font-size:16px; } }
     .attach-name { font-size:10px; color:var(--c-text-3); max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
     .closed-notice { display:flex; align-items:center; gap:8px; background:var(--c-surface-2); border-radius:10px; padding:14px 16px; font-size:13px; color:var(--c-text-3); border-top:1px solid var(--c-border); mat-icon { color:var(--c-text-3); } }
