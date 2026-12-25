@@ -8,8 +8,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriUtils;
 
 import java.net.MalformedURLException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -27,11 +29,16 @@ public class FileController {
             jakarta.servlet.http.HttpServletRequest request) {
 
         String requestUri = request.getRequestURI();
-        // Strip /api/files/ prefix
-        String filePath = requestUri.replaceFirst("^.*/api/files/", "");
+        // Strip /api/files/ prefix. The request URI is still percent-encoded (e.g. Hindi client names in the folder).
+        String encodedPath = requestUri.replaceFirst("^.*/api/files/", "");
 
         try {
-            Path file = Paths.get(basePath).resolve(filePath).normalize();
+            String filePath = UriUtils.decode(encodedPath, StandardCharsets.UTF_8);
+            Path root = Paths.get(basePath).toAbsolutePath().normalize();
+            Path file = root.resolve(filePath).normalize();
+            if (!file.startsWith(root)) {
+                return ResponseEntity.notFound().build();
+            }
             Resource resource = new UrlResource(file.toUri());
 
             if (!resource.exists() || !resource.isReadable()) {
@@ -46,8 +53,8 @@ public class FileController {
                     .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
                     .body(resource);
 
-        } catch (MalformedURLException e) {
-            log.warn("Invalid file path: {}", filePath);
+        } catch (MalformedURLException | IllegalArgumentException e) {
+            log.warn("Invalid file path: {}", encodedPath);
             return ResponseEntity.badRequest().build();
         }
     }
